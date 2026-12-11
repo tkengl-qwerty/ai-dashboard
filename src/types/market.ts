@@ -15,7 +15,8 @@ export type MacroTabId =
   | 'india'
   | 'equities'
   | 'thailand'
-  | 'thailandNews';
+  | 'thailandNews'
+  | 'regimes';
 
 export interface MacroNewsItem {
   id: string;

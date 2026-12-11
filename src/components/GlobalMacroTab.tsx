@@ -4,6 +4,7 @@ import { MarketTickerMatrices } from './MarketTickerMatrices';
 import { YieldCurveChart } from './YieldCurveChart';
 import { TopMacroNews } from './TopMacroNews';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { MacroRegimeCard } from './MacroRegimeCard';
 import { buildGlobalArgonCommentary } from '../utils/argonSynthesis';
 
 interface GlobalMacroTabProps {
@@ -12,6 +13,7 @@ interface GlobalMacroTabProps {
   isRegenerating?: boolean;
   regenerateError?: string | null;
   onRegenerate?: () => void;
+  onOpenRegimeGuide?: () => void;
 }
 
 export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
@@ -20,6 +22,7 @@ export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
   isRegenerating = false,
   regenerateError = null,
   onRegenerate,
+  onOpenRegimeGuide,
 }) => {
   const { futures, fxRates, commodities, yieldCurve, topNews } = data.globalMacro;
   const argonCommentary = data.globalMacro.argonCommentary ?? buildGlobalArgonCommentary(data);
@@ -33,7 +36,13 @@ export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
         commodities={commodities}
       />
 
-      {/* 2. Gemini 4 Global Macro Synthesis & Critical Watchlist */}
+      {/* 2. Live 5-Asset Macro Regime Classifier (10Y UST, Gold, Oil, DXY, S&P 500) */}
+      <MacroRegimeCard
+        data={data}
+        onOpenRegimeGuide={onOpenRegimeGuide}
+      />
+
+      {/* 3. Gemini 4 Global Macro Synthesis & Critical Watchlist */}
       <ArgonCommentaryBox
         commentary={argonCommentary}
         lastUpdatedSGT={data.metadata.lastUpdatedSGT}

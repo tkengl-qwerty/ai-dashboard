@@ -22,6 +22,7 @@ import { ChinaTab } from './components/ChinaTab';
 import { KoreaTab } from './components/KoreaTab';
 import { IndiaTab } from './components/IndiaTab';
 import { UsEquitiesTab } from './components/UsEquitiesTab';
+import { MacroRegimesTab } from './components/MacroRegimesTab';
 import { DEFAULT_THAILAND_DATA, DEFAULT_THAILAND_LOCAL_NEWS_DATA } from './data/defaultThailandData';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import {
@@ -2713,6 +2714,10 @@ export default function App() {
             isRegenerating={isRegeneratingTab('global')}
             regenerateError={aiErrors.global || null}
             onRegenerate={() => handleRegenerateCommentary('global')}
+            onOpenRegimeGuide={() => {
+              setActiveTab('regimes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         )}
         {activeTab === 'indonesia' && (
@@ -2809,6 +2814,15 @@ export default function App() {
             isRegenerating={isRegeneratingTab('thailandNews')}
             regenerateError={aiErrors.thailandNews || null}
             onRegenerate={() => handleRegenerateCommentary('thailandNews')}
+          />
+        )}
+        {activeTab === 'regimes' && (
+          <MacroRegimesTab
+            data={data}
+            onBackToGlobal={() => {
+              setActiveTab('global');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         )}
       </main>
