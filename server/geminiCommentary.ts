@@ -4,6 +4,8 @@ export type CommentaryScope =
   | 'global'
   | 'indonesia'
   | 'indonesiaNews'
+  | 'thailand'
+  | 'thailandNews'
   | 'china'
   | 'korea'
   | 'india'
@@ -39,13 +41,13 @@ export interface GeminiCommentaryResult {
   modelLabel: string;
   updatedAtSGT: string;
   topBoxes: Partial<Record<Exclude<CommentaryScope, 'all'>, TopCommentaryPatch>>;
-  countryBriefings: Partial<Record<'indonesia' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
+  countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
 }
 
 export const ACTIVE_GEMINI_MODEL = 'gemini-4-hydrogen';
 export const ACTIVE_MODEL_LABEL = 'GEMINI 4 HYDROGEN';
 
-const COUNTRY_TABS = new Set(['indonesia', 'china', 'korea', 'india']);
+const COUNTRY_TABS = new Set(['indonesia', 'thailand', 'china', 'korea', 'india']);
 
 function formatNowSgt(): string {
   const now = new Date();
@@ -144,6 +146,77 @@ function buildCompactTabTelemetry(
         jisdorRate: id?.fxAndNdf?.jisdorRate,
         ndfSpread1M: id?.fxAndNdf?.ndfSpread1M,
         ihsgIndex: id?.fxAndNdf?.ihsgIndex,
+      },
+      topImportant: safeSlice<any>(loc?.topImportant, 10).map((it) => ({
+        rank: it?.rank,
+        titleEn: it?.titleEn,
+        source: it?.source,
+        category: it?.category,
+        timeAgo: it?.timeAgo,
+        impactDirection: it?.impactDirection,
+        summaryEn: it?.summaryEn,
+      })),
+      topRead: safeSlice<any>(loc?.topRead, 10).map((it) => ({
+        rank: it?.rank,
+        titleEn: it?.titleEn,
+        source: it?.source,
+        category: it?.category,
+        timeAgo: it?.timeAgo,
+      })),
+    };
+  }
+
+  if (tabs.includes('thailand')) {
+    const th = snapshot?.thailand || {};
+    const loc = snapshot?.thailandLocalNews || {};
+    payload.thailand = {
+      us10YYield: ust10Y,
+      botPolicyRate: th?.bonds?.botPolicyRate,
+      thorOvernightRate: th?.bonds?.thorOvernightRate,
+      cpiInflationYoY: th?.bonds?.cpiInflationYoY,
+      sovereignSpread10Y: th?.bonds?.sovereignSpread10Y,
+      valuationDate: th?.bonds?.valuationDate,
+      yieldSource: th?.bonds?.yieldSource,
+      thaiGB: safeSlice<any>(th?.bonds?.thaiGB, 6),
+      botBonds: safeSlice<any>(th?.bonds?.botBonds, 4),
+      fxAndFwd: {
+        spotRate: th?.fxAndFwd?.spotRate,
+        spotChange: th?.fxAndFwd?.spotChange,
+        spotChangePct: th?.fxAndFwd?.spotChangePct,
+        botRefRate: th?.fxAndFwd?.botRefRate,
+        botRefChange: th?.fxAndFwd?.botRefChange,
+        fwd1M: th?.fxAndFwd?.fwd1M,
+        fwdPoints1M: th?.fxAndFwd?.fwdPoints1M,
+        setIndex: th?.fxAndFwd?.setIndex,
+        foreignFlowsDaily: th?.fxAndFwd?.foreignFlowsDaily,
+      },
+      headlines: safeSlice<any>(th?.commentary?.noteworthyHeadlines, 6).map((h) => ({
+        title: h?.title || h?.headline,
+        source: h?.source,
+        timeAgo: h?.timeAgo,
+      })),
+      topLocalHeadlinesEn: safeSlice<any>(loc?.topImportant, 4).map((l) => ({
+        titleEn: l?.titleEn,
+        source: l?.source,
+        category: l?.category,
+        timeAgo: l?.timeAgo,
+      })),
+    };
+  }
+
+  if (tabs.includes('thailandNews')) {
+    const th = snapshot?.thailand || {};
+    const loc = snapshot?.thailandLocalNews || {};
+    payload.thailandNews = {
+      botPolicyRate: th?.bonds?.botPolicyRate,
+      thaiGB: safeSlice<any>(th?.bonds?.thaiGB, 5),
+      bot1Y: safeSlice<any>(th?.bonds?.botBonds, 4).find((s) => s?.tenor === '1Y') || null,
+      fxAndFwd: {
+        spotRate: th?.fxAndFwd?.spotRate,
+        spotChangePct: th?.fxAndFwd?.spotChangePct,
+        botRefRate: th?.fxAndFwd?.botRefRate,
+        fwdPoints1M: th?.fxAndFwd?.fwdPoints1M,
+        setIndex: th?.fxAndFwd?.setIndex,
       },
       topImportant: safeSlice<any>(loc?.topImportant, 10).map((it) => ({
         rank: it?.rank,
@@ -357,7 +430,7 @@ async function callGeminiBatch(
   updatedAtSGT: string
 ): Promise<{
   topBoxes: Partial<Record<Exclude<CommentaryScope, 'all'>, TopCommentaryPatch>>;
-  countryBriefings: Partial<Record<'indonesia' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
+  countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
 }> {
   const telemetry = buildCompactTabTelemetry(snapshot, tabs);
   const countryList = tabs.filter((t) => COUNTRY_TABS.has(t));
@@ -404,7 +477,7 @@ async function callGeminiBatch(
   }
 
   const topBoxes: Partial<Record<Exclude<CommentaryScope, 'all'>, TopCommentaryPatch>> = {};
-  const countryBriefings: Partial<Record<'indonesia' | 'china' | 'korea' | 'india', CountryBriefingPatch>> = {};
+  const countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>> = {};
 
   for (const tab of tabs) {
     const rawTop = parsed?.topBoxes?.[tab];
@@ -427,7 +500,7 @@ async function callGeminiBatch(
     }
   }
 
-  for (const c of countryList as Array<'indonesia' | 'china' | 'korea' | 'india'>) {
+  for (const c of countryList as Array<'indonesia' | 'thailand' | 'china' | 'korea' | 'india'>) {
     const rawBr = parsed?.countryBriefings?.[c];
     if (
       rawBr &&
@@ -479,8 +552,9 @@ export async function generateGeminiCommentary(
   const updatedAtSGT = formatNowSgt();
 
   if (scope === 'all') {
-    const [batchA, batchB] = await Promise.all([
-      callGeminiBatch(ai, snapshot, ['global', 'indonesia', 'indonesiaNews', 'equities'], updatedAtSGT),
+    const [batchA, batchB, batchC] = await Promise.all([
+      callGeminiBatch(ai, snapshot, ['global', 'indonesia', 'indonesiaNews'], updatedAtSGT),
+      callGeminiBatch(ai, snapshot, ['thailand', 'thailandNews', 'equities'], updatedAtSGT),
       callGeminiBatch(ai, snapshot, ['china', 'korea', 'india'], updatedAtSGT),
     ]);
 
@@ -491,10 +565,12 @@ export async function generateGeminiCommentary(
       topBoxes: {
         ...batchA.topBoxes,
         ...batchB.topBoxes,
+        ...batchC.topBoxes,
       },
       countryBriefings: {
         ...batchA.countryBriefings,
         ...batchB.countryBriefings,
+        ...batchC.countryBriefings,
       },
     };
   }

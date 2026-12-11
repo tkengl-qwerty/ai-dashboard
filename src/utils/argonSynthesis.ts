@@ -5,6 +5,7 @@ import {
   IndiaMacroData,
   IndonesiaCommentary,
   KoreaMacroData,
+  ThailandCommentary,
 } from '../types/market';
 
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
@@ -76,49 +77,49 @@ function classifyHeadlineTheme(title: string, category?: string, sig?: string): 
   const text = `${title} ${category || ''} ${sig || ''}`.toLowerCase();
 
   if (
-    /\b(dpr|mpr|gibran|prabowo|constitutional|mk\b|mahkamah|resign|impeach|parliament|kpk|bribery|corruption|wiretap|police|kapolri|election|midterm|cabinet|minister|president|geopolit|ukraine|iran|putin|war|security|bssn|cyber)\b/.test(
+    /\b(dpr|mpr|gibran|prabowo|constitutional|mk\b|mahkamah|resign|impeach|parliament|kpk|bribery|corruption|wiretap|police|kapolri|election|midterm|cabinet|minister|president|geopolit|ukraine|iran|putin|war|security|bssn|cyber|coalition|senate|pheu thai|bhumjaithai)\b/.test(
       text
     )
   ) {
     return 'POLITICAL_GOVERNANCE';
   }
   if (
-    /\b(tariff|trade|chip|semiconductor|nvidia|export control|curb|apec|sanction|supply chain|fdi|bilateral|customs|import|export)\b/.test(
+    /\b(tariff|trade|chip|semiconductor|nvidia|export control|curb|apec|sanction|supply chain|fdi|bilateral|customs|import|export|boi\b|eec\b|fta\b|auto expo|ev\b)\b/.test(
       text
     )
   ) {
     return 'TRADE_TARIFF_TECH';
   }
   if (
-    /\b(msci|free-float|hsc|idx|bei\b|ojk|manipulation|rogue|ipo|buyback|dividend|p\/e|fcf|earnings|eps|value-up|kospi|sensex|nifty|s&p 500|blue-chip|lq45|equity|stock|shares)\b/.test(
+    /\b(msci|free-float|hsc|idx|bei\b|ojk|manipulation|rogue|ipo|buyback|dividend|p\/e|fcf|earnings|eps|value-up|kospi|sensex|nifty|s&p 500|blue-chip|lq45|equity|stock|shares|set50|set index|thaiesg|vayupak|uptick|short-sell)\b/.test(
       text
     )
   ) {
     return 'MARKET_REFORM_EQUITY';
   }
   if (
-    /\b(cpi|inflation|pce|ppi|food price|oil|crude|wti|brent|gold|antam|commodity|energy|disinflation|price pressure)\b/.test(
+    /\b(cpi|inflation|pce|ppi|food price|oil|crude|wti|brent|gold|antam|yaowarat|commodity|energy|disinflation|price pressure|electricity|tariff freeze|diesel|ft tariff)\b/.test(
       text
     )
   ) {
     return 'INFLATION_COMMODITY';
   }
   if (
-    /\b(fx|rupiah|yuan|renminbi|won\b|rupee|dollar|dxy|jisdor|ndf|dndf|fixing|parity|reserve|wss|dhe|capital flow|currency)\b/.test(
+    /\b(fx|rupiah|baht|thb\b|yuan|renminbi|won\b|rupee|dollar|dxy|jisdor|ndf|dndf|fixing|parity|reserve|wss|dhe|capital flow|currency|tourism|current account)\b/.test(
       text
     )
   ) {
     return 'FX_EXTERNAL_BALANCE';
   }
   if (
-    /\b(fiscal|apbn|budget|deficit|auction|refunding|issuance|sbn|indogb|cgb|ktb|g-sec|t-bill|treasury|djppr|kemenkeu|pppk|debt)\b/.test(
+    /\b(fiscal|apbn|budget|deficit|auction|refunding|issuance|sbn|indogb|thaigb|thaibma|pdmo|loan bond|lb366a|lb31da|cgb|ktb|g-sec|t-bill|treasury|djppr|kemenkeu|pppk|debt|mof\b|stimulus)\b/.test(
       text
     )
   ) {
     return 'FISCAL_SUPPLY';
   }
   if (
-    /\b(fed|fomc|bi-rate|bank indonesia|pboc|bok|rbi|repo|reverse repo|vrr|vrrr|srbi|klm|kofr|sofia|lpr|omo|rate cut|rate hike|monetary|liquidity|central bank)\b/.test(
+    /\b(fed|fomc|bi-rate|bank indonesia|bank of thailand|bot\b|mpc\b|thor\b|pboc|bok|rbi|repo|reverse repo|vrr|vrrr|srbi|klm|kofr|sofia|lpr|omo|rate cut|rate hike|monetary|liquidity|central bank)\b/.test(
       text
     )
   ) {
@@ -1913,3 +1914,427 @@ export function buildIndiaMarketBriefing(snap: DailyMacroSnapshot): IndiaMacroDa
     rbiOfficialReleases: releases,
   };
 }
+
+export function buildThailandArgonCommentary(snap: DailyMacroSnapshot): ArgonCommentary {
+  const sgtNow = getSgtReferenceDate(snap);
+  const updatedAtSGT = resolveUpdatedSGT(snap, sgtNow);
+  const todayBiz = snapToBusinessDay(sgtNow);
+  const sessionDateStr = formatSgtDate(todayBiz);
+  const nextBotTue = getNextWeekdaySgt(todayBiz, 2, true);
+  const nextPdmoWed = getNextWeekdaySgt(todayBiz, 3, false);
+  const botMpcDate = getNextMonthlyDaySgt(todayBiz, 18);
+
+  const th = snap.thailand;
+  const existingAi = th?.argonCommentary?.aiGenerated ? th.argonCommentary : undefined;
+
+  const ust10Y = snap.globalMacro.yieldCurve.tenors.find((t) => t.label === '10Y')?.yield ?? 4.86;
+  const botRate = th?.bonds.botPolicyRate ?? 2.00;
+  const thor = th?.bonds.thorOvernightRate ?? 1.98;
+  const cpi = th?.bonds.cpiInflationYoY ?? 0.85;
+  const b2 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('2Y'));
+  const b5 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('5Y'));
+  const b10 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('10Y'));
+  const b20 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('20Y'));
+
+  const y2 = b2?.yield ?? 1.94;
+  const y5 = b5?.yield ?? 2.11;
+  const y5Chg = b5?.changeBps ?? -1.2;
+  const y10 = b10?.yield ?? 2.38;
+  const y10Chg = b10?.changeBps ?? -1.5;
+  const y20 = b20?.yield ?? 2.74;
+  const spread10Y = Math.round((y10 - ust10Y) * 100);
+  const realBuffer = (botRate - cpi).toFixed(2);
+
+  const bot3M = th?.bonds.botBonds.find((s) => s.tenor === '3M')?.weightedAvgYield ?? 1.965;
+  const bot1Y = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.weightedAvgYield ?? 2.028;
+  const botDate = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.auctionDate ?? '08 Dec 2026';
+  const bot1YAwarded = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.awardedVolumeTHB ?? 'THB 35.0 B';
+  const bot1YBcr = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.bidToCover ?? '2.28x';
+
+  const fx = th?.fxAndFwd;
+  const spot = fx?.spotRate ?? 34.12;
+  const spotPct = fx?.spotChangePct ?? -0.26;
+  const botRef = fx?.botRefRate ?? 34.15;
+  const fwd1M = fx?.fwd1M ?? 34.04;
+  const fwdPts = fx?.fwdPoints1M ?? -8.0;
+  const setLvl = fx?.setIndex.level ?? 1412.60;
+  const setPct = fx?.setIndex.changePct ?? 0.49;
+
+  const combinedNews = [
+    ...(th?.commentary.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo || 'Live',
+      significance: h.significance,
+    })),
+    ...(snap.thailandLocalNews?.topImportant?.slice(0, 3).map((loc) => ({
+      title: loc.titleEn,
+      source: loc.source,
+      timeAgo: loc.timeAgo,
+      category: loc.category,
+      significance: loc.marketSignificance,
+    })) || []),
+  ];
+
+  const newsProfile = analyzeNewsCatalysts(
+    combinedNews,
+    'Bank of Thailand MPC and PDMO anchor ThaiGB sovereign yields and onshore THB liquidity'
+  );
+
+  let conviction: string;
+  let synthesisOpening: string;
+  let positioningTakeaway: string;
+
+  if (newsProfile.primaryTheme === 'POLITICAL_GOVERNANCE') {
+    conviction = `Bangkok Policy & Fiscal Watch: Hold 2Y–5Y ThaiGB (LB286A ${y2.toFixed(2)}% / LB31DA ${y5.toFixed(2)}%) + 1Y BOT Bill (${bot1Y.toFixed(3)}%) · Hedge 20Y Duration`;
+    synthesisOpening =
+      `[${sessionDateStr} · Bangkok Parliamentary & Policy Watch] Domestic fiscal and parliamentary headlines are guiding Bangkok rates and equity risk premia while BOT keeps its ${botRate.toFixed(2)}% policy rate (+${realBuffer}% real buffer over ${cpi.toFixed(2)}% CPI) and 10Y LB366A clears at ${y10.toFixed(2)}% (${fmtBps(y10Chg)} 1D, ${spread10Y} bps vs US10Y).`;
+    positioningTakeaway =
+      `[Tactical Call — Defensive Front-End ThaiGBs & Selective SET50 Dividend Carry] While headlines center on "${truncateHeadline(newsProfile.leadItem.title, 68)}" (${newsProfile.leadItem.source}), anchor fixed-income duration in 2Y–5Y LB series (${y2.toFixed(2)}%–${y5.toFixed(2)}%) and 1Y BOT Bills (${bot1Y.toFixed(3)}% WAR), keeping USD/THB (${spot.toFixed(2)}) hedged via 1M forwards (${fwd1M.toFixed(2)}, ${fwdPts.toFixed(1)} pts) and favoring high-dividend SET50 banks/telecoms.`;
+  } else if (newsProfile.primaryTheme === 'FX_EXTERNAL_BALANCE' || spot >= 34.80) {
+    conviction = `THB & Tourism Balance-of-Payments Play: FX-Hedged 5Y–10Y ThaiGB (${y5.toFixed(2)}%–${y10.toFixed(2)}%) · Fade USD/THB Spikes Above ${(spot + 0.35).toFixed(2)}`;
+    synthesisOpening =
+      `[${sessionDateStr} · USD/THB, Gold Flows & Tourism Surplus Regime] Onshore USD/THB trades at ${spot.toFixed(2)} (${fmtPct(spotPct)} 1D; BOT Ref ${botRef.toFixed(2)}, 1M Fwd ${fwd1M.toFixed(2)}) as peak-season tourism receipts and bullion flows offset the ${spread10Y} bps 10Y ThaiGB-UST yield differential (LB366A ${y10.toFixed(2)}%).`;
+    positioningTakeaway =
+      `[Tactical Call — FX-Hedged ThaiGB Belly & Inbound Tourism Beta] Synthesizing "${truncateHeadline(newsProfile.leadItem.title, 68)}" (${newsProfile.leadItem.source}) and "${truncateHeadline(newsProfile.secondItem.title, 64)}", pair FX-hedged 5Y–10Y ThaiGBs (capturing favorable cross-currency swap pickup) with SET hospitality/airport leaders while respecting BOT smoothing bands around ${(spot - 0.35).toFixed(2)}–${(spot + 0.35).toFixed(2)}.`;
+  } else if (newsProfile.primaryTheme === 'MARKET_REFORM_EQUITY' || newsProfile.primaryTheme === 'TRADE_TARIFF_TECH') {
+    conviction = `SET50 & BOI Data-Center Rotation: Accumulate SET (${setLvl.toFixed(2)}, ${fmtPct(setPct)}) Infrastructure + Receive 5Y LB31DA (${y5.toFixed(2)}%)`;
+    synthesisOpening =
+      `[${sessionDateStr} · SET Capital-Market & BOI FDI Catalyst Regime] Domestic equity flows and industrial FDI approvals are steering Bangkok positioning, with SET at ${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${fmtPct(setPct)}), 5Y LB31DA at ${y5.toFixed(2)}% (${fmtBps(y5Chg)}), and 10Y LB366A at ${y10.toFixed(2)}% (${fmtBps(y10Chg)}).`;
+    positioningTakeaway =
+      `[Tactical Call — Barbell 5Y–10Y ThaiGBs + SET Data-Center/ThaiESG Leaders] Driven by "${truncateHeadline(newsProfile.leadItem.title, 68)}" (${newsProfile.leadItem.source}) and "${truncateHeadline(newsProfile.secondItem.title, 64)}", pair liquid 5Y–10Y ThaiGBs (${y5.toFixed(2)}%–${y10.toFixed(2)}%) with BOI-backed industrial estate, utility, and ThaiESG large-cap leaders as year-end domestic fund inflows accelerate.`;
+  } else {
+    conviction = `Receive 5Y–10Y ThaiGB Belly (LB31DA ${y5.toFixed(2)}% / LB366A ${y10.toFixed(2)}%) · Neutral USD/THB (${spot.toFixed(2)}) & Overweight SET50 Dividend/FDI`;
+    synthesisOpening =
+      `[${sessionDateStr} · ${newsProfile.primaryLabel} Regime] Thailand's sovereign curve reflects low ${cpi.toFixed(2)}% YoY headline CPI and a steady ${botRate.toFixed(2)}% BOT policy rate (THOR ${thor.toFixed(2)}%), anchoring 2Y LB286A at ${y2.toFixed(2)}%, 5Y LB31DA at ${y5.toFixed(2)}% (${fmtBps(y5Chg)}), 10Y LB366A at ${y10.toFixed(2)}% (${fmtBps(y10Chg)}; ${spread10Y} bps vs US10Y), and 20Y LB456A at ${y20.toFixed(2)}%.`;
+    positioningTakeaway =
+      `[Tactical Call — Constructive 5Y–10Y ThaiGB Roll-Down & Quality SET Carry] Grounded in "${truncateHeadline(newsProfile.leadItem.title, 68)}" (${newsProfile.leadItem.source}) and "${truncateHeadline(newsProfile.secondItem.title, 64)}", accumulate 5Y–10Y ThaiGBs on PDMO auction concessions while parking liquidity in 1Y BOT Bills (${bot1Y.toFixed(3)}% WAR, ${bot1YBcr} BCR) and maintaining selective SET50 exposure (${setLvl.toFixed(2)}, ${fmtPct(setPct)}).`;
+  }
+
+  const synthesis =
+    `${synthesisOpening} ` +
+    `Multi-update synthesis across ${newsProfile.classified.length} Bangkok macro, BOT, and PDMO developments highlights: ${newsProfile.distinctThemesDigest}. ` +
+    `Alongside Bank of Thailand's ${botDate} BOT Bond tender (3M ${bot3M.toFixed(3)}%, 1Y ${bot1Y.toFixed(3)}% WAR; ${bot1YAwarded} awarded at ${bot1YBcr} bid-to-cover), foreign investors are balancing "${truncateHeadline(newsProfile.leadItem.title, 70)}" against THB swap points (${fwdPts.toFixed(1)} pts 1M) and Q4 tourism inflows.`;
+
+  const regimeBadge = `${newsProfile.primaryTheme.replace(/_/g, ' ')} · BOT ${botRate.toFixed(2)}% · LB366A ${y10.toFixed(2)}% (${spread10Y} BPS)`;
+
+  const criticalLevels = [
+    {
+      asset: 'USD/THB Spot & BOT Ref',
+      current: `${spot.toFixed(2)} (BOT Ref ${botRef.toFixed(2)})`,
+      support: `${(spot - 0.35).toFixed(2)}`,
+      resistance: `${(spot + 0.38).toFixed(2)}`,
+      implication: `Break above ${(spot + 0.38).toFixed(2)} invites BOT FX smoothing; move below ${(spot - 0.35).toFixed(2)} reflects strong tourism & gold inflows.`,
+    },
+    {
+      asset: '10Y ThaiGB (LB366A)',
+      current: `${y10.toFixed(2)}% (${spread10Y} bps vs US10Y)`,
+      support: `${(y10 - 0.12).toFixed(2)}%`,
+      resistance: `${(y10 + 0.14).toFixed(2)}%`,
+      implication: `Backups toward ${(y10 + 0.14).toFixed(2)}% draw Thai life-insurer & GPF demand; rally below ${(y10 - 0.12).toFixed(2)}% prices an extra BOT cut.`,
+    },
+    {
+      asset: `1Y BOT Bond (${botDate})`,
+      current: `${bot1Y.toFixed(3)}% (3M: ${bot3M.toFixed(3)}%)`,
+      support: `${(bot1Y - 0.08).toFixed(3)}%`,
+      resistance: `${(bot1Y + 0.10).toFixed(3)}%`,
+      implication: `${botDate} tender cleared at ${bot1Y.toFixed(3)}% WAR (${bot1YAwarded} awarded, ${bot1YBcr} BCR), anchoring onshore THOR liquidity.`,
+    },
+    {
+      asset: 'SET Index (Bangkok)',
+      current: `${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${fmtPct(setPct)})`,
+      support: Math.round(setLvl * 0.975).toLocaleString('en-US'),
+      resistance: Math.round(setLvl * 1.025).toLocaleString('en-US'),
+      implication: `Clearing ${Math.round(setLvl * 1.025).toLocaleString('en-US')} confirms year-end ThaiESG & foreign rotation into SET50 banks and FDI plays.`,
+    },
+  ];
+
+  const eventsToWatch = [
+    {
+      event: `Bank of Thailand Weekly BOT Bill/Bond Tender (3M / 6M / 1Y · Post-${botDate})`,
+      timing: `${formatSgtDate(nextBotTue)} · 09:30–10:30 ICT (10:30–11:30 SGT)`,
+      impact: 'Critical' as const,
+      watchFor: `Bid-to-cover vs ${bot1YBcr} and 1Y clearing yield (${bot1Y.toFixed(3)}%) amid "${truncateHeadline(newsProfile.leadItem.title, 78)}".`,
+    },
+    {
+      event: 'PDMO Government Loan Bond (LB) Primary Auction (LB31DA / LB366A / LB456A)',
+      timing: `${formatSgtDate(nextPdmoWed)} · 09:30–10:30 ICT (10:30–11:30 SGT)`,
+      impact: 'High' as const,
+      watchFor: `Primary dealer and life-insurer takedown on 5Y (${y5.toFixed(2)}%) and 10Y (${y10.toFixed(2)}%) benchmarks following "${truncateHeadline(newsProfile.secondItem.title, 76)}".`,
+    },
+    {
+      event: 'Bank of Thailand Monetary Policy Committee (MPC) Rate Decision & CPI / Tourism Print',
+      timing: `${formatSgtDate(botMpcDate)} · 14:00 ICT (15:00 SGT)`,
+      impact: 'High' as const,
+      watchFor: `MPC policy vote (${botRate.toFixed(2)}%), household-debt macroprudential guidance, and USD/THB (${spot.toFixed(2)}) reaction.`,
+    },
+  ];
+
+  if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
+    return {
+      modelLabel: existingAi.modelLabel || 'GEMINI 4 HYDROGEN',
+      title: 'GEMINI 4 HYDROGEN · THAILAND SOVEREIGN, FX & MONETARY SYNTHESIS',
+      regimeBadge: existingAi.regimeBadge || regimeBadge,
+      dominantRegime: existingAi.dominantRegime || newsProfile.primaryLabel,
+      updatedAtSGT: existingAi.updatedAtSGT || updatedAtSGT,
+      aiGenerated: true,
+      conviction: existingAi.conviction,
+      synthesis: existingAi.synthesis,
+      positioningTakeaway: existingAi.positioningTakeaway,
+      criticalLevels,
+      eventsToWatch,
+    };
+  }
+
+  return {
+    modelLabel: 'MULTI-REGIME ENGINE',
+    title: 'MACRO DESK · THAILAND SOVEREIGN, FX & MONETARY SYNTHESIS',
+    regimeBadge,
+    dominantRegime: newsProfile.primaryLabel,
+    updatedAtSGT,
+    conviction,
+    synthesis,
+    positioningTakeaway,
+    criticalLevels,
+    eventsToWatch,
+  };
+}
+
+export function buildThailandLocalNewsArgonCommentary(snap: DailyMacroSnapshot): ArgonCommentary {
+  const sgtNow = getSgtReferenceDate(snap);
+  const updatedAtSGT = resolveUpdatedSGT(snap, sgtNow);
+  const todayBiz = snapToBusinessDay(sgtNow);
+  const sessionDateStr = formatSgtDate(todayBiz);
+  const nextFri = getNextWeekdaySgt(todayBiz, 5, true);
+  const botMpcDate = getNextMonthlyDaySgt(todayBiz, 18);
+
+  const loc = snap.thailandLocalNews;
+  const th = snap.thailand;
+  const spot = th?.fxAndFwd.spotRate ?? 34.12;
+  const spotPct = th?.fxAndFwd.spotChangePct ?? -0.26;
+  const botRef = th?.fxAndFwd.botRefRate ?? 34.15;
+  const setLvl = th?.fxAndFwd.setIndex.level ?? 1412.60;
+  const setPct = th?.fxAndFwd.setIndex.changePct ?? 0.49;
+  const y5 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('5Y'))?.yield ?? 2.11;
+  const y10 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('10Y'))?.yield ?? 2.38;
+  const bot1Y = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.weightedAvgYield ?? 2.028;
+
+  const impList = loc?.topImportant || [];
+  const readList = loc?.topRead || [];
+  const imp1 = impList[0];
+  const imp2 = impList[1];
+  const read1 = readList[0];
+  const read2 = readList[1];
+
+  const impProfile = analyzeNewsCatalysts(
+    impList.map((it) => ({
+      title: it.titleEn,
+      source: it.source,
+      timeAgo: it.timeAgo,
+      category: it.category,
+      significance: it.marketSignificance,
+    })),
+    'Bank of Thailand MPC guidance and PDMO FY2027 bond issuance lead Bangkok financial press'
+  );
+
+  const allLocalCount = impList.length + readList.length;
+  const polCount = [...impList, ...readList].filter((it) =>
+    classifyHeadlineTheme(it.titleEn, it.category, it.marketSignificance) === 'POLITICAL_GOVERNANCE'
+  ).length;
+  const mktCount = [...impList, ...readList].filter((it) =>
+    classifyHeadlineTheme(it.titleEn, it.category, it.marketSignificance) === 'MARKET_REFORM_EQUITY'
+  ).length;
+
+  let conviction: string;
+  let positioningTakeaway: string;
+
+  if (polCount >= 4) {
+    conviction = `Elevated Bangkok Parliamentary Focus (${polCount}/${allLocalCount} Stories): Anchor in 1Y BOT Bill (${bot1Y.toFixed(3)}%) & 5Y LB31DA (${y5.toFixed(2)}%) · Liquid SET50 Only`;
+    positioningTakeaway =
+      `[Tactical Call — Separate Parliamentary Noise from BOT & PDMO Anchors] With ${polCount} of today's translated Thai stories tracking parliamentary and cabinet developments—led by "${truncateHeadline(imp1?.titleEn, 65)}" (${imp1?.source || 'TH Portal'}) and "${truncateHeadline(read1?.titleEn, 62)}" (${read1?.source || 'TH Portal'})—keep Baht duration anchored in 1Y BOT Bills (${bot1Y.toFixed(3)}%) and 5Y LB31DA (${y5.toFixed(2)}%), while sticking to liquid SET50 banking and telecom leaders.`;
+  } else if (mktCount >= 3) {
+    conviction = `SET & ThaiESG Market Catalyst (${mktCount} Stories): Accumulate SET50 Quality (SET ${setLvl.toFixed(2)}, ${fmtPct(setPct)}) + 10Y LB366A (${y10.toFixed(2)}%)`;
+    positioningTakeaway =
+      `[Tactical Call — ThaiESG & Institutional Equity Rotation + Sovereign Belly Carry] Synthesizing #1 Important "${truncateHeadline(imp1?.titleEn, 64)}" (${imp1?.source || 'TH Portal'}) and #1 Most Read "${truncateHeadline(read1?.titleEn, 62)}" (${read1?.source || 'TH Portal'}), tilt Bangkok equity exposure toward ThaiESG-eligible SET50 banks, telecoms, and BOI data-center utilities while locking in ${y10.toFixed(2)}% on 10Y LB366A.`;
+  } else {
+    conviction = `Thai Macro, BOT & Tourism Pulse (${impProfile.primaryLabel.split(',')[0]}): Constructive 5Y–10Y ThaiGB (${y5.toFixed(2)}%–${y10.toFixed(2)}%) & USD/THB (${spot.toFixed(2)})`;
+    positioningTakeaway =
+      `[Tactical Call — Constructive ThaiGB Belly & Peak-Season THB Support] Combining institutional headlines ("${truncateHeadline(imp1?.titleEn, 64)}" [${imp1?.source || 'TH Portal'}] and "${truncateHeadline(imp2?.titleEn, 62)}" [${imp2?.source || 'TH Portal'}]) with top national readership ("${truncateHeadline(read1?.titleEn, 60)}"), accumulate 5Y–10Y ThaiGBs (${y5.toFixed(2)}%–${y10.toFixed(2)}%) and quality SET tourism/FDI winners while USD/THB holds near ${spot.toFixed(2)}.`;
+  }
+
+  const synthesis =
+    `[${sessionDateStr} · Thai-Language Media (TH→EN) Regime: ${impProfile.primaryLabel}] Cross-portal Thai-to-English aggregation across ${loc?.sourcesMonitored?.length ?? 9} Bangkok outlets flags ${polCount} political/parliamentary items and ${mktCount} SET/capital-market catalysts across today's ${allLocalCount} tracked articles. ` +
+    `Top Institutional Board highlights: ${impProfile.distinctThemesDigest}. ` +
+    `Simultaneously, national Thai readership (ยอดนิยม) is topped by #1 "${truncateHeadline(read1?.titleEn, 74)}" (${read1?.source || 'TH Portal'}) and #2 "${truncateHeadline(read2?.titleEn, 72)}" (${read2?.source || 'TH Portal'}) — ` +
+    `against live pricing of USD/THB ${spot.toFixed(2)} (${fmtPct(spotPct)}; BOT Ref ${botRef.toFixed(2)}), SET Index ${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${fmtPct(setPct)}), and 10Y LB366A at ${y10.toFixed(2)}% (1Y BOT Bill ${bot1Y.toFixed(3)}%).`;
+
+  const criticalLevels = [
+    {
+      asset: 'SET Index (Bangkok)',
+      current: `${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${fmtPct(setPct)})`,
+      support: Math.round(setLvl * 0.975).toLocaleString('en-US'),
+      resistance: Math.round(setLvl * 1.025).toLocaleString('en-US'),
+      implication: `ThaiESG and BOI FDI inflows anchor dips near ${Math.round(setLvl * 0.975).toLocaleString('en-US')}.`,
+    },
+    {
+      asset: 'USD/THB Spot & BOT Ref',
+      current: `${spot.toFixed(2)} (BOT Ref ${botRef.toFixed(2)})`,
+      support: `${(spot - 0.35).toFixed(2)}`,
+      resistance: `${(spot + 0.38).toFixed(2)}`,
+      implication: 'Yaowarat gold arbitrage and Q4 tourism receipts dictate intraday THB swings alongside BOT FX smoothing.',
+    },
+    {
+      asset: '10Y ThaiGB (LB366A)',
+      current: `${y10.toFixed(2)}%`,
+      support: `${(y10 - 0.12).toFixed(2)}%`,
+      resistance: `${(y10 + 0.14).toFixed(2)}%`,
+      implication: `Thai life insurers and foreign swap-hedged desks bid 10Y LB366A on backups toward ${(y10 + 0.12).toFixed(2)}%.`,
+    },
+  ];
+
+  const eventsToWatch = [
+    {
+      event: 'SET & SEC Thailand Market Oversight Update & Year-End ThaiESG Flow Tally',
+      timing: `${formatSgtDate(nextFri)} · 10:00 ICT (11:00 SGT)`,
+      impact: 'Critical' as const,
+      watchFor: `Domestic institutional inflows into SET50 leaders following "${truncateHeadline(imp1?.titleEn, 76)}".`,
+    },
+    {
+      event: 'Parliamentary Budget Committee & Ministry of Finance Fiscal Execution Briefing',
+      timing: `${formatSgtDate(todayBiz)} · 13:30 ICT (14:30 SGT)`,
+      impact: 'High' as const,
+      watchFor: `Onshore market reaction to "${truncateHeadline(read1?.titleEn, 74)}" and FY2027 capex disbursement pace.`,
+    },
+    {
+      event: 'Bank of Thailand MPC Policy Decision & Household Debt Restructuring Review',
+      timing: `${formatSgtDate(botMpcDate)} · 14:00 ICT (15:00 SGT)`,
+      impact: 'High' as const,
+      watchFor: `MPC policy rate trajectory, BOT Ref (${botRef.toFixed(2)}) stability, and 10Y LB366A (${y10.toFixed(2)}%) auction demand.`,
+    },
+  ];
+
+  const defaultRegimeBadge = `${impProfile.primaryTheme.replace(/_/g, ' ')} · USD/THB ${spot.toFixed(2)} · SET ${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const existingAi = loc?.argonCommentary?.aiGenerated ? loc.argonCommentary : undefined;
+
+  if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
+    return {
+      modelLabel: existingAi.modelLabel || 'GEMINI 4 HYDROGEN',
+      title: 'GEMINI 4 HYDROGEN · THAILAND LOCAL-LANGUAGE MEDIA (TH→EN) & POLITICAL-ECONOMIC SYNTHESIS',
+      regimeBadge: existingAi.regimeBadge || defaultRegimeBadge,
+      dominantRegime: existingAi.dominantRegime || impProfile.primaryLabel,
+      updatedAtSGT: existingAi.updatedAtSGT || updatedAtSGT,
+      aiGenerated: true,
+      conviction: existingAi.conviction,
+      synthesis: existingAi.synthesis,
+      positioningTakeaway: existingAi.positioningTakeaway,
+      criticalLevels,
+      eventsToWatch,
+    };
+  }
+
+  return {
+    modelLabel: 'MULTI-REGIME ENGINE',
+    title: 'MACRO DESK · THAILAND LOCAL-LANGUAGE MEDIA (TH→EN) & POLITICAL-ECONOMIC SYNTHESIS',
+    regimeBadge: defaultRegimeBadge,
+    dominantRegime: impProfile.primaryLabel,
+    updatedAtSGT,
+    conviction,
+    synthesis,
+    positioningTakeaway,
+    criticalLevels,
+    eventsToWatch,
+  };
+}
+
+export function buildThailandMarketBriefing(snap: DailyMacroSnapshot): ThailandCommentary {
+  const sgtNow = getSgtReferenceDate(snap);
+  const todayBiz = snapToBusinessDay(sgtNow);
+  const dateStr = formatSgtDate(todayBiz);
+
+  const th = snap.thailand;
+  const existingComm = th?.commentary;
+  if (
+    existingComm?.aiGenerated &&
+    existingComm.executiveSummary &&
+    existingComm.macroPillars &&
+    existingComm.macroPillars.length >= 2
+  ) {
+    return {
+      ...existingComm,
+      date: existingComm.date || dateStr,
+      noteworthyHeadlines: existingComm.noteworthyHeadlines || [],
+    };
+  }
+
+  const ust10Y = snap.globalMacro.yieldCurve.tenors.find((t) => t.label === '10Y')?.yield ?? 4.86;
+  const botRate = th?.bonds.botPolicyRate ?? 2.00;
+  const thor = th?.bonds.thorOvernightRate ?? 1.98;
+  const cpi = th?.bonds.cpiInflationYoY ?? 0.85;
+  const realBuffer = (botRate - cpi).toFixed(2);
+
+  const b2 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('2Y'));
+  const b5 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('5Y'));
+  const b10 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('10Y'));
+  const b20 = th?.bonds.thaiGB.find((b) => b.tenor.startsWith('20Y'));
+
+  const y2 = b2?.yield ?? 1.94;
+  const y5 = b5?.yield ?? 2.11;
+  const y5Chg = b5?.changeBps ?? -1.2;
+  const y10 = b10?.yield ?? 2.38;
+  const y10Chg = b10?.changeBps ?? -1.5;
+  const y20 = b20?.yield ?? 2.74;
+  const spread10Y = Math.round((y10 - ust10Y) * 100);
+
+  const bot3M = th?.bonds.botBonds.find((s) => s.tenor === '3M')?.weightedAvgYield ?? 1.965;
+  const bot6M = th?.bonds.botBonds.find((s) => s.tenor === '6M')?.weightedAvgYield ?? 1.992;
+  const bot1Y = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.weightedAvgYield ?? 2.028;
+  const botDate = th?.bonds.botBonds.find((s) => s.tenor === '1Y')?.auctionDate ?? '08 Dec 2026';
+
+  const fx = th?.fxAndFwd;
+  const spot = fx?.spotRate ?? 34.12;
+  const spotPct = fx?.spotChangePct ?? -0.26;
+  const botRef = fx?.botRefRate ?? 34.15;
+  const fwd1M = fx?.fwd1M ?? 34.04;
+  const fwdPts = fx?.fwdPoints1M ?? -8.0;
+  const setLvl = fx?.setIndex.level ?? 1412.60;
+  const setPct = fx?.setIndex.changePct ?? 0.49;
+
+  const headlines = th?.commentary.noteworthyHeadlines || [];
+  const profile = analyzeNewsCatalysts(
+    headlines.map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo || 'Live',
+      significance: h.significance,
+    })),
+    'Bank of Thailand and PDMO anchor ThaiGB sovereign curve and onshore Baht liquidity'
+  );
+
+  return {
+    title: `Bank of Thailand & PDMO Sovereign Fixed Income Briefing · ${profile.primaryLabel.split(',')[0]}`,
+    date: dateStr,
+    botPolicyPosture: `BOT Rate ${botRate.toFixed(2)}% (THOR ${thor.toFixed(2)}% · Real +${realBuffer}%) · 1Y BOT ${bot1Y.toFixed(3)}% · ${profile.primaryTheme.replace(/_/g, ' ')}`,
+    executiveSummary:
+      `[${dateStr} Executive Synthesis] Across today's Bangkok session, dominant news flow centers on ${profile.primaryLabel.toLowerCase()} — led by "${truncateHeadline(profile.leadItem.title, 78)}" (${profile.leadItem.source} · ${profile.leadItem.timeAgo}) and "${truncateHeadline(profile.secondItem.title, 74)}" (${profile.secondItem.source} · ${profile.secondItem.timeAgo}). ` +
+      `Bank of Thailand holds its ${botRate.toFixed(2)}% 1-day bilateral repo anchor (THOR ${thor.toFixed(2)}% vs ${cpi.toFixed(2)}% YoY CPI), pricing 5Y LB31DA at ${y5.toFixed(2)}% (${fmtBps(y5Chg)} 1D) and 10Y LB366A at ${y10.toFixed(2)}% (${fmtBps(y10Chg)} 1D; ${spread10Y} bps vs 10Y UST), while USD/THB trades at ${spot.toFixed(2)} (${fmtPct(spotPct)}; BOT Ref ${botRef.toFixed(2)}) and SET prints ${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (${fmtPct(setPct)}).`,
+    macroPillars: [
+      {
+        heading: `1. PDMO / ThaiBMA Benchmark Loan Bond Curve & Fiscal Supply (${dateStr})`,
+        analysis:
+          `ThaiBMA benchmark Loan Bonds price 2Y LB286A at ${y2.toFixed(2)}%, 5Y LB31DA at ${y5.toFixed(2)}% (${fmtBps(y5Chg)}), 10Y LB366A at ${y10.toFixed(2)}% (${fmtBps(y10Chg)}, ${spread10Y} bps vs US10Y), and 20Y LB456A at ${y20.toFixed(2)}%. Onshore banks, insurers, and GPF accounts weigh "${truncateHeadline(profile.leadItem.title, 72)}" (${profile.leadItem.source}) against FY2027 PDMO tender schedules.`,
+      },
+      {
+        heading: `2. BOT Policy Rate (${botRate.toFixed(2)}%), THOR Corridor & Weekly BOT Bond Auctions (${botDate})`,
+        analysis:
+          `Bank of Thailand's ${botDate} open-market tender cleared at ${bot3M.toFixed(3)}% (3M), ${bot6M.toFixed(3)}% (6M), and ${bot1Y.toFixed(3)}% (1Y) weighted-average accepted yield, keeping onshore THOR overnight funding (${thor.toFixed(2)}%) anchored amid "${truncateHeadline(profile.secondItem.title, 72)}" (${profile.secondItem.source}).`,
+      },
+      {
+        heading: `3. USD/THB (${spot.toFixed(2)}), 1M Forward Basis (${fwdPts.toFixed(1)} pts) & SET Index (${setLvl.toFixed(2)})`,
+        analysis:
+          `Spot USD/THB (${spot.toFixed(2)}, BOT Ref ${botRef.toFixed(2)}) and 1M forwards (${fwd1M.toFixed(2)}) reflect Q4 tourism receipts, bullion trade flows, and negative THB-USD carry points, while SET (${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, ${fmtPct(setPct)}) digests "${truncateHeadline((profile.thirdItem || profile.leadItem).title, 70)}".`,
+      },
+    ],
+    noteworthyHeadlines: headlines,
+  };
+}
+

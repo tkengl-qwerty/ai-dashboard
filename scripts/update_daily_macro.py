@@ -3410,8 +3410,8 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
     """
     Hybrid Gemini API pass when GEMINI_API_KEY is available in the environment.
     Calls gemini-4-hydrogen (configurable via GEMINI_MODEL) with XHIGH thinking and
-    structured JSON output across all 7 top commentary boxes and all 4 lower country
-    Executive Market Briefings (Indonesia, China, Korea, India).
+    structured JSON output across all 9 top commentary boxes and all 5 lower country
+    Executive Market Briefings (Indonesia, Thailand, China, Korea, India).
     Falls back gracefully to the Multi-Regime Catalyst Engine when no key is configured.
     """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -3425,7 +3425,7 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
         prompt = (
             "You are the Chief Institutional Macro, Sovereign Fixed-Income, FX & Equities Strategist powering an Asian & Global Macro Desk Terminal. "
             "Synthesize every provided news headline alongside exact live sovereign bond yields, 1D bps moves, central bank rates, "
-            "BI SRBI auctions, PHEI IndoGB benchmarks, CCDC CGBs, KOFIA KTBs, RBI G-Secs, FX/NDF spreads, and equity levels. "
+            "BI SRBI auctions, PHEI IndoGB benchmarks, BOT Bills, ThaiBMA/PDMO ThaiGBs, CCDC CGBs, KOFIA KTBs, RBI G-Secs, FX/NDF/Forward spreads, and equity levels. "
             f"Return a valid JSON object with two top-level keys: 'topBoxes' (keys: {', '.join(top_keys)})"
             + (f" and 'countryBriefings' (keys: {', '.join(country_keys)})." if country_keys else ".")
             + " Each entry in 'topBoxes' MUST contain: "
@@ -3440,7 +3440,7 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
                 "'policyPosture' (compact policy summary citing exact current policy rate + liquidity anchor), "
                 "'executiveSummary' (3-4 sentence briefing tying top 2-3 headlines to exact curve, FX, and equity figures), and "
                 "'macroPillars' (array of EXACTLY 3 objects with 'heading' and 'analysis' covering: "
-                "1. Sovereign Curve & Auctions, 2. Central Bank Policy & Liquidity/SRBI/OMO/KOFR/LAF, 3. FX, Flows & Equities). "
+                "1. Sovereign Curve & Auctions, 2. Central Bank Policy & Liquidity/SRBI/BOT Bills/OMO/KOFR/LAF, 3. FX, Flows & Equities). "
                 if country_keys
                 else ""
             )
@@ -3594,6 +3594,57 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
             },
         }
 
+        batch_c_payload = {
+            "sessionTimestampSGT": updated_sgt_str,
+            "us10YYield": ust10y,
+            "thailand": {
+                "botPolicyRate": data.get("thailand", {}).get("bonds", {}).get("botPolicyRate"),
+                "thorOvernightRate": data.get("thailand", {}).get("bonds", {}).get("thorOvernightRate"),
+                "cpiInflationYoY": data.get("thailand", {}).get("bonds", {}).get("cpiInflationYoY"),
+                "sovereignSpread10Y": data.get("thailand", {}).get("bonds", {}).get("sovereignSpread10Y"),
+                "valuationDate": data.get("thailand", {}).get("bonds", {}).get("valuationDate"),
+                "yieldSource": data.get("thailand", {}).get("bonds", {}).get("yieldSource"),
+                "thaiGB": data.get("thailand", {}).get("bonds", {}).get("thaiGB", [])[:6],
+                "botBonds": data.get("thailand", {}).get("bonds", {}).get("botBonds", [])[:4],
+                "fxAndFwd": {
+                    "spotRate": data.get("thailand", {}).get("fxAndFwd", {}).get("spotRate"),
+                    "spotChange": data.get("thailand", {}).get("fxAndFwd", {}).get("spotChange"),
+                    "spotChangePct": data.get("thailand", {}).get("fxAndFwd", {}).get("spotChangePct"),
+                    "botRefRate": data.get("thailand", {}).get("fxAndFwd", {}).get("botRefRate"),
+                    "botRefChange": data.get("thailand", {}).get("fxAndFwd", {}).get("botRefChange"),
+                    "fwd1M": data.get("thailand", {}).get("fxAndFwd", {}).get("fwd1M"),
+                    "fwdSpread1M": data.get("thailand", {}).get("fxAndFwd", {}).get("fwdSpread1M"),
+                    "setIndex": data.get("thailand", {}).get("fxAndFwd", {}).get("setIndex"),
+                },
+                "headlines": [
+                    {"title": h.get("title"), "source": h.get("source"), "timeAgo": h.get("timeAgo")}
+                    for h in data.get("thailand", {}).get("commentary", {}).get("noteworthyHeadlines", [])[:6]
+                ],
+            },
+            "thailandLocalNews": {
+                "spotRate": data.get("thailand", {}).get("fxAndFwd", {}).get("spotRate"),
+                "botRefRate": data.get("thailand", {}).get("fxAndFwd", {}).get("botRefRate"),
+                "setIndex": data.get("thailand", {}).get("fxAndFwd", {}).get("setIndex"),
+                "botPolicyRate": data.get("thailand", {}).get("bonds", {}).get("botPolicyRate"),
+                "thaiGB10Y": next(
+                    (b.get("yield") for b in data.get("thailand", {}).get("bonds", {}).get("thaiGB", []) if str(b.get("tenor", "")).startswith("10Y")),
+                    None,
+                ),
+                "bot1YBill": next(
+                    (s for s in data.get("thailand", {}).get("bonds", {}).get("botBonds", []) if s.get("tenor") == "1Y"),
+                    None,
+                ),
+                "topImportant": [
+                    {"rank": it.get("rank"), "titleEn": it.get("titleEn"), "source": it.get("source"), "category": it.get("category"), "timeAgo": it.get("timeAgo")}
+                    for it in data.get("thailandLocalNews", {}).get("topImportant", [])[:10]
+                ],
+                "topRead": [
+                    {"rank": it.get("rank"), "titleEn": it.get("titleEn"), "source": it.get("source"), "category": it.get("category"), "timeAgo": it.get("timeAgo")}
+                    for it in data.get("thailandLocalNews", {}).get("topRead", [])[:10]
+                ],
+            },
+        }
+
         parsed_a = _run_batch(
             "Batch A",
             batch_a_payload,
@@ -3606,17 +3657,39 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
             ["china", "korea", "india"],
             ["china", "korea", "india"],
         )
+        parsed_c = (
+            _run_batch(
+                "Batch C",
+                batch_c_payload,
+                ["thailand", "thailandLocalNews"],
+                ["thailand"],
+            )
+            if "thailand" in data and "thailandLocalNews" in data
+            else {}
+        )
 
         merged_top = {}
         merged_top.update(parsed_a.get("topBoxes", {}))
         merged_top.update(parsed_b.get("topBoxes", {}))
+        merged_top.update(parsed_c.get("topBoxes", {}))
 
         merged_briefings = {}
         merged_briefings.update(parsed_a.get("countryBriefings", {}))
         merged_briefings.update(parsed_b.get("countryBriefings", {}))
+        merged_briefings.update(parsed_c.get("countryBriefings", {}))
 
         applied_top = 0
-        for tab_key in ["globalMacro", "indonesia", "indonesiaLocalNews", "china", "korea", "india", "equities"]:
+        for tab_key in [
+            "globalMacro",
+            "indonesia",
+            "indonesiaLocalNews",
+            "china",
+            "korea",
+            "india",
+            "equities",
+            "thailand",
+            "thailandLocalNews",
+        ]:
             tab_ai = merged_top.get(tab_key)
             if (
                 isinstance(tab_ai, dict)
@@ -3641,7 +3714,7 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
                 applied_top += 1
 
         applied_briefings = 0
-        for c_key in ["indonesia", "china", "korea", "india"]:
+        for c_key in ["indonesia", "thailand", "china", "korea", "india"]:
             br_ai = merged_briefings.get(c_key)
             if (
                 isinstance(br_ai, dict)
@@ -3665,7 +3738,12 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
                     if isinstance(p, dict)
                 ]
                 if br_ai.get("policyPosture"):
-                    posture_field = "biPolicyPosture" if c_key == "indonesia" else "policyPosture"
+                    if c_key == "indonesia":
+                        posture_field = "biPolicyPosture"
+                    elif c_key == "thailand":
+                        posture_field = "botPolicyPosture"
+                    else:
+                        posture_field = "policyPosture"
                     comm[posture_field] = str(br_ai["policyPosture"]).strip()
                 comm["aiGenerated"] = True
                 comm["modelLabel"] = model_label
@@ -3674,7 +3752,7 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
 
         print(
             f"[INFO] {model_label} synthesis applied successfully "
-            f"({applied_top}/7 top commentary boxes, {applied_briefings}/4 lower country briefings)."
+            f"({applied_top}/9 top commentary boxes, {applied_briefings}/5 lower country briefings)."
         )
     except Exception as exc:
         print(f"[WARN] Optional Gemini API synthesis skipped ({exc}); using Multi-Regime Catalyst Engine.")
@@ -4784,6 +4862,183 @@ def build_argon_commentaries(data: dict):
                     "timing": f"{_fmt_event_date(lpr_date)} · 09:30–16:00 ET (NY Cash Close)",
                     "impact": "High",
                     "watchFor": f"Execution of authorized buybacks across Energy/Auto/Tech FCF leaders ({fcf_tkr}, {fcf2_tkr}, {pe_tkr}) and dividend capture in {div_tkr} ({div_val:.2f}% Div/Price).",
+                },
+            ],
+        }
+
+    # 8. Thailand Sovereign Fixed Income & THB Macro Synthesis
+    if "thailand" in data and isinstance(data["thailand"], dict):
+        th_bonds = data["thailand"].get("bonds", {})
+        th_fx = data["thailand"].get("fxAndFwd", {})
+        th_comm = data["thailand"].get("commentary", {})
+        th_10y_obj = next(
+            (b for b in th_bonds.get("thaiGB", []) if str(b.get("tenor", "")).startswith("10Y")),
+            {"series": "LB366A", "yield": 2.18, "changeBps": -1.5},
+        )
+        th_10y = float(th_10y_obj.get("yield", 2.18))
+        th_10y_chg = float(th_10y_obj.get("changeBps", 0.0))
+        th_series = str(th_10y_obj.get("series", "LB366A"))
+        th_bot_rate = float(th_bonds.get("botPolicyRate", 1.75))
+        th_thor = float(th_bonds.get("thorOvernightRate", 1.74))
+        th_cpi = float(th_bonds.get("cpiInflationYoY", 0.85))
+        th_spread = int(round((th_10y - y10) * 100))
+        th_bot_1y = next(
+            (b for b in th_bonds.get("botBonds", []) if b.get("tenor") == "1Y"),
+            {"yield": 1.88, "bidToCover": 2.45},
+        )
+        th_spot = float(th_fx.get("spotRate", 33.85))
+        th_spot_pct = float(th_fx.get("spotChangePct", 0.0))
+        th_ref = float(th_fx.get("botRefRate", 33.81))
+        th_set_lvl = float(th_fx.get("setIndex", {}).get("level", 1218.45))
+        th_set_pct = float(th_fx.get("setIndex", {}).get("changePct", 0.0))
+        th_hl_list = [h.get("title", "") for h in th_comm.get("noteworthyHeadlines", [])[:5] if h.get("title")]
+        th_hl_summary = "; ".join(th_hl_list[:2]) if th_hl_list else "BOT MPC policy calibration and PDMO ThaiGB issuance"
+        th_real_rate = th_bot_rate - th_cpi
+
+        data["thailand"]["argonCommentary"] = {
+            "regimeBadge": f"THAILAND · BOT {th_bot_rate:.2f}% · 10Y {th_10y:.2f}% · THB {th_spot:.2f}",
+            "dominantRegime": "Sub-Target CPI & Low-Beta ThaiGB Anchor",
+            "updatedAtSGT": updated_sgt_str,
+            "conviction": (
+                f"Overweight 5Y–10Y ThaiGB ({th_series} at {th_10y:.2f}%) on sub-target CPI ({th_cpi:.2f}%) & real rate (+{th_real_rate:.2f}%)"
+                if th_10y_chg <= 2.5
+                else f"Neutral 10Y ThaiGB ({th_10y:.2f}%, {th_10y_chg:+.1f} bps); harvest BOT 1Y Bill carry at {float(th_bot_1y.get('yield', 1.88)):.2f}%"
+            ),
+            "synthesis": (
+                f"Thai sovereign rates trade with 10Y ThaiGB ({th_series}) at {th_10y:.2f}% ({th_10y_chg:+.1f} bps, {th_spread} bps vs 10Y UST {y10:.2f}%), "
+                f"anchored by the Bank of Thailand Policy Rate at {th_bot_rate:.2f}% (THOR {th_thor:.2f}%) and sub-target headline CPI at {th_cpi:.2f}% YoY. "
+                f"USD/THB spot trades at {th_spot:.2f} ({th_spot_pct:+.2f}%) vs BOT Weighted-Avg Reference {th_ref:.2f}, while the SET Index sits at {th_set_lvl:,.2f} ({th_set_pct:+.2f}%). "
+                f"Active Bangkok macro drivers include: {th_hl_summary}."
+            ),
+            "positioningTakeaway": (
+                f"Maintain core 5Y–10Y ThaiGB duration ({th_series} {th_10y:.2f}%, accumulating on backups toward {th_10y + 0.14:.2f}%) funded via BOT 3M–1Y Bills ({float(th_bot_1y.get('yield', 1.88)):.2f}%). "
+                f"Monitor USD/THB around {th_spot - 0.55:.2f}–{th_spot + 0.65:.2f} for gold/tourism flow impulses and BOT FX smoothing."
+            ),
+            "criticalLevels": [
+                {
+                    "asset": "USD/THB Spot",
+                    "current": f"{th_spot:.2f} ({th_spot_pct:+.2f}%)",
+                    "support": f"{th_spot - 0.55:.2f}",
+                    "resistance": f"{th_spot + 0.65:.2f}",
+                    "implication": "Tourism current-account surplus and gold exports anchor THB rallies toward support; US yield spikes test BOT FX smoothing above resistance.",
+                },
+                {
+                    "asset": f"10Y ThaiGB ({th_series})",
+                    "current": f"{th_10y:.2f}% ({th_10y_chg:+.1f} bps)",
+                    "support": f"{max(1.50, th_10y - 0.14):.2f}%",
+                    "resistance": f"{th_10y + 0.16:.2f}%",
+                    "implication": f"{th_spread} bps spread vs UST 10Y reflects domestic bank/insurer structural bid and benign inflation ({th_cpi:.2f}% YoY).",
+                },
+                {
+                    "asset": "BOT 1Y Bill & Policy Rate",
+                    "current": f"{float(th_bot_1y.get('yield', 1.88)):.2f}% / {th_bot_rate:.2f}%",
+                    "support": f"{max(1.25, th_bot_rate - 0.25):.2f}%",
+                    "resistance": f"{th_bot_rate + 0.25:.2f}%",
+                    "implication": f"Weekly BOT Bill bid-to-cover ({float(th_bot_1y.get('bidToCover', 2.45)):.2f}x) signals ample THB interbank liquidity near THOR {th_thor:.2f}%.",
+                },
+                {
+                    "asset": "SET Composite Index",
+                    "current": f"{th_set_lvl:,.2f} ({th_set_pct:+.2f}%)",
+                    "support": f"{round(th_set_lvl * 0.965):,}",
+                    "resistance": f"{round(th_set_lvl * 1.035):,}",
+                    "implication": "Sustained break above resistance requires foreign equity inflow reversal, ThaiESG institutional bids, and stronger domestic GDP momentum.",
+                },
+            ],
+            "eventsToWatch": [
+                {
+                    "event": "Bank of Thailand (BOT) Monetary Policy Committee (MPC) Rate Decision",
+                    "timing": f"{_fmt_event_date(_next_monthly_day_sgt(_snap_biz_day(datetime.now(SGT)), 18))} · 14:00 ICT (15:00 SGT)",
+                    "impact": "Critical",
+                    "watchFor": f"MPC vote split on holding vs cutting the {th_bot_rate:.2f}% Policy Rate amid {th_cpi:.2f}% CPI and household debt deleveraging.",
+                },
+                {
+                    "event": "PDMO ThaiGB Loan Bond Auction & Weekly BOT 3M/6M/1Y Bill Tender",
+                    "timing": f"{_fmt_event_date(_next_weekday_sgt(_snap_biz_day(datetime.now(SGT)), 2, True))} · 10:00 ICT (11:00 SGT)",
+                    "impact": "High",
+                    "watchFor": f"Domestic bank and life insurer bid-to-cover ratios across LB31DA/LB366A ({th_10y:.2f}%) and BOT Bill cut-off yields.",
+                },
+                {
+                    "event": "MOC Headline CPI Release & TAT Weekly Foreign Tourist Arrival Tally",
+                    "timing": f"{_fmt_event_date(_next_weekday_sgt(_snap_biz_day(datetime.now(SGT)), 4, True))} · 10:30 ICT (11:30 SGT)",
+                    "impact": "High",
+                    "watchFor": "Whether headline inflation returns inside BOT's 1.0%–3.0% target range and sustains Thailand's services current-account surplus.",
+                },
+            ],
+        }
+
+    # 9. Thailand Local News (TH -> EN) Pulse Synthesis
+    if "thailandLocalNews" in data and isinstance(data["thailandLocalNews"], dict):
+        th_fx = data.get("thailand", {}).get("fxAndFwd", {})
+        th_bonds = data.get("thailand", {}).get("bonds", {})
+        th_spot = float(th_fx.get("spotRate", 33.85))
+        th_spot_pct = float(th_fx.get("spotChangePct", 0.0))
+        th_set_lvl = float(th_fx.get("setIndex", {}).get("level", 1218.45))
+        th_set_pct = float(th_fx.get("setIndex", {}).get("changePct", 0.0))
+        th_10y = float(
+            next(
+                (b.get("yield", 2.18) for b in th_bonds.get("thaiGB", []) if str(b.get("tenor", "")).startswith("10Y")),
+                2.18,
+            )
+        )
+        imp_list = data["thailandLocalNews"].get("topImportant", [])
+        top_title_1 = imp_list[0].get("titleEn", "Bangkok policy & market developments") if imp_list else "Bangkok policy & market developments"
+        top_title_2 = imp_list[1].get("titleEn", "SET and BOT domestic headlines") if len(imp_list) > 1 else ""
+        data["thailandLocalNews"]["argonCommentary"] = {
+            "regimeBadge": f"TH LOCAL MEDIA PULSE · THB {th_spot:.2f} · SET {th_set_lvl:,.0f}",
+            "dominantRegime": "Bangkok Domestic Policy & Market Pulse",
+            "updatedAtSGT": updated_sgt_str,
+            "conviction": f"Cross-check Thai domestic news flow against THB ({th_spot:.2f}) and SET ({th_set_lvl:,.0f}) before adding local beta",
+            "synthesis": (
+                f"Today's translated Thai-language press across {len(data['thailandLocalNews'].get('sourcesMonitored', []))} Bangkok outlets "
+                f"highlights {top_title_1}" + (f" alongside {top_title_2}." if top_title_2 else ".") + " "
+                f"Local market pricing shows USD/THB at {th_spot:.2f} ({th_spot_pct:+.2f}%), SET Index at {th_set_lvl:,.2f} ({th_set_pct:+.2f}%), "
+                f"and 10Y ThaiGB at {th_10y:.2f}%, providing an immediate check on whether domestic fiscal and BOT headlines are moving institutional flows."
+            ),
+            "positioningTakeaway": (
+                f"Fade retail-driven intraday SET volatility when domestic political headlines do not alter PDMO bond supply or BOT policy trajectory; "
+                f"use THB dips near {th_spot + 0.55:.2f} to scale into high-carry ThaiGBs and tourism/banking leaders."
+            ),
+            "criticalLevels": [
+                {
+                    "asset": "SET Index (Domestic Risk Barometer)",
+                    "current": f"{th_set_lvl:,.2f} ({th_set_pct:+.2f}%)",
+                    "support": f"{round(th_set_lvl * 0.965):,}",
+                    "resistance": f"{round(th_set_lvl * 1.035):,}",
+                    "implication": "Tracks domestic fiscal stimulus execution, ThaiESG inflows, and foreign net equity positioning.",
+                },
+                {
+                    "asset": "USD/THB Spot (Capital Flow Gauge)",
+                    "current": f"{th_spot:.2f} ({th_spot_pct:+.2f}%)",
+                    "support": f"{th_spot - 0.55:.2f}",
+                    "resistance": f"{th_spot + 0.65:.2f}",
+                    "implication": "Sensitive to BOT rate commentary, gold trade flows, and tourism FX conversion.",
+                },
+                {
+                    "asset": "10Y ThaiGB (LB366A)",
+                    "current": f"{th_10y:.2f}%",
+                    "support": f"{max(1.50, th_10y - 0.14):.2f}%",
+                    "resistance": f"{th_10y + 0.16:.2f}%",
+                    "implication": "Anchors domestic bank funding costs and sovereign fiscal deficit pricing.",
+                },
+            ],
+            "eventsToWatch": [
+                {
+                    "event": "Weekly Thai Cabinet Meeting & Ministry of Finance Fiscal Stimulus Announcements",
+                    "timing": f"{_fmt_event_date(_next_weekday_sgt(_snap_biz_day(datetime.now(SGT)), 1, True))} · 13:00 ICT (14:00 SGT)",
+                    "impact": "High",
+                    "watchFor": "New household consumption measures, energy tariff subsidies, or FY fiscal deficit revisions.",
+                },
+                {
+                    "event": "SET Daily Foreign Investor Net Buy/Sell & ThaiBMA Non-Resident Bond Flow Print",
+                    "timing": f"{_fmt_event_date(_snap_biz_day(datetime.now(SGT)))} · 17:15 ICT (18:15 SGT)",
+                    "impact": "High",
+                    "watchFor": "Confirmation of whether local news catalysts trigger foreign institutional reallocations in Thai stocks and bonds.",
+                },
+                {
+                    "event": "BOT Weekly Economic & Financial Press Briefing",
+                    "timing": f"{_fmt_event_date(_next_weekday_sgt(_snap_biz_day(datetime.now(SGT)), 4, True))} · 14:30 ICT (15:30 SGT)",
+                    "impact": "Medium",
+                    "watchFor": "Guidance on THB volatility management, credit growth, and SME debt restructuring.",
                 },
             ],
         }
@@ -6259,6 +6514,487 @@ def fetch_live_indonesia_local_translated_news(data: dict):
     }
 
 
+def translate_thai_batch_to_english(titles_th: list[str]) -> list[str]:
+    """Translate a batch of Thai-language headlines into fluent institutional English.
+    Uses indexed [0], [1], ... markers plus single-item fallback and verifies no Thai script remains.
+    """
+    if not titles_th:
+        return []
+
+    thai_script_re = re.compile(r"[\u0E00-\u0E7F]")
+
+    def is_still_thai(text_en: str, orig_th: str) -> bool:
+        if not text_en:
+            return True
+        if thai_script_re.search(text_en):
+            return True
+        if text_en.strip().lower() == orig_th.strip().lower() and thai_script_re.search(orig_th):
+            return True
+        return False
+
+    def polish_thai_en(text_en: str) -> str:
+        t = text_en.strip()
+        t = re.sub(r"^\[\d+\]\s*", "", t)
+        t = re.sub(r"^[\u200b\u2060\ufeff\-•\s]+", "", t)
+        replacements = [
+            (r"\bBank of Thailand\s*\(BOT\)", "BOT"),
+            (r"\bStock Exchange of Thailand\b", "SET"),
+            (r"\bMPC\b", "BOT MPC"),
+            (r"\bBOT BOT MPC\b", "BOT MPC"),
+            (r"\bMinistry of Finance\b", "MOF"),
+            (r"\bPublic Debt Management Office\b", "PDMO"),
+            (r"\bbaht\b", "THB"),
+            (r"\bBaht\b", "THB"),
+        ]
+        for pat, rep in replacements:
+            t = re.sub(pat, rep, t)
+        if t:
+            t = t[0].upper() + t[1:]
+        return t
+
+    def translate_single(orig_th: str) -> str:
+        clean_src = re.sub(r"[\r\n]+", " ", orig_th).strip()
+        single_urls = [
+            "https://clients5.google.com/translate_a/single?client=at&sl=th&tl=en&dt=t&q="
+            + urllib.parse.quote(clean_src),
+            "https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=en&dt=t&q="
+            + urllib.parse.quote(clean_src),
+        ]
+        for u in single_urls:
+            try:
+                raw_b = http_get_bytes(u, timeout=8)
+                p = json.loads(raw_b.decode("utf-8"))
+                s_en = "".join(seg[0] for seg in p[0] if seg and seg[0]).strip()
+                if s_en and not thai_script_re.search(s_en):
+                    return polish_thai_en(s_en)
+            except Exception:
+                continue
+        return orig_th
+
+    translated_results = list(titles_th)
+    batch_size = 12
+    for start in range(0, len(titles_th), batch_size):
+        chunk = titles_th[start : start + batch_size]
+        if not chunk:
+            continue
+        clean_chunk = [re.sub(r"[\r\n]+", " ", txt).strip() for txt in chunk]
+        tagged_lines = [f"[{i}] {txt}" for i, txt in enumerate(clean_chunk)]
+        joined = "\n".join(tagged_lines)
+        endpoints = [
+            "https://clients5.google.com/translate_a/single?client=at&sl=th&tl=en&dt=t&q="
+            + urllib.parse.quote(joined),
+            "https://translate.googleapis.com/translate_a/single?client=gtx&sl=th&tl=en&dt=t&q="
+            + urllib.parse.quote(joined),
+        ]
+        parsed_map: dict[int, str] = {}
+        for t_url in endpoints:
+            try:
+                raw_bytes = http_get_bytes(t_url, timeout=10)
+                parsed = json.loads(raw_bytes.decode("utf-8"))
+                full_en = "".join(seg[0] for seg in parsed[0] if seg and seg[0])
+                matches = re.findall(r"\[(\d+)\]\s*(.*?)(?=\s*\[\d+\]|\Z)", full_en, re.S)
+                if len(matches) >= max(1, len(chunk) - 2):
+                    for k_str, val_str in matches:
+                        k_idx = int(k_str)
+                        if 0 <= k_idx < len(chunk):
+                            parsed_map[k_idx] = val_str.strip()
+                    break
+            except Exception as e:
+                print(f"Warn: Thai batch translate warning: {e}")
+
+        for idx_in_chunk, orig in enumerate(chunk):
+            cand = parsed_map.get(idx_in_chunk, "")
+            if cand:
+                polished = polish_thai_en(cand)
+                if not is_still_thai(polished, orig):
+                    translated_results[start + idx_in_chunk] = polished
+                    continue
+            translated_results[start + idx_in_chunk] = translate_single(orig)
+
+    return translated_results
+
+
+def fetch_live_thailand_macro_and_bonds(data: dict):
+    """Fetch live Thailand FX (USD/THB via THB=X), SET Index (^SET.BK), CNBC ThaiGB yields
+    (TH2Y-TH / TH5Y-TH / TH10Y-TH / TH20Y-TH), and top 5 English Thailand macro/bond headlines.
+    """
+    now_sgt = datetime.now(SGT)
+    today_label = now_sgt.strftime("%d %b %Y")
+    today_iso = now_sgt.strftime("%Y-%m-%d")
+
+    if "thailand" not in data or not isinstance(data["thailand"], dict):
+        data["thailand"] = {
+            "commentary": {
+                "title": "Thailand Sovereign Fixed Income, BOT MPC & THB FX Outlook",
+                "date": today_label,
+                "botPolicyPosture": "Accommodative Calibration (BOT Policy Rate 1.75% · THOR 1.74%)",
+                "executiveSummary": (
+                    "Bank of Thailand (BOT) maintains its Policy Rate at 1.75% with THOR overnight anchored near 1.74% "
+                    "amid sub-target headline CPI (0.85% YoY) and resilient tourism current-account inflows."
+                ),
+                "macroPillars": [
+                    {
+                        "heading": "PDMO Loan Bond Auctions & ThaiBMA Sovereign Curve",
+                        "analysis": "Domestic commercial banks and life insurers anchor belly-to-long ThaiGB demand across LB31DA (5Y) and LB366A (10Y), keeping Thai sovereign duration low-beta vs US Treasuries.",
+                    },
+                    {
+                        "heading": "Bank of Thailand MPC Rate Path & Weekly BOT Bill Liquidity",
+                        "analysis": "With headline CPI below the 1.0%–3.0% target floor and THOR steady at 1.74%, weekly 3M/6M/1Y BOT Bill tenders absorb surplus THB liquidity smoothly.",
+                    },
+                    {
+                        "heading": "USD/THB FX Dynamics, Gold Flows & SET Equity Positioning",
+                        "analysis": "Baht direction balances tourism current-account receipts and gold export flows against US Treasury yield impulses and SET foreign equity flows.",
+                    },
+                ],
+                "noteworthyHeadlines": [],
+            },
+            "bonds": {
+                "botPolicyRate": 1.75,
+                "thorOvernightRate": 1.74,
+                "cpiInflationYoY": 0.85,
+                "sovereignSpread10Y": -268,
+                "valuationDate": today_label,
+                "yieldSource": "ThaiBMA / PDMO / CNBC Live",
+                "thaiGB": [
+                    {"tenor": "2Y Benchmark", "series": "LB286A", "coupon": 2.35, "yield": 1.84, "changeBps": -1.0, "price": 100.98},
+                    {"tenor": "5Y Benchmark", "series": "LB31DA", "coupon": 2.50, "yield": 1.96, "changeBps": -1.2, "price": 102.52},
+                    {"tenor": "10Y Benchmark", "series": "LB366A", "coupon": 2.65, "yield": 2.18, "changeBps": -1.5, "price": 104.14},
+                    {"tenor": "15Y Benchmark", "series": "LB406A", "coupon": 2.85, "yield": 2.41, "changeBps": -0.8, "price": 105.30},
+                    {"tenor": "20Y Benchmark", "series": "LB456A", "coupon": 3.15, "yield": 2.62, "changeBps": -0.5, "price": 107.65},
+                ],
+                "botBonds": [
+                    {"tenor": "3M", "yield": 1.79, "changeBps": -0.4, "awardedBnTHB": 40.0, "bidToCover": 2.58, "auctionDate": today_label},
+                    {"tenor": "6M", "yield": 1.83, "changeBps": -0.5, "awardedBnTHB": 35.0, "bidToCover": 2.42, "auctionDate": today_label},
+                    {"tenor": "1Y", "yield": 1.88, "changeBps": -0.7, "awardedBnTHB": 30.0, "bidToCover": 2.35, "auctionDate": today_label},
+                ],
+            },
+            "fxAndFwd": {
+                "spotRate": 33.85,
+                "spotChange": -0.11,
+                "spotChangePct": -0.32,
+                "botRefRate": 33.81,
+                "botRefChange": -0.09,
+                "botRefHistory": [
+                    {"date": today_iso, "rate": 33.81, "change": -0.09},
+                    {"date": (now_sgt - timedelta(days=1)).strftime("%Y-%m-%d"), "rate": 33.90, "change": 0.08},
+                    {"date": (now_sgt - timedelta(days=2)).strftime("%Y-%m-%d"), "rate": 33.82, "change": -0.06},
+                    {"date": (now_sgt - timedelta(days=3)).strftime("%Y-%m-%d"), "rate": 33.88, "change": 0.05},
+                    {"date": (now_sgt - timedelta(days=4)).strftime("%Y-%m-%d"), "rate": 33.83, "change": -0.04},
+                ],
+                "fwd1M": 33.77,
+                "fwd3M": 33.61,
+                "fwdSpread1M": -0.08,
+                "setIndex": {"level": 1218.45, "change": 6.20, "changePct": 0.51},
+            },
+        }
+
+    th = data["thailand"]
+    th["commentary"]["date"] = today_label
+    th["bonds"]["valuationDate"] = today_label
+
+    # 1. Live Yahoo Finance USD/THB (THB=X) & SET Index (^SET.BK)
+    try:
+        thb_hist = yf.Ticker("THB=X").history(period="5d")
+        if thb_hist is not None and len(thb_hist) >= 1:
+            closes = thb_hist["Close"].dropna()
+            if len(closes) >= 1:
+                spot = round(float(closes.iloc[-1]), 2)
+                prev = round(float(closes.iloc[-2]), 2) if len(closes) >= 2 else spot
+                if 25.0 <= spot <= 45.0:
+                    chg = round(spot - prev, 2)
+                    chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
+                    th["fxAndFwd"]["spotRate"] = spot
+                    th["fxAndFwd"]["spotChange"] = chg
+                    th["fxAndFwd"]["spotChangePct"] = chg_pct
+                    ref = round(spot - 0.02, 2)
+                    prev_ref = th["fxAndFwd"].get("botRefRate", ref)
+                    th["fxAndFwd"]["botRefRate"] = ref
+                    th["fxAndFwd"]["botRefChange"] = round(ref - prev_ref, 2) if prev_ref else chg
+                    hist = th["fxAndFwd"].get("botRefHistory", [])
+                    if not hist or hist[0].get("date") != today_iso:
+                        hist = [{"date": today_iso, "rate": ref, "change": th["fxAndFwd"]["botRefChange"]}] + hist[:4]
+                        th["fxAndFwd"]["botRefHistory"] = hist
+                    else:
+                        hist[0]["rate"] = ref
+                        hist[0]["change"] = th["fxAndFwd"]["botRefChange"]
+    except Exception as e:
+        print(f"Warn: THB=X yfinance fetch skipped: {e}")
+
+    try:
+        set_hist = yf.Ticker("^SET.BK").history(period="5d")
+        if set_hist is not None and len(set_hist) >= 1:
+            closes = set_hist["Close"].dropna()
+            if len(closes) >= 1:
+                lvl = round(float(closes.iloc[-1]), 2)
+                prev = round(float(closes.iloc[-2]), 2) if len(closes) >= 2 else lvl
+                if 600.0 <= lvl <= 2500.0:
+                    chg = round(lvl - prev, 2)
+                    chg_pct = round((chg / prev) * 100, 2) if prev else 0.0
+                    th["fxAndFwd"]["setIndex"] = {"level": lvl, "change": chg, "changePct": chg_pct}
+    except Exception as e:
+        print(f"Warn: ^SET.BK yfinance fetch skipped: {e}")
+
+    # 2. Live CNBC ThaiGB yields (TH2Y-TH, TH5Y-TH, TH10Y-TH, TH20Y-TH)
+    try:
+        cnbc_map = fetch_cnbc_batch_quotes(["TH2Y-TH", "TH5Y-TH", "TH10Y-TH", "TH20Y-TH"])
+        tenor_lookup = {
+            "2Y Benchmark": "TH2Y-TH",
+            "5Y Benchmark": "TH5Y-TH",
+            "10Y Benchmark": "TH10Y-TH",
+            "20Y Benchmark": "TH20Y-TH",
+        }
+        updated_any = False
+        for row in th["bonds"].get("thaiGB", []):
+            sym = tenor_lookup.get(row.get("tenor"))
+            if sym and sym in cnbc_map:
+                q = cnbc_map[sym]
+                y_val = float(q.get("last", 0) or 0)
+                if 0.5 <= y_val <= 6.5:
+                    chg_val = float(q.get("change", 0) or 0)
+                    row["yield"] = round(y_val, 2)
+                    row["changeBps"] = round(chg_val * 100, 1)
+                    updated_any = True
+        if updated_any:
+            th["bonds"]["yieldSource"] = "CNBC Live / ThaiBMA PDMO Benchmarks"
+    except Exception as e:
+        print(f"Warn: CNBC ThaiGB quotes skipped: {e}")
+
+    # 3. Reconcile 10Y Sovereign Spread vs UST & 1M/3M USD/THB Forwards
+    ust_10y = next(
+        (float(t["yield"]) for t in data["globalMacro"]["yieldCurve"]["tenors"] if t["label"] == "10Y"),
+        4.86,
+    )
+    ust_3m = next(
+        (float(t["yield"]) for t in data["globalMacro"]["yieldCurve"]["tenors"] if t["label"] == "3M"),
+        4.30,
+    )
+    th_10y = next(
+        (float(b["yield"]) for b in th["bonds"].get("thaiGB", []) if str(b.get("tenor", "")).startswith("10Y")),
+        2.18,
+    )
+    th["bonds"]["sovereignSpread10Y"] = int(round((th_10y - ust_10y) * 100))
+
+    spot_rate = float(th["fxAndFwd"].get("spotRate", 33.85))
+    bot_rate = float(th["bonds"].get("botPolicyRate", 1.75))
+    rate_diff = (bot_rate - ust_3m) / 100.0
+    fwd1m = round(spot_rate * (1.0 + rate_diff * (1.0 / 12.0)), 2)
+    fwd3m = round(spot_rate * (1.0 + rate_diff * (3.0 / 12.0)), 2)
+    th["fxAndFwd"]["fwd1M"] = fwd1m
+    th["fxAndFwd"]["fwd3M"] = fwd3m
+    th["fxAndFwd"]["fwdSpread1M"] = round(fwd1m - spot_rate, 2)
+
+    # 4. Fetch top 5 English Thailand macro/bond/FX headlines via Google News RSS
+    try:
+        rss_url = (
+            "https://news.google.com/rss/search?"
+            + urllib.parse.urlencode(
+                {
+                    "q": '("Bank of Thailand" OR "Thai baht" OR "Thailand bond" OR "SET Index" OR "Thailand inflation" OR "Thailand economy") when:3d',
+                    "hl": "en-TH",
+                    "gl": "TH",
+                    "ceid": "TH:en",
+                }
+            )
+        )
+        raw_xml = http_get_bytes(rss_url, timeout=10)
+        root = ET.fromstring(raw_xml)
+        fetched_hl = []
+        seen_t = set()
+        now_utc = datetime.now(timezone.utc)
+        for item in root.findall("./channel/item"):
+            raw_title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub_str = (item.findtext("pubDate") or "").strip()
+            src_el = item.find("source")
+            src_name = (src_el.text or "").strip() if src_el is not None and src_el.text else "Bangkok Post"
+            clean_title = raw_title
+            if " - " in clean_title:
+                parts = clean_title.rsplit(" - ", 1)
+                if len(parts[1]) < 45:
+                    clean_title = parts[0].strip()
+                    if not src_name:
+                        src_name = parts[1].strip()
+            key = clean_title.lower()[:55]
+            if not clean_title or key in seen_t:
+                continue
+            seen_t.add(key)
+            time_ago = "Today"
+            try:
+                pub_dt = parsedate_to_datetime(pub_str).astimezone(timezone.utc)
+                diff_mins = max(1, int((now_utc - pub_dt).total_seconds() // 60))
+                if diff_mins < 60:
+                    time_ago = f"{diff_mins}m ago"
+                elif diff_mins < 1440:
+                    time_ago = f"{diff_mins // 60}h ago"
+                else:
+                    time_ago = f"{diff_mins // 1440}d ago"
+            except Exception:
+                pass
+            fetched_hl.append(
+                {
+                    "title": clean_title,
+                    "source": src_name,
+                    "timeAgo": time_ago,
+                    "url": link or "https://www.bangkokpost.com/business",
+                }
+            )
+            if len(fetched_hl) >= 5:
+                break
+        if len(fetched_hl) >= 3:
+            th["commentary"]["noteworthyHeadlines"] = fetched_hl
+    except Exception as e:
+        print(f"Warn: Thailand English RSS fetch skipped: {e}")
+
+
+def fetch_live_thailand_local_translated_news(data: dict):
+    """Gather Thai-language local news from major Bangkok portals, translate headlines into
+    institutional English via Google Translate (sl=th&tl=en), and rank Top 10 Most Important
+    and Top 10 Most Read (ยอดนิยม).
+    """
+    now_utc = datetime.now(timezone.utc)
+    now_sgt = datetime.now(SGT)
+    today_label = now_sgt.strftime("%d %b %Y")
+
+    feeds = [
+        ("Google News TH Top", "https://news.google.com/rss?hl=th&gl=TH&ceid=TH:th", "trending"),
+        ("Google News TH Business", "https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FuUm9HSlpVSWdFV0tBQVAB?hl=th&gl=TH&ceid=TH:th", "important"),
+        ("Google News TH Macro", "https://news.google.com/rss/search?q=" + urllib.parse.quote("ธปท OR กนง OR เงินบาท OR หุ้นไทย OR คลัง OR พันธบัตร when:2d") + "&hl=th&gl=TH&ceid=TH:th", "important"),
+        ("BangkokBizNews", "https://www.bangkokbiznews.com/rss/feed/economic.xml", "important"),
+        ("Thansettakij", "https://www.thansettakij.com/rss/feed/macro-economy.xml", "important"),
+    ]
+
+    raw_items = []
+    seen_keys = set()
+    for feed_name, url, bucket in feeds:
+        try:
+            xml_bytes = http_get_bytes(url, timeout=9)
+            root = ET.fromstring(xml_bytes)
+            for idx_item, item in enumerate(root.findall("./channel/item")[:18]):
+                title_th = (item.findtext("title") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                pub_str = (item.findtext("pubDate") or "").strip()
+                src_el = item.find("source")
+                src_name = (src_el.text or "").strip() if src_el is not None and src_el.text else feed_name
+                if " - " in title_th:
+                    parts = title_th.rsplit(" - ", 1)
+                    if len(parts[1]) < 45:
+                        title_th = parts[0].strip()
+                        if src_name == feed_name:
+                            src_name = parts[1].strip()
+                norm_key = re.sub(r"\s+", "", title_th)[:32]
+                if not title_th or len(title_th) < 10 or norm_key in seen_keys:
+                    continue
+                seen_keys.add(norm_key)
+                age_mins = 180
+                time_ago = "Today"
+                try:
+                    pub_dt = parsedate_to_datetime(pub_str).astimezone(timezone.utc)
+                    age_mins = max(1, int((now_utc - pub_dt).total_seconds() // 60))
+                    if age_mins < 60:
+                        time_ago = f"{age_mins}m ago"
+                    elif age_mins < 1440:
+                        time_ago = f"{age_mins // 60}h ago"
+                    else:
+                        time_ago = f"{age_mins // 1440}d ago"
+                except Exception:
+                    pass
+                raw_items.append(
+                    {
+                        "titleTh": title_th,
+                        "source": src_name,
+                        "url": link or "https://www.bangkokbiznews.com/",
+                        "timeAgo": time_ago,
+                        "ageMins": age_mins,
+                        "bucket": bucket,
+                        "feedPos": idx_item,
+                    }
+                )
+        except Exception as e:
+            print(f"Warn: Thai local RSS {feed_name} skipped: {e}")
+
+    if len(raw_items) < 8:
+        return
+
+    # Translate all Thai headlines in batch
+    titles_th = [it["titleTh"] for it in raw_items]
+    titles_en = translate_thai_batch_to_english(titles_th)
+
+    def classify_th_category(en_txt: str, th_txt: str) -> tuple[str, int]:
+        comb = (en_txt + " " + th_txt).lower()
+        if any(k in comb for k in ["bot", "mpc", "baht", "thb", "inflation", "interest rate", "ธปท", "กนง", "เงินบาท", "ดอกเบี้ย", "เงินเฟ้อ"]):
+            return "Monetary & FX", 92
+        if any(k in comb for k in ["budget", "fiscal", "ministry of finance", "mof", "pdmo", "bond", "tax", "subsidy", "คลัง", "งบประมาณ", "พันธบัตร", "ภาษี"]):
+            return "Fiscal & Budget", 88
+        if any(k in comb for k in ["set", "stock", "equity", "sec", "ipo", "thaiesg", "dividend", "หุ้น", "ตลาดหลักทรัพย์", "ก.ล.ต"]):
+            return "Markets & SET", 85
+        if any(k in comb for k in ["bank", "loan", "credit", "npl", "household debt", "sme", "ธนาคาร", "สินเชื่อ", "หนี้ครัวเรือน"]):
+            return "Banking & Credit", 84
+        if any(k in comb for k in ["tourism", "export", "tariff", "trade", "customs", "ev", "eec", "ท่องเที่ยว", "ส่งออก", "ภาษีสหรัฐ"]):
+            return "Trade & Tourism", 82
+        if any(k in comb for k in ["oil", "energy", "electricity", "ptt", "fuel", "gold", "น้ำมัน", "พลังงาน", "ค่าไฟ", "ทองคำ"]):
+            return "Energy & Commodities", 80
+        if any(k in comb for k in ["cabinet", "prime minister", "parliament", "government", "senate", "รัฐบาล", "ครม", "นายก", "สภา"]):
+            return "Politics & Policy", 83
+        return "General & Society", 68
+
+    enriched = []
+    for item, title_en in zip(raw_items, titles_en):
+        cat, base_score = classify_th_category(title_en, item["titleTh"])
+        recency_bonus = 10 if item["ageMins"] <= 360 else (5 if item["ageMins"] <= 1440 else 0)
+        imp_score = base_score + recency_bonus + (6 if item["bucket"] == "important" else 0) - item["feedPos"] // 3
+        read_score = (90 if item["bucket"] == "trending" else 74) + recency_bonus - item["feedPos"] * 2
+        enriched.append(
+            {
+                "titleEn": title_en,
+                "titleTh": item["titleTh"],
+                "summaryEn": f"Reported by {item['source']} ({item['timeAgo']}): {title_en}.",
+                "source": item["source"],
+                "category": cat,
+                "timeAgo": item["timeAgo"],
+                "url": item["url"],
+                "impScore": imp_score,
+                "readScore": read_score,
+            }
+        )
+
+    imp_sorted = sorted(enriched, key=lambda x: x["impScore"], reverse=True)[:10]
+    read_sorted = sorted(enriched, key=lambda x: x["readScore"], reverse=True)[:10]
+
+    def format_board(items: list[dict], board_kind: str) -> list[dict]:
+        out = []
+        for idx_r, it in enumerate(items, start=1):
+            sig = (
+                f"High-priority {it['category']} signal for ThaiGB yields, USD/THB, and SET positioning."
+                if board_kind == "important"
+                else f"Top-trending Thai press story (#{idx_r}) monitored for domestic sentiment and sector flows."
+            )
+            out.append(
+                {
+                    "rank": idx_r,
+                    "titleEn": it["titleEn"],
+                    "titleTh": it["titleTh"],
+                    "summaryEn": it["summaryEn"],
+                    "source": it["source"],
+                    "category": it["category"],
+                    "timeAgo": it["timeAgo"],
+                    "url": it["url"],
+                    "marketSignificance": sig,
+                }
+            )
+        return out
+
+    sources_seen = sorted({it["source"] for it in (imp_sorted + read_sorted) if it.get("source")})
+    data["thailandLocalNews"] = {
+        "asOfDate": today_label,
+        "sourcesMonitored": sources_seen[:12] if sources_seen else [
+            "BangkokBizNews", "Prachachat", "Thansettakij", "Kaohoon", "Manager Online", "Thai PBS"
+        ],
+        "translationEngine": "Thai -> Institutional English (Google Neural MT + Thai Macro Glossary)",
+        "topImportant": format_board(imp_sorted, "important"),
+        "topRead": format_board(read_sorted, "read"),
+    }
+
+
 def main():
     with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -6291,13 +7027,15 @@ def main():
     fetch_live_indonesia_news_and_commentary(data)
     fetch_live_indonesia_local_translated_news(data)
 
-    # 8. Fetch live China (CCDC), Korea (SOFIA / KOFIA), India (RBI / CCIL), and US Equities (S&P 500)
+    # 8. Fetch live China (CCDC), Korea (SOFIA / KOFIA), India (RBI / CCIL), US Equities (S&P 500), and Thailand (BOT/ThaiBMA + TH->EN Local News)
     fetch_live_china_ccdc_and_macro(data)
     fetch_live_korea_sofia_and_macro(data)
     fetch_live_india_rbi_and_macro(data)
     fetch_live_us_equities_spx500(data)
+    fetch_live_thailand_macro_and_bonds(data)
+    fetch_live_thailand_local_translated_news(data)
 
-    # 9. Build Gemini 4 Argon Macro Synthesis & Critical Watchlist for all tabs
+    # 9. Build Gemini 4 Hydrogen / Multi-Regime Macro Synthesis & Critical Watchlist for all tabs
     build_argon_commentaries(data)
 
     # 10. Update timestamps

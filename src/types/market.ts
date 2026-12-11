@@ -6,7 +6,16 @@ export interface MarketMetadata {
   timezone: string;
 }
 
-export type MacroTabId = 'global' | 'indonesia' | 'indonesiaNews' | 'china' | 'korea' | 'india' | 'equities';
+export type MacroTabId =
+  | 'global'
+  | 'indonesia'
+  | 'indonesiaNews'
+  | 'china'
+  | 'korea'
+  | 'india'
+  | 'equities'
+  | 'thailand'
+  | 'thailandNews';
 
 export interface MacroNewsItem {
   id: string;
@@ -487,6 +496,112 @@ export interface IndonesiaLocalNewsData {
   topRead: IndonesiaTranslatedNewsItem[];
 }
 
+export interface ThaiGBBond {
+  tenor: string;
+  code: string;
+  maturity?: string;
+  yield: number;
+  changeBps: number;
+  coupon: number;
+}
+
+export interface BotBondAuction {
+  tenor: string;
+  tenorDays: number;
+  series?: string;
+  auctionDate: string;
+  weightedAvgYield: number;
+  cutOffYield: number;
+  bidToCover?: string;
+  nominalBidsTHB?: string;
+  awardedVolumeTHB: string;
+  sourceUrl?: string;
+}
+
+export interface BotRefHistoryItem {
+  date: string;
+  rate: number;
+}
+
+export interface ThailandCommentary {
+  title: string;
+  date: string;
+  executiveSummary: string;
+  macroPillars: Array<{
+    heading: string;
+    analysis: string;
+  }>;
+  botPolicyPosture: string;
+  noteworthyHeadlines: RegionalDisclosureItem[];
+  aiGenerated?: boolean;
+  modelLabel?: string;
+  updatedAtSGT?: string;
+}
+
+export interface ThailandBonds {
+  thaiGB: ThaiGBBond[];
+  botBonds: BotBondAuction[];
+  sovereignSpread10Y: number;
+  botPolicyRate: number;
+  thorOvernightRate: number;
+  cpiInflationYoY: number;
+  valuationDate?: string;
+  yieldSource?: string;
+}
+
+export interface ThailandFxAndFwd {
+  spotRate: number;
+  spotChange: number;
+  spotChangePct: number;
+  botRefRate: number;
+  botRefChange?: number;
+  botRefHistory?: BotRefHistoryItem[];
+  fwd1M: number;
+  fwd3M: number;
+  fwdPoints1M: number;
+  annualizedBasis1M: number;
+  setIndex: {
+    level: number;
+    change: number;
+    changePct: number;
+  };
+  foreignFlowsDaily: string;
+  foreignFlowsYTD: string;
+}
+
+export interface ThailandMacroData {
+  argonCommentary?: ArgonCommentary;
+  commentary: ThailandCommentary;
+  bonds: ThailandBonds;
+  fxAndFwd: ThailandFxAndFwd;
+}
+
+export interface ThailandTranslatedNewsItem {
+  rank: number;
+  id: string;
+  titleEn: string;
+  titleTh: string;
+  source: string;
+  feedSection: string;
+  timeAgo: string;
+  category: string;
+  impactDirection: 'Market-Moving' | 'Supportive' | 'Risk-Off' | 'Policy Watch' | string;
+  impactScore: number;
+  readPopularityBadge: string;
+  summaryEn: string;
+  marketSignificance: string;
+  url: string;
+}
+
+export interface ThailandLocalNewsData {
+  asOfDate: string;
+  sourcesMonitored: string[];
+  translationEngine: string;
+  argonCommentary?: ArgonCommentary;
+  topImportant: ThailandTranslatedNewsItem[];
+  topRead: ThailandTranslatedNewsItem[];
+}
+
 export interface DailyMacroSnapshot {
   metadata: MarketMetadata;
   globalMacro: {
@@ -504,6 +619,8 @@ export interface DailyMacroSnapshot {
     fxAndNdf: IndonesiaFxAndNdf;
   };
   indonesiaLocalNews?: IndonesiaLocalNewsData;
+  thailand?: ThailandMacroData;
+  thailandLocalNews?: ThailandLocalNewsData;
   china?: ChinaMacroData;
   korea?: KoreaMacroData;
   india?: IndiaMacroData;

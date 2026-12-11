@@ -7,6 +7,8 @@ import {
   IndiaMacroData,
   UsEquitiesData,
   IndonesiaLocalNewsData,
+  ThailandMacroData,
+  ThailandLocalNewsData,
   ArgonCommentary,
 } from './types/market';
 import { Header } from './components/Header';
@@ -14,20 +16,26 @@ import { NavigationTabs } from './components/NavigationTabs';
 import { GlobalMacroTab } from './components/GlobalMacroTab';
 import { IndonesiaTab } from './components/IndonesiaTab';
 import { IndonesiaLocalNewsTab, isStillBahasaHeadline } from './components/IndonesiaLocalNewsTab';
+import { ThailandTab } from './components/ThailandTab';
+import { ThailandLocalNewsTab, isStillThaiHeadline } from './components/ThailandLocalNewsTab';
 import { ChinaTab } from './components/ChinaTab';
 import { KoreaTab } from './components/KoreaTab';
 import { IndiaTab } from './components/IndiaTab';
 import { UsEquitiesTab } from './components/UsEquitiesTab';
+import { DEFAULT_THAILAND_DATA, DEFAULT_THAILAND_LOCAL_NEWS_DATA } from './data/defaultThailandData';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import {
   buildGlobalArgonCommentary,
   buildIndonesiaArgonCommentary,
   buildIndonesiaLocalNewsArgonCommentary,
+  buildThailandArgonCommentary,
+  buildThailandLocalNewsArgonCommentary,
   buildChinaArgonCommentary,
   buildKoreaArgonCommentary,
   buildIndiaArgonCommentary,
   buildUsEquitiesArgonCommentary,
   buildIndonesiaMarketBriefing,
+  buildThailandMarketBriefing,
   buildChinaMarketBriefing,
   buildKoreaMarketBriefing,
   buildIndiaMarketBriefing,
@@ -2042,6 +2050,64 @@ function normalizeSnapshot(snap: DailyMacroSnapshot): DailyMacroSnapshot {
         : DEFAULT_INDONESIA_LOCAL_NEWS.topRead,
   };
 
+  const rawThailand = snap.thailand;
+  const thailandData: ThailandMacroData = {
+    ...DEFAULT_THAILAND_DATA,
+    ...rawThailand,
+    commentary: {
+      ...DEFAULT_THAILAND_DATA.commentary,
+      ...(rawThailand?.commentary || {}),
+      macroPillars:
+        rawThailand?.commentary?.macroPillars && rawThailand.commentary.macroPillars.length > 0
+          ? rawThailand.commentary.macroPillars
+          : DEFAULT_THAILAND_DATA.commentary.macroPillars,
+      noteworthyHeadlines:
+        rawThailand?.commentary?.noteworthyHeadlines && rawThailand.commentary.noteworthyHeadlines.length > 0
+          ? rawThailand.commentary.noteworthyHeadlines
+          : DEFAULT_THAILAND_DATA.commentary.noteworthyHeadlines,
+    },
+    bonds: {
+      ...DEFAULT_THAILAND_DATA.bonds,
+      ...(rawThailand?.bonds || {}),
+      thaiGB:
+        rawThailand?.bonds?.thaiGB && rawThailand.bonds.thaiGB.length > 0
+          ? rawThailand.bonds.thaiGB
+          : DEFAULT_THAILAND_DATA.bonds.thaiGB,
+      botBonds:
+        rawThailand?.bonds?.botBonds && rawThailand.bonds.botBonds.length > 0
+          ? rawThailand.bonds.botBonds
+          : DEFAULT_THAILAND_DATA.bonds.botBonds,
+    },
+    fxAndFwd: {
+      ...DEFAULT_THAILAND_DATA.fxAndFwd,
+      ...(rawThailand?.fxAndFwd || {}),
+      botRefHistory:
+        rawThailand?.fxAndFwd?.botRefHistory && rawThailand.fxAndFwd.botRefHistory.length > 0
+          ? rawThailand.fxAndFwd.botRefHistory
+          : DEFAULT_THAILAND_DATA.fxAndFwd.botRefHistory,
+    },
+    argonCommentary: rawThailand?.argonCommentary,
+  };
+
+  const rawThailandLocalNews = snap.thailandLocalNews;
+  const thailandLocalNewsData: ThailandLocalNewsData = {
+    asOfDate: rawThailandLocalNews?.asOfDate || DEFAULT_THAILAND_LOCAL_NEWS_DATA.asOfDate,
+    sourcesMonitored: rawThailandLocalNews?.sourcesMonitored?.length
+      ? rawThailandLocalNews.sourcesMonitored
+      : DEFAULT_THAILAND_LOCAL_NEWS_DATA.sourcesMonitored,
+    translationEngine:
+      rawThailandLocalNews?.translationEngine || DEFAULT_THAILAND_LOCAL_NEWS_DATA.translationEngine,
+    topImportant:
+      rawThailandLocalNews?.topImportant && rawThailandLocalNews.topImportant.length >= 5
+        ? rawThailandLocalNews.topImportant
+        : DEFAULT_THAILAND_LOCAL_NEWS_DATA.topImportant,
+    topRead:
+      rawThailandLocalNews?.topRead && rawThailandLocalNews.topRead.length >= 5
+        ? rawThailandLocalNews.topRead
+        : DEFAULT_THAILAND_LOCAL_NEWS_DATA.topRead,
+    argonCommentary: rawThailandLocalNews?.argonCommentary,
+  };
+
   const withNormalizedBondsAndHeadlines: DailyMacroSnapshot = {
     ...snap,
     indonesia: {
@@ -2061,6 +2127,8 @@ function normalizeSnapshot(snap: DailyMacroSnapshot): DailyMacroSnapshot {
     korea: koreaData,
     india: indiaData,
     equities: equitiesData,
+    thailand: thailandData,
+    thailandLocalNews: thailandLocalNewsData,
   };
 
   return {
@@ -2096,6 +2164,15 @@ function normalizeSnapshot(snap: DailyMacroSnapshot): DailyMacroSnapshot {
     equities: {
       ...equitiesData,
       argonCommentary: buildUsEquitiesArgonCommentary(withNormalizedBondsAndHeadlines),
+    },
+    thailand: {
+      ...thailandData,
+      commentary: buildThailandMarketBriefing(withNormalizedBondsAndHeadlines),
+      argonCommentary: buildThailandArgonCommentary(withNormalizedBondsAndHeadlines),
+    },
+    thailandLocalNews: {
+      ...thailandLocalNewsData,
+      argonCommentary: buildThailandLocalNewsArgonCommentary(withNormalizedBondsAndHeadlines),
     },
   };
 }
@@ -2266,6 +2343,39 @@ export default function App() {
           ) {
             chosen.indonesiaLocalNews = localJson.indonesiaLocalNews;
           }
+
+          if (
+            localJson.thailand?.commentary?.noteworthyHeadlines?.length &&
+            (!remoteJson.thailand?.commentary?.noteworthyHeadlines?.length ||
+              countSub24h(localJson.thailand?.commentary?.noteworthyHeadlines) >
+                countSub24h(remoteJson.thailand?.commentary?.noteworthyHeadlines))
+          ) {
+            chosen.thailand = chosen.thailand
+              ? {
+                  ...chosen.thailand,
+                  commentary: {
+                    ...chosen.thailand.commentary,
+                    noteworthyHeadlines: localJson.thailand.commentary.noteworthyHeadlines,
+                  },
+                }
+              : localJson.thailand;
+          }
+
+          const countTranslatedThaiEn = (
+            list: Array<{ titleEn?: string; titleTh?: string }> | undefined
+          ) =>
+            (list || []).filter((it) => !isStillThaiHeadline(it.titleEn, it.titleTh)).length;
+
+          if (
+            (!remoteJson.thailandLocalNews?.topImportant?.length ||
+              countTranslatedThaiEn(localJson.thailandLocalNews?.topImportant) >
+                countTranslatedThaiEn(remoteJson.thailandLocalNews?.topImportant) ||
+              countSub24h(localJson.thailandLocalNews?.topImportant) >
+                countSub24h(remoteJson.thailandLocalNews?.topImportant)) &&
+            localJson.thailandLocalNews?.topImportant?.length
+          ) {
+            chosen.thailandLocalNews = localJson.thailandLocalNews;
+          }
         }
         setData(normalizeSnapshot(chosen));
       } else {
@@ -2335,7 +2445,7 @@ export default function App() {
           modelLabel?: string;
           updatedAtSGT?: string;
           topBoxes?: Partial<Record<MacroTabId, TopBoxPatch>>;
-          countryBriefings?: Partial<Record<'indonesia' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
+          countryBriefings?: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
         };
 
         if (!res.ok || !json.ok) {
@@ -2472,6 +2582,41 @@ export default function App() {
             next.equities = {
               ...prev.equities,
               argonCommentary: mergeTopBox(prev.equities.argonCommentary, topBoxes.equities),
+            };
+          }
+
+          if ((topBoxes.thailand || countryBriefings.thailand) && prev.thailand) {
+            const briefing = countryBriefings.thailand;
+            next.thailand = {
+              ...prev.thailand,
+              argonCommentary: topBoxes.thailand
+                ? mergeTopBox(prev.thailand.argonCommentary, topBoxes.thailand)
+                : prev.thailand.argonCommentary,
+              commentary: briefing
+                ? {
+                    ...prev.thailand.commentary,
+                    title: briefing.title || prev.thailand.commentary.title,
+                    botPolicyPosture: briefing.policyPosture || prev.thailand.commentary.botPolicyPosture,
+                    executiveSummary: briefing.executiveSummary || prev.thailand.commentary.executiveSummary,
+                    macroPillars:
+                      briefing.macroPillars && briefing.macroPillars.length > 0
+                        ? briefing.macroPillars
+                        : prev.thailand.commentary.macroPillars,
+                    aiGenerated: true,
+                    modelLabel: briefing.modelLabel || json.modelLabel || 'GEMINI 4 HYDROGEN',
+                    updatedAtSGT: briefing.updatedAtSGT || json.updatedAtSGT,
+                  }
+                : prev.thailand.commentary,
+            };
+          }
+
+          if (topBoxes.thailandNews && prev.thailandLocalNews) {
+            next.thailandLocalNews = {
+              ...prev.thailandLocalNews,
+              argonCommentary: mergeTopBox(
+                prev.thailandLocalNews.argonCommentary,
+                topBoxes.thailandNews
+              ),
             };
           }
 
@@ -2640,6 +2785,32 @@ export default function App() {
             onRegenerate={() => handleRegenerateCommentary('equities')}
           />
         )}
+        {activeTab === 'thailand' && data.thailand && (
+          <ThailandTab
+            argonCommentary={data.thailand.argonCommentary}
+            lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            commentary={data.thailand.commentary}
+            bonds={data.thailand.bonds}
+            fxAndFwd={data.thailand.fxAndFwd}
+            us10YYield={us10Y}
+            canRegenerate={aiServerAvailable}
+            isRegenerating={isRegeneratingTab('thailand')}
+            regenerateError={aiErrors.thailand || null}
+            onRegenerate={() => handleRegenerateCommentary('thailand')}
+          />
+        )}
+        {activeTab === 'thailandNews' && data.thailandLocalNews && data.thailand && (
+          <ThailandLocalNewsTab
+            localNews={data.thailandLocalNews}
+            bonds={data.thailand.bonds}
+            fxAndFwd={data.thailand.fxAndFwd}
+            lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            canRegenerate={aiServerAvailable}
+            isRegenerating={isRegeneratingTab('thailandNews')}
+            regenerateError={aiErrors.thailandNews || null}
+            onRegenerate={() => handleRegenerateCommentary('thailandNews')}
+          />
+        )}
       </main>
 
       {/* 4. Terminal Footer */}
@@ -2651,7 +2822,7 @@ export default function App() {
             <span>Daily Market Intelligence refreshed at 05:00 AM SGT (21:00 UTC)</span>
           </div>
           <div className="text-slate-400">
-            <span>Global Macro · Indonesia (BI/DJPPR & ID→EN Local News) · China (CCDC) · Korea (SOFIA/KOFIA) · India (RBI/CCIL) · US Equities (S&P 500)</span>
+            <span>Global Macro · Indonesia (BI/DJPPR & ID→EN) · China (CCDC) · Korea (SOFIA) · India (RBI/CCIL) · US Equities · Thailand (BOT/PDMO & TH→EN)</span>
           </div>
         </div>
       </footer>

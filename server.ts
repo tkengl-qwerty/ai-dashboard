@@ -17,6 +17,8 @@ const VALID_SCOPES = new Set<CommentaryScope>([
   'global',
   'indonesia',
   'indonesiaNews',
+  'thailand',
+  'thailandNews',
   'china',
   'korea',
   'india',
@@ -47,7 +49,8 @@ async function startServer() {
       res.status(400).json({
         ok: false,
         code: 'INVALID_SCOPE',
-        error: 'Invalid scope parameter. Expected one of: global, indonesia, indonesiaNews, china, korea, india, equities, all.',
+        error:
+          'Invalid scope parameter. Expected one of: global, indonesia, indonesiaNews, thailand, thailandNews, china, korea, india, equities, all.',
       });
       return;
     }

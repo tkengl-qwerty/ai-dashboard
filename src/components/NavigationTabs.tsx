@@ -41,6 +41,13 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
   const spxEy = data.equities?.indexSummary.spxEarningsYieldPct ?? 4.59;
   const erpBps = Math.round((spxEy - ust10y) * 100);
 
+  const thai10y = data.thailand?.bonds.thaiGB.find((b) => b.tenor.startsWith('10Y'))?.yield ?? 2.38;
+  const bot1y =
+    data.thailand?.bonds.botBonds.find((s) => s.tenor === '1Y')?.weightedAvgYield ??
+    data.thailand?.bonds.botBonds.find((s) => s.tenor === '1Y')?.cutOffYield ??
+    2.028;
+  const spotThb = data.thailand?.fxAndFwd.spotRate ?? 34.12;
+
   return (
     <div className="bg-[#121a26] border-b border-slate-700/80 px-4">
       <div className="max-w-7xl mx-auto flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2 pt-2">
@@ -135,6 +142,32 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
           >
             <TrendingUp className={`w-3.5 h-3.5 ${activeTab === 'equities' ? 'text-blue-400' : 'text-slate-500'}`} />
             <span>7. US EQUITIES (S&P 500)</span>
+          </button>
+
+          {/* 8. Thailand Market Tab */}
+          <button
+            onClick={() => onTabChange('thailand')}
+            className={`flex items-center gap-2 px-3 sm:px-3.5 py-2.5 text-xs font-semibold tracking-wider transition-all border-b-2 cursor-pointer uppercase whitespace-nowrap shrink-0 ${
+              activeTab === 'thailand'
+                ? 'border-blue-500 text-sky-300 bg-[#192436]'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#162030]/60'
+            }`}
+          >
+            <Landmark className={`w-3.5 h-3.5 ${activeTab === 'thailand' ? 'text-blue-400' : 'text-slate-500'}`} />
+            <span>8. THAILAND</span>
+          </button>
+
+          {/* 9. Thailand Local News (TH -> EN) Tab */}
+          <button
+            onClick={() => onTabChange('thailandNews')}
+            className={`flex items-center gap-2 px-3 sm:px-3.5 py-2.5 text-xs font-semibold tracking-wider transition-all border-b-2 cursor-pointer uppercase whitespace-nowrap shrink-0 ${
+              activeTab === 'thailandNews'
+                ? 'border-blue-500 text-sky-300 bg-[#192436]'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#162030]/60'
+            }`}
+          >
+            <Languages className={`w-3.5 h-3.5 ${activeTab === 'thailandNews' ? 'text-blue-400' : 'text-slate-500'}`} />
+            <span>9. TH LOCAL NEWS (TH→EN)</span>
           </button>
         </div>
 
@@ -254,6 +287,25 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
               <div className="flex items-center gap-1.5">
                 <span className="text-slate-400 text-[10px]">ERP vs 10Y:</span>
                 <span className="text-slate-200 tabular-nums">{erpBps >= 0 ? `+${erpBps}` : erpBps} bps</span>
+              </div>
+            </>
+          )}
+
+          {(activeTab === 'thailand' || activeTab === 'thailandNews') && (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 text-[10px]">ThaiGB 10Y (LB366A):</span>
+                <span className="text-sky-300 font-bold tabular-nums">{thai10y.toFixed(2)}%</span>
+              </div>
+              <span className="text-slate-700">|</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 text-[10px]">BOT 1Y Bill:</span>
+                <span className="text-blue-400 font-semibold tabular-nums">{bot1y.toFixed(3)}%</span>
+              </div>
+              <span className="text-slate-700">|</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 text-[10px]">USD/THB:</span>
+                <span className="text-slate-200 tabular-nums">฿{spotThb.toFixed(2)}</span>
               </div>
             </>
           )}
