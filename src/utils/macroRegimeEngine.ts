@@ -55,13 +55,78 @@ export interface LiveAssetSignal {
   levelScore: number; // +1 high/elevated, 0 neutral, -1 low/depressed
 }
 
+export interface RegimeScoreBreakdown {
+  momentumPoints: number;
+  structuralPoints: number;
+  synergyBonus: number;
+  synergyRule: string | null;
+  maxDenominator: number;
+}
+
 export interface RegimeScoreResult {
   regime: MacroRegimeDefinition;
   matchPct: number;
   rawScore: number;
   alignedCount: number;
   assetAlignment: Record<RegimeAssetKey, 'aligned' | 'partial' | 'diverging'>;
+  scoreBreakdown: RegimeScoreBreakdown;
 }
+
+export const REGIME_ASSET_WEIGHTS: Array<{
+  key: RegimeAssetKey;
+  label: string;
+  weight: number;
+  sharePct: number;
+  deadband: string;
+  structuralBands: string;
+  rationale: string;
+}> = [
+  {
+    key: 'sp500',
+    label: 'S&P 500 Futures (ES=F)',
+    weight: 1.3,
+    sharePct: 23.0,
+    deadband: '±0.25% 1D',
+    structuralBands: 'Risk-On ≥ +0.40% · Risk-Off ≤ -0.40%',
+    rationale: 'Primary equity growth & discount-rate risk barometer.',
+  },
+  {
+    key: 'ust10y',
+    label: '10Y US Treasury (US10Y)',
+    weight: 1.25,
+    sharePct: 22.1,
+    deadband: '±2.0 bps 1D',
+    structuralBands: 'Elevated ≥ 4.55% · Accommodative ≤ 3.75%',
+    rationale: 'Global cost of capital, inflation expectations & term premium anchor.',
+  },
+  {
+    key: 'oil',
+    label: 'WTI Crude Oil (CL=F)',
+    weight: 1.05,
+    sharePct: 18.6,
+    deadband: '±0.50% 1D',
+    structuralBands: 'Inflationary ≥ $80 · Disinflationary ≤ $66',
+    rationale: 'Separates demand-pull Reflation & Supply Shocks from Disinflation.',
+  },
+  {
+    key: 'dxy',
+    label: 'US Dollar Index (DX=F)',
+    weight: 1.05,
+    sharePct: 18.6,
+    deadband: '±0.15% 1D',
+    structuralBands: 'Strong ≥ 103 · Soft ≤ 99',
+    rationale: 'Global USD funding liquidity & cross-border rate-differential channel.',
+  },
+  {
+    key: 'gold',
+    label: 'Gold Futures (GC=F)',
+    weight: 1.0,
+    sharePct: 17.7,
+    deadband: '±0.25% 1D',
+    structuralBands: 'Structural Bid ≥ $2,850 · Subdued ≤ $2,200',
+    rationale: 'Real-yield inverse, geopolitical hedge & fiscal-debasement tell.',
+  },
+];
 
 export interface LiveMacroRegimeAssessment {
   primary: RegimeScoreResult;
@@ -496,7 +561,8 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
   };
 
   const scored: RegimeScoreResult[] = MACRO_REGIMES.map((regime) => {
-    let score = 0;
+    let momentumPoints = 0;
+    let structuralPoints = 0;
     let maxPossible = 0;
     let alignedCount = 0;
     const assetAlignment: Record<RegimeAssetKey, 'aligned' | 'partial' | 'diverging'> = {
@@ -560,42 +626,62 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
         }
       }
 
-      score += momPoints + structBonus;
+      momentumPoints += momPoints;
+      structuralPoints += structBonus;
     }
 
     // Specific cross-asset synergy adjustments for institutional realism
+    let synergyBonus = 0;
+    let synergyRule: string | null = null;
     if (regime.id === 'growth_scare' && ustDir === 'DOWN' && spDir === 'DOWN' && oilDir === 'DOWN') {
-      score += 0.95;
+      synergyBonus = 0.95;
+      synergyRule = 'UST ↓ + S&P ↓ + Oil ↓ flight-to-safety triad (+0.95)';
     }
     if (regime.id === 'stagflation' && oilLevelScore === 1 && ustLevelScore === 1 && spDir === 'DOWN') {
-      score += 0.65;
+      synergyBonus = 0.65;
+      synergyRule = 'Elevated Oil + Elevated UST + S&P ↓ supply-shock squeeze (+0.65)';
     }
     if (regime.id === 'overheating' && ustDir === 'UP' && dxyDir === 'UP' && spDir === 'DOWN') {
-      score += 0.85;
+      synergyBonus = 0.85;
+      synergyRule = 'UST ↑ + DXY ↑ + S&P ↓ hawkish tightening squeeze (+0.85)';
     }
     if (regime.id === 'goldilocks' && spDir === 'UP' && ustDir !== 'UP' && oilDir !== 'UP') {
-      score += 0.85;
+      synergyBonus = 0.85;
+      synergyRule = 'S&P ↑ with contained UST & Oil disinflationary rally (+0.85)';
     }
     if (regime.id === 'reflation' && spDir === 'UP' && ustDir === 'UP' && oilDir === 'UP') {
-      score += 0.85;
+      synergyBonus = 0.85;
+      synergyRule = 'S&P ↑ + UST ↑ + Oil ↑ pro-cyclical boom triad (+0.85)';
     }
     if (regime.id === 'liquidity_crunch' && dxyDir === 'UP' && spDir === 'DOWN' && goldDir === 'DOWN' && oilDir === 'DOWN') {
-      score += 1.05;
+      synergyBonus = 1.05;
+      synergyRule = 'DXY ↑ while S&P, Gold & Oil all sell off (margin liquidation +1.05)';
     }
     if (regime.id === 'policy_pivot' && ustDir === 'DOWN' && dxyDir === 'DOWN' && spDir === 'UP') {
-      score += 0.9;
+      synergyBonus = 0.9;
+      synergyRule = 'UST ↓ + DXY ↓ + S&P ↑ liquidity easing triad (+0.90)';
     }
     if (regime.id === 'fiscal_dominance' && ustLevelScore === 1 && goldLevelScore === 1 && twoTenSpreadBps >= 20 && dxyDir !== 'UP') {
-      score += 0.7;
+      synergyBonus = 0.7;
+      synergyRule = 'High UST + Steep 2s10s + Structural Gold Bid + Soft DXY (+0.70)';
     }
 
-    const clampedPct = Math.max(12, Math.min(96, Math.round((score / (maxPossible + 0.5)) * 100)));
+    const score = momentumPoints + structuralPoints + synergyBonus;
+    const maxDenominator = maxPossible + 0.5;
+    const clampedPct = Math.max(12, Math.min(96, Math.round((score / maxDenominator) * 100)));
     return {
       regime,
       matchPct: clampedPct,
       rawScore: score,
       alignedCount,
       assetAlignment,
+      scoreBreakdown: {
+        momentumPoints: Number(momentumPoints.toFixed(2)),
+        structuralPoints: Number(structuralPoints.toFixed(2)),
+        synergyBonus: Number(synergyBonus.toFixed(2)),
+        synergyRule,
+        maxDenominator: Number(maxDenominator.toFixed(2)),
+      },
     };
   });
 
