@@ -1,11 +1,13 @@
 import React from 'react';
-import { KoreaMacroData } from '../types/market';
+import { KoreaMacroData, DataProvenanceEntry } from '../types/market';
 import { Landmark, ArrowUpRight, ArrowDownRight, Newspaper, DollarSign, Layers, ExternalLink, Sparkles } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface KoreaTabProps {
   korea: KoreaMacroData;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   us10YYield: number;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
@@ -16,6 +18,7 @@ interface KoreaTabProps {
 export const KoreaTab: React.FC<KoreaTabProps> = ({
   korea,
   lastUpdatedSGT,
+  provenance,
   us10YYield,
   canRegenerate = false,
   isRegenerating = false,
@@ -216,6 +219,17 @@ export const KoreaTab: React.FC<KoreaTabProps> = ({
                 </div>
               </>
             )}
+            <div className="mt-3 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                prefix="Briefing Source"
+                source={
+                  commentary.aiGenerated
+                    ? `${commentary.modelLabel || 'GEMINI 4 HYDROGEN'} (AI Synthesis)`
+                    : 'KOFIA / SOFIA / BOK / Live RSS Synthesis'
+                }
+                asOf={commentary.updatedAtSGT || lastUpdatedSGT || commentary.date}
+              />
+            </div>
           </div>
 
           {/* Noteworthy Korea Disclosures */}
@@ -231,6 +245,12 @@ export const KoreaTab: React.FC<KoreaTabProps> = ({
                 LIVE RSS FEED
               </span>
             </div>
+            <SourceStamp
+              entry={provenance?.koreaNews}
+              source="Google News Korea Macro/BOK RSS"
+              asOf={lastUpdatedSGT}
+              className="mb-2"
+            />
 
             <div className="divide-y divide-slate-700/50">
               {commentary.noteworthyHeadlines.map((item, idx) => (
@@ -356,8 +376,12 @@ export const KoreaTab: React.FC<KoreaTabProps> = ({
                 <span className="font-bold text-blue-400">{sovereignSpread} bps</span>
               </div>
             </div>
-            <div className="mt-1.5 text-[10px] text-slate-400 font-mono leading-relaxed">
-              * Source: KOFIA Bond Information Service (<span className="text-slate-300">kofiabond.or.kr</span>) & Refinitiv live KTB quotes (<span className="text-slate-300">KR1YT=RR .. KR30YT=RR</span>).
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.koreaKofia}
+                source={bonds.curveSource || 'KOFIA / SOFIA Official Bond Mall (kofiabond.or.kr) & Refinitiv Live'}
+                asOf={bonds.quotationDate || lastUpdatedSGT}
+              />
             </div>
           </div>
 
@@ -410,6 +434,12 @@ export const KoreaTab: React.FC<KoreaTabProps> = ({
                 </tbody>
               </table>
             </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                source="KSD KOFR / Bank of Korea / KOFIA Domestic Interest API"
+                asOf={bonds.quotationDate || lastUpdatedSGT}
+              />
+            </div>
           </div>
 
           {/* USD/KRW FX, Offshore NDF & KOSPI / WGBI Flow Telemetry */}
@@ -460,6 +490,13 @@ export const KoreaTab: React.FC<KoreaTabProps> = ({
                   {fxAndEquities.foreignKtbFlows}
                 </span>
               </div>
+            </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.koreaFxEq}
+                source="Yahoo Finance v8 / CNBC (USD/KRW, KOSPI, KOSDAQ)"
+                asOf={lastUpdatedSGT}
+              />
             </div>
           </div>
         </div>

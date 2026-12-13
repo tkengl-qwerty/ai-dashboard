@@ -1,11 +1,13 @@
 import React from 'react';
-import { IndiaMacroData } from '../types/market';
+import { IndiaMacroData, DataProvenanceEntry } from '../types/market';
 import { Landmark, ArrowUpRight, ArrowDownRight, Newspaper, DollarSign, Layers, ExternalLink, FileText, Sparkles } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface IndiaTabProps {
   india: IndiaMacroData;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   us10YYield: number;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
@@ -16,6 +18,7 @@ interface IndiaTabProps {
 export const IndiaTab: React.FC<IndiaTabProps> = ({
   india,
   lastUpdatedSGT,
+  provenance,
   us10YYield,
   canRegenerate = false,
   isRegenerating = false,
@@ -231,6 +234,17 @@ export const IndiaTab: React.FC<IndiaTabProps> = ({
                 </div>
               </>
             )}
+            <div className="mt-3 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                prefix="Briefing Source"
+                source={
+                  commentary.aiGenerated
+                    ? `${commentary.modelLabel || 'GEMINI 4 HYDROGEN'} (AI Synthesis)`
+                    : 'RBI / CCIL / Live RSS Synthesis'
+                }
+                asOf={commentary.updatedAtSGT || lastUpdatedSGT || commentary.date}
+              />
+            </div>
           </div>
 
           {/* Noteworthy India Macro, RBI & G-Sec Market News (Live RSS Feed) */}
@@ -246,6 +260,12 @@ export const IndiaTab: React.FC<IndiaTabProps> = ({
                 LIVE RSS FEED
               </span>
             </div>
+            <SourceStamp
+              entry={provenance?.indiaNews}
+              source="Official RBI Press Releases RSS & India Macro RSS"
+              asOf={lastUpdatedSGT}
+              className="mb-2"
+            />
 
             <div className="divide-y divide-slate-700/50">
               {commentary.noteworthyHeadlines.map((item, idx) => (
@@ -321,6 +341,11 @@ export const IndiaTab: React.FC<IndiaTabProps> = ({
                   <ExternalLink className="w-2.5 h-2.5" />
                 </a>
               </div>
+              <SourceStamp
+                source="Reserve Bank of India Official RSS (rbi.org.in/pressreleases_rss.xml)"
+                asOf={commentary.rbiOfficialReleases[0]?.pubDate || lastUpdatedSGT}
+                className="mb-2"
+              />
 
               <div className="divide-y divide-slate-700/50">
                 {commentary.rbiOfficialReleases.map((rel, idx) => (
@@ -445,8 +470,12 @@ export const IndiaTab: React.FC<IndiaTabProps> = ({
                 <span className="font-bold text-blue-400">+{sovereignSpread} bps</span>
               </div>
             </div>
-            <div className="mt-1.5 text-[10px] text-slate-400 font-mono leading-relaxed">
-              * Source: Reserve Bank of India (<span className="text-slate-300">rbi.org.in</span>) CCIL/FBIL benchmarks (`6.20% GS 2029`, `6.53% GS 2031`, `6.94% GS 2036`, `7.06% GS 2041`, `7.63% GS 2056`).
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.indiaRbi}
+                source={bonds.curveSource || 'RBI / CCIL / FBIL Official (rbi.org.in) & Refinitiv Live'}
+                asOf={bonds.quotationDate || lastUpdatedSGT}
+              />
             </div>
           </div>
 
@@ -510,6 +539,12 @@ export const IndiaTab: React.FC<IndiaTabProps> = ({
                 <span className="text-slate-200 font-bold">{bonds.crrRate.toFixed(2)}% / {bonds.slrRate.toFixed(2)}%</span>
               </div>
             </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                source="Reserve Bank of India Official Current Rates (rbi.org.in)"
+                asOf={bonds.quotationDate || lastUpdatedSGT}
+              />
+            </div>
           </div>
 
           {/* Indian Rupee (INR / FBIL Ref), RBI Forex Reserves & Equity Telemetry */}
@@ -567,6 +602,13 @@ export const IndiaTab: React.FC<IndiaTabProps> = ({
                   {fxAndEquities.farIndexInflows}
                 </span>
               </div>
+            </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.indiaFxEq}
+                source="FBIL Official Ref (rbi.org.in) & Yahoo Finance v8 (INR=X, ^NSEI, ^BSESN)"
+                asOf={lastUpdatedSGT}
+              />
             </div>
           </div>
         </div>

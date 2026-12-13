@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { MacroNewsItem } from '../types/market';
+import { MacroNewsItem, DataProvenanceEntry } from '../types/market';
 import { Newspaper, ChevronDown, ChevronUp, ExternalLink, Filter } from 'lucide-react';
+import { SourceStamp } from './SourceStamp';
 
 interface TopMacroNewsProps {
   news: MacroNewsItem[];
+  provenance?: DataProvenanceEntry;
+  lastUpdatedSGT?: string;
 }
 
-export const TopMacroNews: React.FC<TopMacroNewsProps> = ({ news }) => {
+export const TopMacroNews: React.FC<TopMacroNewsProps> = ({ news, provenance, lastUpdatedSGT }) => {
   const [filterImpact, setFilterImpact] = useState<string>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -47,6 +50,12 @@ export const TopMacroNews: React.FC<TopMacroNewsProps> = ({ news }) => {
           <p className="text-[11px] text-slate-400 font-mono mt-0.5">
             Curated within last 12 hours from Bloomberg, Reuters, CNBC, & CNN · Ordered by recency
           </p>
+          <SourceStamp
+            entry={provenance}
+            source="Reuters, Bloomberg, CNBC & Google News RSS"
+            asOf={lastUpdatedSGT}
+            className="mt-1"
+          />
         </div>
 
         {/* Impact Filter Buttons */}

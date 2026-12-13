@@ -4,10 +4,10 @@ import {
   IndonesiaTranslatedNewsItem,
   IndonesiaBonds,
   IndonesiaFxAndNdf,
+  DataProvenanceEntry,
 } from '../types/market';
 import {
   Languages,
-  Newspaper,
   Flame,
   ShieldAlert,
   ExternalLink,
@@ -16,16 +16,17 @@ import {
   EyeOff,
   Columns2,
   Award,
-  TrendingUp,
   Info,
 } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface IndonesiaLocalNewsTabProps {
   localNews: IndonesiaLocalNewsData;
   bonds: IndonesiaBonds;
   fxAndNdf: IndonesiaFxAndNdf;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
   regenerateError?: string | null;
@@ -419,6 +420,7 @@ export const IndonesiaLocalNewsTab: React.FC<IndonesiaLocalNewsTabProps> = ({
   bonds,
   fxAndNdf,
   lastUpdatedSGT,
+  provenance,
   canRegenerate = false,
   isRegenerating = false,
   regenerateError = null,
@@ -870,12 +872,16 @@ export const IndonesiaLocalNewsTab: React.FC<IndonesiaLocalNewsTabProps> = ({
               )}
             </div>
 
-            <div className="mt-3 p-2.5 bg-[#0e141d] border border-slate-800 rounded-xs text-[10px] font-mono text-slate-400 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Newspaper className="w-3.5 h-3.5 text-blue-400" />
-                <span>Sources: CNBC Indonesia · Kontan · Bisnis · Detik · ANTARA · Kompas · Tempo</span>
+            <div className="mt-3 pt-2 border-t border-slate-800/80 space-y-1.5">
+              <SourceStamp
+                entry={provenance?.indoLocalNews}
+                source={`${sourcesMonitored.length} Live Bahasa Portals (ID→EN Neural MT)`}
+                asOf={localNews.asOfDate || lastUpdatedSGT}
+              />
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                <span className="truncate">Feeds: {sourcesMonitored.slice(0, 6).join(' · ')}</span>
+                <span className="text-sky-400 shrink-0 ml-2">Auto-Translated ID→EN</span>
               </div>
-              <span className="text-sky-300">Auto-Translated to English</span>
             </div>
           </div>
         )}
@@ -926,12 +932,12 @@ export const IndonesiaLocalNewsTab: React.FC<IndonesiaLocalNewsTabProps> = ({
               )}
             </div>
 
-            <div className="mt-3 p-2.5 bg-[#0e141d] border border-slate-800 rounded-xs text-[10px] font-mono text-slate-400 flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
-                <span>Feeds: Google News ID Top Stories · ANTARA Terpopuler · Top Business & Nation</span>
-              </div>
-              <span className="text-amber-300">Syndication & Readership Ranked</span>
+            <div className="mt-3 pt-2 border-t border-slate-800/80 space-y-1.5">
+              <SourceStamp
+                entry={provenance?.indoLocalNews}
+                source="Google News ID Top Stories · ANTARA Terpopuler · Top Business & Nation"
+                asOf={localNews.asOfDate || lastUpdatedSGT}
+              />
             </div>
           </div>
         )}

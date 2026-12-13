@@ -1,11 +1,13 @@
 import React from 'react';
-import { ChinaMacroData } from '../types/market';
+import { ChinaMacroData, DataProvenanceEntry } from '../types/market';
 import { Landmark, ArrowUpRight, ArrowDownRight, Newspaper, DollarSign, Layers, ExternalLink, Sparkles } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface ChinaTabProps {
   china: ChinaMacroData;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   us10YYield: number;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
@@ -16,6 +18,7 @@ interface ChinaTabProps {
 export const ChinaTab: React.FC<ChinaTabProps> = ({
   china,
   lastUpdatedSGT,
+  provenance,
   us10YYield,
   canRegenerate = false,
   isRegenerating = false,
@@ -215,6 +218,17 @@ export const ChinaTab: React.FC<ChinaTabProps> = ({
                 </div>
               </>
             )}
+            <div className="mt-3 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                prefix="Briefing Source"
+                source={
+                  commentary.aiGenerated
+                    ? `${commentary.modelLabel || 'GEMINI 4 HYDROGEN'} (AI Synthesis)`
+                    : 'CCDC ChinaBond / PBoC / Live RSS Synthesis'
+                }
+                asOf={commentary.updatedAtSGT || lastUpdatedSGT || commentary.date}
+              />
+            </div>
           </div>
 
           {/* Noteworthy China Disclosures */}
@@ -230,6 +244,12 @@ export const ChinaTab: React.FC<ChinaTabProps> = ({
                 LIVE RSS FEED
               </span>
             </div>
+            <SourceStamp
+              entry={provenance?.chinaNews}
+              source="Google News China Macro/Rates RSS"
+              asOf={lastUpdatedSGT}
+              className="mb-2"
+            />
 
             <div className="divide-y divide-slate-700/50">
               {commentary.noteworthyHeadlines.map((item, idx) => (
@@ -355,8 +375,12 @@ export const ChinaTab: React.FC<ChinaTabProps> = ({
                 <span className="font-bold text-blue-400">{sovereignSpread} bps</span>
               </div>
             </div>
-            <div className="mt-1.5 text-[10px] text-slate-400 font-mono leading-relaxed">
-              * Source: Directly queried from CCDC ChinaBond (<span className="text-slate-300">yield.chinabond.com.cn/cbweb-mn/yc/ycDetail</span> · Curve ID <span className="text-slate-300">2c9081e50a2f9606010a3068cae70001</span>).
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.chinaCcdc}
+                source={bonds.curveSource || 'CCDC ChinaBond Official (yield.chinabond.com.cn)'}
+                asOf={bonds.curveDate || lastUpdatedSGT}
+              />
             </div>
           </div>
 
@@ -408,6 +432,12 @@ export const ChinaTab: React.FC<ChinaTabProps> = ({
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                source="PBoC / CFETS / CCDC Policy Bank Benchmarks"
+                asOf={bonds.curveDate || lastUpdatedSGT}
+              />
             </div>
           </div>
 
@@ -466,6 +496,13 @@ export const ChinaTab: React.FC<ChinaTabProps> = ({
                   {fxAndEquities.northboundBondConnectFlow}
                 </span>
               </div>
+            </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.chinaFxEq}
+                source="Yahoo Finance v8 (CNY/CNH, SSEC, CSI 300) & CFETS"
+                asOf={lastUpdatedSGT}
+              />
             </div>
           </div>
         </div>

@@ -1,11 +1,13 @@
 import React from 'react';
-import { IndonesiaCommentary, IndonesiaBonds, IndonesiaFxAndNdf, ArgonCommentary } from '../types/market';
+import { IndonesiaCommentary, IndonesiaBonds, IndonesiaFxAndNdf, ArgonCommentary, DataProvenanceEntry } from '../types/market';
 import { Landmark, ArrowUpRight, ArrowDownRight, Newspaper, DollarSign, Layers, ExternalLink, Calendar, Sparkles } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface IndonesiaTabProps {
   argonCommentary?: ArgonCommentary;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   commentary: IndonesiaCommentary;
   bonds: IndonesiaBonds;
   fxAndNdf: IndonesiaFxAndNdf;
@@ -19,6 +21,7 @@ interface IndonesiaTabProps {
 export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
   argonCommentary,
   lastUpdatedSGT,
+  provenance,
   commentary,
   bonds,
   fxAndNdf,
@@ -228,6 +231,17 @@ export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
                 </div>
               </>
             )}
+            <div className="mt-3 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                prefix="Briefing Source"
+                source={
+                  commentary.aiGenerated
+                    ? `${commentary.modelLabel || 'GEMINI 4 HYDROGEN'} (AI Synthesis)`
+                    : 'Bank Indonesia / PHEI / Live RSS Synthesis'
+                }
+                asOf={commentary.updatedAtSGT || lastUpdatedSGT || commentary.date}
+              />
+            </div>
           </div>
 
           {/* Noteworthy Disclosures */}
@@ -243,6 +257,12 @@ export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
                 LIVE FEED
               </span>
             </div>
+            <SourceStamp
+              entry={provenance?.indoNews}
+              source="Google News ID/EN, Reuters & Bisnis/Kontan RSS"
+              asOf={lastUpdatedSGT}
+              className="mb-2"
+            />
 
             <div className="divide-y divide-slate-700/50">
               {commentary.noteworthyHeadlines.map((item, idx) => (
@@ -373,8 +393,15 @@ export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
               <span className="text-slate-300 text-[11px]">10Y Sovereign Spread over US (FR0108 vs UST 10Y):</span>
               <span className="font-bold text-sky-300">+{sovereignSpread} bps</span>
             </div>
-            <div className="mt-1.5 text-[10px] text-slate-400 font-mono leading-relaxed">
-              * Source: {bonds.yieldSource ?? 'PHEI (IBPA) Official Evaluated Yield'} ({bonds.valuationDate ?? 'Latest'}) · 2026 DJPPR Kemenkeu Seri Benchmark SUN: <span className="text-slate-300">FR0109</span> (5Y, 5.875% due 15 Mar 2031), <span className="text-slate-300">FR0108</span> (10Y, 6.500% due 15 Apr 2036), <span className="text-slate-300">FR0106</span> (15Y, 7.125% due 15 Aug 2040), and <span className="text-slate-300">FR0107</span> (20Y, 7.125% due 15 Aug 2045).
+            <div className="mt-2 pt-2 border-t border-slate-800/80 space-y-1">
+              <SourceStamp
+                entry={provenance?.indoGB}
+                source={bonds.yieldSource ?? 'PHEI (IBPA) Official Evaluated Yield'}
+                asOf={bonds.valuationDate ?? lastUpdatedSGT}
+              />
+              <div className="text-[10px] text-slate-500 font-mono leading-relaxed">
+                2026 DJPPR Kemenkeu Seri Benchmark SUN: <span className="text-slate-300">FR0109</span> (5Y), <span className="text-slate-300">FR0108</span> (10Y), <span className="text-slate-300">FR0106</span> (15Y), <span className="text-slate-300">FR0107</span> (20Y).
+              </div>
             </div>
           </div>
 
@@ -469,8 +496,12 @@ export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
               </table>
             </div>
 
-            <div className="mt-2 text-[10px] text-slate-400 font-mono">
-              * Source: Scraped directly from Bank Indonesia Hasil Lelang SRBI (bi.go.id/id/publikasi/lelang/operasi-moneter).
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.biSrbi}
+                source="Bank Indonesia Official SRBI Auction Results (bi.go.id)"
+                asOf={bonds.srbi[0]?.auctionDate ?? lastUpdatedSGT}
+              />
             </div>
           </div>
 
@@ -541,6 +572,13 @@ export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
                 </span>
               </div>
             </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.biJisdor}
+                source="Bank Indonesia JISDOR (bi.go.id) & Yahoo Finance v8 (IDR=X, ^JKSE)"
+                asOf={lastUpdatedSGT}
+              />
+            </div>
           </div>
 
           {/* Official Bank Indonesia JISDOR Historical Fixing Table (Exact Attachment Match) */}
@@ -597,8 +635,11 @@ export const IndonesiaTab: React.FC<IndonesiaTabProps> = ({
               </table>
             </div>
 
-            <div className="mt-2 text-[10px] text-slate-400 font-mono">
-              * Source: Bank Indonesia JISDOR (bi.go.id/en/statistik/informasi-kurs/jisdor)
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                source="Bank Indonesia JISDOR Official Fixing (bi.go.id)"
+                asOf={jisdorHistory[0]?.date || lastUpdatedSGT}
+              />
             </div>
           </div>
         </div>

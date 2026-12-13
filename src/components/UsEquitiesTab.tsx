@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { UsEquitiesData, TableMethodologySubNote } from '../types/market';
+import { UsEquitiesData, TableMethodologySubNote, DataProvenanceEntry } from '../types/market';
 import {
   TrendingUp,
   ArrowUpRight,
@@ -13,10 +13,12 @@ import {
   Info,
 } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface UsEquitiesTabProps {
   equities: UsEquitiesData;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   us10YYield: number;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
@@ -78,6 +80,7 @@ const SubNotePanel: React.FC<{ title: string; subNote: TableMethodologySubNote }
 export const UsEquitiesTab: React.FC<UsEquitiesTabProps> = ({
   equities,
   lastUpdatedSGT,
+  provenance,
   us10YYield,
   canRegenerate = false,
   isRegenerating = false,
@@ -381,6 +384,13 @@ export const UsEquitiesTab: React.FC<UsEquitiesTabProps> = ({
             title="PRICE / FORWARD P/E"
             subNote={forwardPeSubNote}
           />
+          <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+            <SourceStamp
+              entry={provenance?.usEquities}
+              source={equities.dataSource || 'Yahoo Finance v8 Live Prices + S&P 500 Screen'}
+              asOf={equities.asOfDate || lastUpdatedSGT}
+            />
+          </div>
         </div>
 
         {/* TABLE 2: TOP 10 BEST FREE CASH FLOW / CURRENT ENTERPRISE VALUE */}
@@ -455,6 +465,13 @@ export const UsEquitiesTab: React.FC<UsEquitiesTabProps> = ({
             title="FREE CASH FLOW / CURRENT ENTERPRISE VALUE (FCF / EV)"
             subNote={fcfToEvSubNote}
           />
+          <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+            <SourceStamp
+              entry={provenance?.usEquities}
+              source={equities.dataSource || 'Yahoo Finance v8 Live Prices + S&P 500 Screen'}
+              asOf={equities.asOfDate || lastUpdatedSGT}
+            />
+          </div>
         </div>
       </div>
 
@@ -532,6 +549,13 @@ export const UsEquitiesTab: React.FC<UsEquitiesTabProps> = ({
             title="DIVIDEND / PRICE (INDICATED DIVIDEND YIELD)"
             subNote={dividendYieldSubNote}
           />
+          <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+            <SourceStamp
+              entry={provenance?.usEquities}
+              source={equities.dataSource || 'Yahoo Finance v8 Live Prices + S&P 500 Screen'}
+              asOf={equities.asOfDate || lastUpdatedSGT}
+            />
+          </div>
         </div>
 
         {/* LIVE S&P 500 EQUITY, EARNINGS & VALUATION DEVELOPMENTS FEED (5 cols) */}
@@ -548,6 +572,11 @@ export const UsEquitiesTab: React.FC<UsEquitiesTabProps> = ({
                 LIVE RSS FEED
               </span>
             </div>
+            <SourceStamp
+              source="Yahoo Finance / Reuters / CNBC S&P 500 Earnings RSS"
+              asOf={lastUpdatedSGT || equities.asOfDate}
+              className="mb-2"
+            />
 
             <div className="divide-y divide-slate-700/50">
               {noteworthyHeadlines.map((item, idx) => (

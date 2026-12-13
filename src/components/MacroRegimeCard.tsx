@@ -6,6 +6,7 @@ import {
   MacroRegimeDefinition,
   AssetDirection,
 } from '../utils/macroRegimeEngine';
+import { SourceStamp } from './SourceStamp';
 
 interface MacroRegimeCardProps {
   data: DailyMacroSnapshot;
@@ -167,6 +168,15 @@ export const MacroRegimeCard: React.FC<MacroRegimeCardProps> = ({
             {transitionWatch}
           </div>
         </div>
+      </div>
+
+      {/* Live Source & As-Of Provenance Footer */}
+      <div className="px-4 py-1.5 border-t border-slate-800/90 bg-[#0e141d]/70">
+        <SourceStamp
+          entry={data.dataProvenance?.macroRegime}
+          source="Live 5-Asset Vector (US10Y, Gold, WTI, DXY, S&P 500)"
+          asOf={data.metadata.lastUpdatedSGT}
+        />
       </div>
     </section>
   );

@@ -9,6 +9,7 @@ import {
   RegimeAssetKey,
   ExpectedSignal,
 } from '../utils/macroRegimeEngine';
+import { SourceStamp } from './SourceStamp';
 
 interface MacroRegimesTabProps {
   data: DailyMacroSnapshot;
@@ -154,14 +155,18 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
           ))}
         </div>
 
-        <div className="px-4 py-2.5 bg-[#111824]/80 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <span className="font-mono font-semibold text-amber-300 mr-2">Live Transition Watch:</span>
-            <span>{transitionWatch}</span>
+        <div className="px-4 py-2.5 bg-[#111824]/80 text-xs text-slate-300 flex flex-col gap-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span className="font-mono font-semibold text-amber-300 mr-2">Live Transition Watch:</span>
+              <span>{transitionWatch}</span>
+            </div>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 whitespace-nowrap shrink-0">
-            Updated {data.metadata.lastUpdatedSGT}
-          </span>
+          <SourceStamp
+            entry={data.dataProvenance?.macroRegime}
+            source="Live 5-Asset Vector (US Treasury CSV + CNBC US10Y; Yahoo Finance v8 Gold, WTI, DXY, S&P 500)"
+            asOf={data.metadata.lastUpdatedSGT}
+          />
         </div>
       </section>
 
@@ -444,6 +449,13 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                   )}
                 </div>
               ))}
+            </div>
+            <div className="px-4 py-2 border-t border-slate-800/80 bg-[#0e141d]/70">
+              <SourceStamp
+                entry={data.dataProvenance?.macroRegime}
+                source="Live 5-Asset Vector (US10Y, Gold, WTI, DXY, S&P 500)"
+                asOf={data.metadata.lastUpdatedSGT}
+              />
             </div>
           </div>
         </div>

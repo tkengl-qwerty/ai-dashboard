@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThailandCommentary, ThailandBonds, ThailandFxAndFwd, ArgonCommentary } from '../types/market';
+import { ThailandCommentary, ThailandBonds, ThailandFxAndFwd, ArgonCommentary, DataProvenanceEntry } from '../types/market';
 import {
   Landmark,
   ArrowUpRight,
@@ -12,10 +12,12 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface ThailandTabProps {
   argonCommentary?: ArgonCommentary;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   commentary: ThailandCommentary;
   bonds: ThailandBonds;
   fxAndFwd: ThailandFxAndFwd;
@@ -29,6 +31,7 @@ interface ThailandTabProps {
 export const ThailandTab: React.FC<ThailandTabProps> = ({
   argonCommentary,
   lastUpdatedSGT,
+  provenance,
   commentary,
   bonds,
   fxAndFwd,
@@ -57,12 +60,23 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
       {/* Top 6-Card Metric Bar for Quick Thailand Macro Snapshot */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         <div className="bg-[#131b27] border border-slate-700/80 p-2.5 rounded-xs shadow-sm">
-          <div className="text-[10px] text-slate-400 font-mono uppercase">BOT POLICY / THOR</div>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] text-slate-400 font-mono uppercase">BOT POLICY / THOR</span>
+            <a
+              href="https://www.bot.or.th/en/our-roles/monetary-policy/mpc-publication/policy-interest-rate.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[9px] font-mono text-sky-400 hover:text-sky-300 underline"
+              title="Official Bank of Thailand MPC Policy Rate & THOR (bot.or.th)"
+            >
+              bot.or.th ↗
+            </a>
+          </div>
           <div className="text-sm sm:text-base font-bold text-sky-300 font-mono tabular-nums mt-0.5">
             {bonds.botPolicyRate.toFixed(2)}%
           </div>
           <div className="text-[10px] text-slate-400 font-mono tabular-nums">
-            THOR O/N: {bonds.thorOvernightRate.toFixed(2)}%
+            THOR O/N: {bonds.thorOvernightRate.toFixed(4)}%
           </div>
         </div>
 
@@ -273,6 +287,17 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
                 </div>
               </>
             )}
+            <div className="mt-3 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                prefix="Briefing Source"
+                source={
+                  commentary.aiGenerated
+                    ? `${commentary.modelLabel || 'GEMINI 4 HYDROGEN'} (AI Synthesis)`
+                    : 'Bank of Thailand / CNBC / Live RSS Synthesis'
+                }
+                asOf={commentary.updatedAtSGT || lastUpdatedSGT || commentary.date}
+              />
+            </div>
           </div>
 
           {/* Noteworthy Thailand Disclosures */}
@@ -288,6 +313,12 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
                 LIVE FEED
               </span>
             </div>
+            <SourceStamp
+              entry={provenance?.thaiNews}
+              source="Google News Thailand Macro/BOT EN RSS"
+              asOf={lastUpdatedSGT}
+              className="mb-2"
+            />
 
             <div className="divide-y divide-slate-700/50">
               {commentary.noteworthyHeadlines.map((item, idx) => (
@@ -428,11 +459,17 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
                 {sovereignSpread > 0 ? `+${sovereignSpread}` : sovereignSpread} bps
               </span>
             </div>
-            <div className="mt-1.5 text-[10px] text-slate-400 font-mono leading-relaxed">
-              * Source: {bonds.yieldSource ?? 'ThaiBMA Government Bond Yield Curve'} ({bonds.valuationDate ?? 'Latest'}) ·
-              PDMO Benchmark Loan Bonds: <span className="text-slate-300">LB286A</span> (2Y),{' '}
-              <span className="text-slate-300">LB31DA</span> (5Y), <span className="text-slate-300">LB366A</span> (10Y),{' '}
-              <span className="text-slate-300">LB406A</span> (15Y), and <span className="text-slate-300">LB456A</span> (20Y).
+            <div className="mt-2 pt-2 border-t border-slate-800/80 space-y-1">
+              <SourceStamp
+                entry={provenance?.thaiCurve}
+                source={bonds.yieldSource ?? 'CNBC Live 10Y + Official Bank of Thailand (FM_RT_001_S4)'}
+                asOf={bonds.valuationDate ?? lastUpdatedSGT}
+              />
+              <div className="text-[10px] text-slate-500 font-mono leading-relaxed">
+                PDMO Benchmark Loan Bonds: <span className="text-slate-300">LB286A</span> (2Y),{' '}
+                <span className="text-slate-300">LB31DA</span> (5Y), <span className="text-slate-300">LB366A</span> (10Y),{' '}
+                <span className="text-slate-300">LB406A</span> (15Y), <span className="text-slate-300">LB456A</span> (20Y).
+              </div>
             </div>
           </div>
 
@@ -507,8 +544,16 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
               </table>
             </div>
 
-            <div className="mt-2 text-[10px] text-slate-400 font-mono">
-              * Source: Bank of Thailand BOT Bill / Bond Auctions (bot.or.th) & ThaiBMA Primary Market Results.
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.thaiBotRate}
+                source="Official Bank of Thailand MPC, THOR (RID 945) & Short-End Curve (FM_RT_001_S4)"
+                asOf={
+                  bonds.botPolicyDate || bonds.thorDate
+                    ? `MPC ${bonds.botPolicyDate || ''} · THOR ${bonds.thorDate || lastUpdatedSGT}`
+                    : bonds.botBonds[0]?.auctionDate ?? lastUpdatedSGT
+                }
+              />
             </div>
           </div>
 
@@ -576,6 +621,13 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
                 </span>
               </div>
             </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                entry={provenance?.thaiFxSet}
+                source="Official BOT Interbank Ref (RID 123) & Yahoo Finance v8 (THB=X, ^SET.BK)"
+                asOf={lastUpdatedSGT}
+              />
+            </div>
           </div>
 
           {/* Bank of Thailand Weighted-Average Reference Rate Historical Table */}
@@ -638,6 +690,12 @@ export const ThailandTab: React.FC<ThailandTabProps> = ({
                   })}
                 </tbody>
               </table>
+            </div>
+            <div className="mt-2.5 pt-2 border-t border-slate-800/80">
+              <SourceStamp
+                source="Official Bank of Thailand Weighted-Average Interbank FX (RID 123)"
+                asOf={botRefHistory[0]?.date || lastUpdatedSGT}
+              />
             </div>
           </div>
         </div>

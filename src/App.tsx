@@ -2724,6 +2724,7 @@ export default function App() {
           <IndonesiaTab
             argonCommentary={data.indonesia.argonCommentary}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             commentary={data.indonesia.commentary}
             bonds={data.indonesia.bonds}
             fxAndNdf={data.indonesia.fxAndNdf}
@@ -2740,6 +2741,7 @@ export default function App() {
             bonds={data.indonesia.bonds}
             fxAndNdf={data.indonesia.fxAndNdf}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('indonesiaNews')}
             regenerateError={aiErrors.indonesiaNews || null}
@@ -2750,6 +2752,7 @@ export default function App() {
           <ChinaTab
             china={data.china}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             us10YYield={us10Y}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('china')}
@@ -2761,6 +2764,7 @@ export default function App() {
           <KoreaTab
             korea={data.korea}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             us10YYield={us10Y}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('korea')}
@@ -2772,6 +2776,7 @@ export default function App() {
           <IndiaTab
             india={data.india}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             us10YYield={us10Y}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('india')}
@@ -2783,6 +2788,7 @@ export default function App() {
           <UsEquitiesTab
             equities={data.equities}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             us10YYield={us10Y}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('equities')}
@@ -2794,6 +2800,7 @@ export default function App() {
           <ThailandTab
             argonCommentary={data.thailand.argonCommentary}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             commentary={data.thailand.commentary}
             bonds={data.thailand.bonds}
             fxAndFwd={data.thailand.fxAndFwd}
@@ -2810,6 +2817,7 @@ export default function App() {
             bonds={data.thailand.bonds}
             fxAndFwd={data.thailand.fxAndFwd}
             lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+            provenance={data.dataProvenance}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('thailandNews')}
             regenerateError={aiErrors.thailandNews || null}

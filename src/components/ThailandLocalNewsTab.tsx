@@ -4,10 +4,10 @@ import {
   ThailandTranslatedNewsItem,
   ThailandBonds,
   ThailandFxAndFwd,
+  DataProvenanceEntry,
 } from '../types/market';
 import {
   Languages,
-  Newspaper,
   Flame,
   ShieldAlert,
   ExternalLink,
@@ -16,16 +16,17 @@ import {
   EyeOff,
   Columns2,
   Award,
-  TrendingUp,
   Info,
 } from 'lucide-react';
 import { ArgonCommentaryBox } from './ArgonCommentaryBox';
+import { SourceStamp } from './SourceStamp';
 
 interface ThailandLocalNewsTabProps {
   localNews: ThailandLocalNewsData;
   bonds: ThailandBonds;
   fxAndFwd: ThailandFxAndFwd;
   lastUpdatedSGT?: string;
+  provenance?: Record<string, DataProvenanceEntry>;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
   regenerateError?: string | null;
@@ -273,6 +274,7 @@ export const ThailandLocalNewsTab: React.FC<ThailandLocalNewsTabProps> = ({
   bonds,
   fxAndFwd,
   lastUpdatedSGT,
+  provenance,
   canRegenerate = false,
   isRegenerating = false,
   regenerateError = null,
@@ -456,7 +458,7 @@ export const ThailandLocalNewsTab: React.FC<ThailandLocalNewsTabProps> = ({
             {sourcesMonitored.length} Thai Feeds
           </div>
           <div className="text-[10px] text-slate-400 font-mono truncate">
-            BangkokBizNews · Prachachat · Kaohoon
+            {sourcesMonitored.slice(0, 3).join(' · ')}
           </div>
         </div>
 
@@ -662,12 +664,16 @@ export const ThailandLocalNewsTab: React.FC<ThailandLocalNewsTabProps> = ({
               )}
             </div>
 
-            <div className="mt-3 p-2.5 bg-[#0e141d] border border-slate-800 rounded-xs text-[10px] font-mono text-slate-400 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Newspaper className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                <span>Sources: BangkokBizNews · Prachachat · Thansettakij · Kaohoon · Post Today · Matichon</span>
+            <div className="mt-3 pt-2 border-t border-slate-800/80 space-y-1.5">
+              <SourceStamp
+                entry={provenance?.thaiLocalNews}
+                source={`${sourcesMonitored.length} Live Thai Press Feeds (TH→EN Neural MT)`}
+                asOf={localNews.asOfDate || lastUpdatedSGT}
+              />
+              <div className="flex items-center justify-between text-[10px] font-mono text-slate-500">
+                <span className="truncate">Feeds: {sourcesMonitored.join(' · ')}</span>
+                <span className="text-sky-400 shrink-0 ml-2">Auto-Translated TH→EN</span>
               </div>
-              <span className="text-sky-300 shrink-0">Auto-Translated to English</span>
             </div>
           </div>
         )}
@@ -718,12 +724,12 @@ export const ThailandLocalNewsTab: React.FC<ThailandLocalNewsTabProps> = ({
               )}
             </div>
 
-            <div className="mt-3 p-2.5 bg-[#0e141d] border border-slate-800 rounded-xs text-[10px] font-mono text-slate-400 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <TrendingUp className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span>Feeds: Google News TH Top Stories · Thairath · MGR Online · Thai PBS · Business</span>
-              </div>
-              <span className="text-amber-300 shrink-0">Syndication & Readership Ranked</span>
+            <div className="mt-3 pt-2 border-t border-slate-800/80 space-y-1.5">
+              <SourceStamp
+                entry={provenance?.thaiLocalNews}
+                source="Google News TH Top Stories · Prachachat · The Standard · Kaohoon"
+                asOf={localNews.asOfDate || lastUpdatedSGT}
+              />
             </div>
           </div>
         )}

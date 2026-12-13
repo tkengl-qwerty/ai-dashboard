@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { YieldCurveData, YieldCurveTenor } from '../types/market';
+import { YieldCurveData, YieldCurveTenor, DataProvenanceEntry } from '../types/market';
 import { TrendingUp, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { SourceStamp } from './SourceStamp';
 
 interface YieldCurveChartProps {
   data: YieldCurveData;
+  provenance?: DataProvenanceEntry;
+  lastUpdatedSGT?: string;
 }
 
-export const YieldCurveChart: React.FC<YieldCurveChartProps> = ({ data }) => {
+export const YieldCurveChart: React.FC<YieldCurveChartProps> = ({ data, provenance, lastUpdatedSGT }) => {
   const [activeTenor, setActiveTenor] = useState<YieldCurveTenor | null>(null);
 
   const tenors = data.tenors;
@@ -73,9 +76,12 @@ export const YieldCurveChart: React.FC<YieldCurveChartProps> = ({ data }) => {
               US TREASURY YIELD CURVE BENCHMARK
             </h3>
           </div>
-          <p className="text-[11px] text-slate-400 font-mono mt-0.5">
-            FRED / US Treasury Daily Curve · 1M to 30Y Tenors
-          </p>
+          <SourceStamp
+            entry={provenance}
+            source={data.source || 'US Dept of Treasury CSV + CNBC Live Overlay'}
+            asOf={data.asOfDate || lastUpdatedSGT}
+            className="mt-1"
+          />
         </div>
 
         {/* Spread Metrics Badges */}

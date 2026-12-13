@@ -5,8 +5,10 @@ on:
     branches:
       - main
   schedule:
-    # 21:00 UTC every day = 05:00 AM SGT (UTC+8)
-    - cron: '0 21 * * *'
+    # Off-peak minutes around 05:00 AM SGT (UTC+8) to avoid GitHub's congested :00 cron queue:
+    # 20:47 UTC = 04:47 AM SGT (primary), 21:17 UTC = 05:17 AM SGT (backup)
+    - cron: '47 20 * * *'
+    - cron: '17 21 * * *'
   workflow_dispatch: # Allows manual one-click trigger from the GitHub Actions tab
 
 permissions:

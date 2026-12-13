@@ -39,6 +39,8 @@ export interface YieldCurveTenor {
 }
 
 export interface YieldCurveData {
+  asOfDate?: string;
+  source?: string;
   tenors: YieldCurveTenor[];
   spreads: {
     twoTenSpread: number;
@@ -191,6 +193,7 @@ export interface ChinaMacroData {
   };
   bonds: {
     curveDate: string;
+    curveSource?: string;
     ccdcCgb: CcdcBondItem[];
     policyAndMoneyRates: ChinaMoneyRateItem[];
     pbocOmo7dRate: number;
@@ -259,6 +262,7 @@ export interface KoreaMacroData {
   };
   bonds: {
     quotationDate: string;
+    curveSource?: string;
     kofiaKtb: KofiaKtbBondItem[];
     sofiaAndMoneyRates: SofiaMoneyRateItem[];
     bokBaseRate: number;
@@ -332,6 +336,7 @@ export interface IndiaMacroData {
   };
   bonds: {
     quotationDate: string;
+    curveSource?: string;
     gsecCurve: IndiaGSecBondItem[];
     rbiAndMoneyRates: IndiaMoneyRateItem[];
     rbiRepoRate: number;
@@ -422,6 +427,7 @@ export interface TableMethodologySubNote {
 export interface UsEquitiesData {
   argonCommentary?: ArgonCommentary;
   asOfDate: string;
+  dataSource?: string;
   indexSummary: {
     spxLevel: number;
     spxChange: number;
@@ -544,7 +550,9 @@ export interface ThailandBonds {
   botBonds: BotBondAuction[];
   sovereignSpread10Y: number;
   botPolicyRate: number;
+  botPolicyDate?: string;
   thorOvernightRate: number;
+  thorDate?: string;
   cpiInflationYoY: number;
   valuationDate?: string;
   yieldSource?: string;
@@ -603,8 +611,15 @@ export interface ThailandLocalNewsData {
   topRead: ThailandTranslatedNewsItem[];
 }
 
+export interface DataProvenanceEntry {
+  source: string;
+  asOf: string;
+  status?: 'live' | 'official' | 'derived';
+}
+
 export interface DailyMacroSnapshot {
   metadata: MarketMetadata;
+  dataProvenance?: Record<string, DataProvenanceEntry>;
   globalMacro: {
     argonCommentary?: ArgonCommentary;
     topNews: MacroNewsItem[];

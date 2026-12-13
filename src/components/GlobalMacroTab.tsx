@@ -34,6 +34,8 @@ export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
         futures={futures}
         fxRates={fxRates}
         commodities={commodities}
+        provenance={data.dataProvenance}
+        lastUpdatedSGT={data.metadata.lastUpdatedSGT}
       />
 
       {/* 2. Live 5-Asset Macro Regime Classifier (10Y UST, Gold, Oil, DXY, S&P 500) */}
@@ -56,12 +58,20 @@ export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* US Treasury Yield Curve Benchmark (5 cols) */}
         <div className="lg:col-span-5">
-          <YieldCurveChart data={yieldCurve} />
+          <YieldCurveChart
+            data={yieldCurve}
+            provenance={data.dataProvenance?.usYieldCurve}
+            lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+          />
         </div>
 
         {/* Top 10 Global & US Macro News (7 cols) */}
         <div className="lg:col-span-7">
-          <TopMacroNews news={topNews} />
+          <TopMacroNews
+            news={topNews}
+            provenance={data.dataProvenance?.globalNews}
+            lastUpdatedSGT={data.metadata.lastUpdatedSGT}
+          />
         </div>
       </div>
     </div>

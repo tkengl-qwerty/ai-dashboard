@@ -11,6 +11,7 @@ import {
   AlertTriangle,
   RefreshCw,
 } from 'lucide-react';
+import { SourceStamp } from './SourceStamp';
 
 interface ArgonCommentaryBoxProps {
   commentary: ArgonCommentary;
@@ -266,6 +267,18 @@ export const ArgonCommentaryBox: React.FC<ArgonCommentaryBoxProps> = ({
             ))}
           </div>
         </div>
+      </div>
+      {/* Explicit Synthesis Engine & Timestamp Provenance */}
+      <div className="mt-3 pt-2 border-t border-slate-800/80">
+        <SourceStamp
+          prefix="Synthesis Source"
+          source={
+            isAi
+              ? `${commentary.modelLabel} (AI Synthesis over Live Market & RSS Telemetry)`
+              : `${commentary.modelLabel} (Deterministic Live Market & RSS Synthesis)`
+          }
+          asOf={effectiveTimestamp || 'Live Session'}
+        />
       </div>
     </section>
   );
