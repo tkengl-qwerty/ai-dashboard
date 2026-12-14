@@ -16,7 +16,8 @@ export type MacroTabId =
   | 'equities'
   | 'thailand'
   | 'thailandNews'
-  | 'regimes';
+  | 'regimes'
+  | 'tradeIdeas';
 
 export interface MacroNewsItem {
   id: string;
@@ -617,6 +618,66 @@ export interface DataProvenanceEntry {
   status?: 'live' | 'official' | 'derived';
 }
 
+export type TradeDirection = 'LONG' | 'SHORT';
+
+export type TradeQuoteUnit = 'price' | 'yield_pct';
+
+export interface TradeSourceTabRef {
+  tabId: Exclude<MacroTabId, 'tradeIdeas'>;
+  label: string;
+}
+
+export interface DailyTradeIdea {
+  rank: 1 | 2 | 3;
+  id: string;
+  title: string;
+  instrument: string;
+  ticker: string;
+  assetClass: 'FX' | 'Sovereign Rates' | 'Commodities' | 'Equities' | 'EM Asia Rates' | 'Cross-Asset';
+  direction: TradeDirection;
+  directionLabel: string;
+  quoteUnit: TradeQuoteUnit;
+  currencyPrefix: string;
+  decimals: number;
+  entryPrice: number;
+  exitPrice: number;
+  stopLossPrice: number;
+  rewardMoveLabel: string;
+  riskMoveLabel: string;
+  rewardRiskRatio: number;
+  riskPctOrBps: number;
+  rewardPctOrBps: number;
+  horizon: string;
+  conviction: 'High' | 'Medium-High';
+  regimeAlignment: string;
+  thesis: string;
+  catalysts: string[];
+  invalidationTrigger: string;
+  sourceTabs: TradeSourceTabRef[];
+  priceSource: string;
+  priceAsOf: string;
+}
+
+export interface TradeInputAuditRow {
+  tabId: Exclude<MacroTabId, 'tradeIdeas'>;
+  tabLabel: string;
+  keyMetric: string;
+  signalBias: string;
+  source: string;
+  asOf: string;
+}
+
+export interface TradeIdeasData {
+  asOfSGT: string;
+  activeRegimeName: string;
+  activeRegimeFitPct: number;
+  aiGenerated: boolean;
+  modelLabel: string;
+  deskSummary: string;
+  trades: DailyTradeIdea[];
+  tenTabAudit: TradeInputAuditRow[];
+}
+
 export interface DailyMacroSnapshot {
   metadata: MarketMetadata;
   dataProvenance?: Record<string, DataProvenanceEntry>;
@@ -641,5 +702,7 @@ export interface DailyMacroSnapshot {
   korea?: KoreaMacroData;
   india?: IndiaMacroData;
   equities?: UsEquitiesData;
+  tradeIdeas?: TradeIdeasData;
 }
+
 

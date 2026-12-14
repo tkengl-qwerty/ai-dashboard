@@ -23,6 +23,7 @@ const VALID_SCOPES = new Set<CommentaryScope>([
   'korea',
   'india',
   'equities',
+  'tradeIdeas',
   'all',
 ]);
 

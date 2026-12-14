@@ -1,7 +1,8 @@
 import React from 'react';
-import { Globe2, Landmark, Building2, Layers, TrendingUp, Languages, Compass } from 'lucide-react';
+import { Globe2, Landmark, Building2, Layers, TrendingUp, Languages, Compass, Crosshair } from 'lucide-react';
 import { DailyMacroSnapshot, MacroTabId } from '../types/market';
 import { assessLiveMacroRegime } from '../utils/macroRegimeEngine';
+import { buildDailyTradeIdeas } from '../utils/tradeIdeasEngine';
 
 interface NavigationTabsProps {
   activeTab: MacroTabId;
@@ -49,6 +50,10 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
     2.028;
   const spotThb = data.thailand?.fxAndFwd.spotRate ?? 34.12;
   const liveRegime = assessLiveMacroRegime(data);
+  const topTrades =
+    data.tradeIdeas?.trades && data.tradeIdeas.trades.length === 3
+      ? data.tradeIdeas.trades
+      : buildDailyTradeIdeas(data).trades;
 
   return (
     <div className="bg-[#121a26] border-b border-slate-700/80 px-4">
@@ -183,6 +188,19 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
           >
             <Compass className={`w-3.5 h-3.5 ${activeTab === 'regimes' ? 'text-blue-400' : 'text-slate-500'}`} />
             <span>10. MACRO REGIMES</span>
+          </button>
+
+          {/* 11. Top 3 Daily Trade Ideas Tab */}
+          <button
+            onClick={() => onTabChange('tradeIdeas')}
+            className={`flex items-center gap-2 px-3 sm:px-3.5 py-2.5 text-xs font-semibold tracking-wider transition-all border-b-2 cursor-pointer uppercase whitespace-nowrap shrink-0 ${
+              activeTab === 'tradeIdeas'
+                ? 'border-blue-500 text-sky-300 bg-[#192436]'
+                : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#162030]/60'
+            }`}
+          >
+            <Crosshair className={`w-3.5 h-3.5 ${activeTab === 'tradeIdeas' ? 'text-blue-400' : 'text-slate-500'}`} />
+            <span>11. TOP 3 TRADES</span>
           </button>
         </div>
 
@@ -343,6 +361,22 @@ export const NavigationTabs: React.FC<NavigationTabsProps> = ({
                 <span className="text-slate-400 text-[10px]">RUNNER-UP:</span>
                 <span className="text-slate-200 tabular-nums">
                   {liveRegime.secondary.regime.shortName} ({liveRegime.secondary.matchPct}%)
+                </span>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'tradeIdeas' && (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 text-[10px]">PAYOFF:</span>
+                <span className="text-emerald-400 font-bold tabular-nums">2.00 : 1 R:R</span>
+              </div>
+              <span className="text-slate-700">|</span>
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 text-[10px]">ACTIVE IDEAS:</span>
+                <span className="text-sky-300 font-semibold tabular-nums">
+                  {topTrades.map((t) => `${t.direction} ${t.ticker}`).join(' · ')}
                 </span>
               </div>
             </>

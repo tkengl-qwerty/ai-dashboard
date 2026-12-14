@@ -10,6 +10,7 @@ import {
   ThailandMacroData,
   ThailandLocalNewsData,
   ArgonCommentary,
+  TradeIdeasData,
 } from './types/market';
 import { Header } from './components/Header';
 import { NavigationTabs } from './components/NavigationTabs';
@@ -23,7 +24,13 @@ import { KoreaTab } from './components/KoreaTab';
 import { IndiaTab } from './components/IndiaTab';
 import { UsEquitiesTab } from './components/UsEquitiesTab';
 import { MacroRegimesTab } from './components/MacroRegimesTab';
+import { TradeIdeasTab } from './components/TradeIdeasTab';
 import { DEFAULT_THAILAND_DATA, DEFAULT_THAILAND_LOCAL_NEWS_DATA } from './data/defaultThailandData';
+import {
+  buildDailyTradeIdeas,
+  buildTenTabAudit,
+  enforceExactTwoToOneOnIdea,
+} from './utils/tradeIdeasEngine';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
 import {
   buildGlobalArgonCommentary,
@@ -2175,6 +2182,17 @@ function normalizeSnapshot(snap: DailyMacroSnapshot): DailyMacroSnapshot {
       ...thailandLocalNewsData,
       argonCommentary: buildThailandLocalNewsArgonCommentary(withNormalizedBondsAndHeadlines),
     },
+    tradeIdeas:
+      snap.tradeIdeas && Array.isArray(snap.tradeIdeas.trades) && snap.tradeIdeas.trades.length === 3
+        ? {
+            ...snap.tradeIdeas,
+            trades: snap.tradeIdeas.trades.map((t, idx) => ({
+              ...enforceExactTwoToOneOnIdea(t),
+              rank: (idx + 1) as 1 | 2 | 3,
+            })),
+            tenTabAudit: buildTenTabAudit(withNormalizedBondsAndHeadlines),
+          }
+        : buildDailyTradeIdeas(withNormalizedBondsAndHeadlines),
   };
 }
 
@@ -2447,6 +2465,7 @@ export default function App() {
           updatedAtSGT?: string;
           topBoxes?: Partial<Record<MacroTabId, TopBoxPatch>>;
           countryBriefings?: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
+          tradeIdeas?: TradeIdeasData;
         };
 
         if (!res.ok || !json.ok) {
@@ -2618,6 +2637,17 @@ export default function App() {
                 prev.thailandLocalNews.argonCommentary,
                 topBoxes.thailandNews
               ),
+            };
+          }
+
+          if (json.tradeIdeas && Array.isArray(json.tradeIdeas.trades) && json.tradeIdeas.trades.length === 3) {
+            next.tradeIdeas = {
+              ...json.tradeIdeas,
+              trades: json.tradeIdeas.trades.map((t, idx) => ({
+                ...enforceExactTwoToOneOnIdea(t),
+                rank: (idx + 1) as 1 | 2 | 3,
+              })),
+              tenTabAudit: buildTenTabAudit(next),
             };
           }
 
@@ -2833,6 +2863,19 @@ export default function App() {
             }}
           />
         )}
+        {activeTab === 'tradeIdeas' && (
+          <TradeIdeasTab
+            data={data}
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            canRegenerate={aiServerAvailable}
+            isRegenerating={isRegeneratingTab('tradeIdeas')}
+            regenerateError={aiErrors.tradeIdeas || null}
+            onRegenerate={() => handleRegenerateCommentary('tradeIdeas')}
+          />
+        )}
       </main>
 
       {/* 4. Terminal Footer */}
@@ -2844,7 +2887,7 @@ export default function App() {
             <span>Daily Market Intelligence refreshed at 05:00 AM SGT (21:00 UTC)</span>
           </div>
           <div className="text-slate-400">
-            <span>Global Macro · Indonesia (BI/DJPPR & ID→EN) · China (CCDC) · Korea (SOFIA) · India (RBI/CCIL) · US Equities · Thailand (BOT/PDMO & TH→EN)</span>
+            <span>Global Macro · Indonesia · China (CCDC) · Korea (SOFIA) · India (RBI/CCIL) · US Equities · Thailand (BOT) · Regimes · Top 3 Trades (2:1)</span>
           </div>
         </div>
       </footer>

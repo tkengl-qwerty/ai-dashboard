@@ -10,6 +10,7 @@ export type CommentaryScope =
   | 'korea'
   | 'india'
   | 'equities'
+  | 'tradeIdeas'
   | 'all';
 
 export interface TopCommentaryPatch {
@@ -40,8 +41,9 @@ export interface GeminiCommentaryResult {
   model: string;
   modelLabel: string;
   updatedAtSGT: string;
-  topBoxes: Partial<Record<Exclude<CommentaryScope, 'all'>, TopCommentaryPatch>>;
+  topBoxes: Partial<Record<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>, TopCommentaryPatch>>;
   countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
+  tradeIdeas?: Record<string, unknown>;
 }
 
 export const ACTIVE_GEMINI_MODEL = 'gemini-4-hydrogen';
@@ -70,7 +72,7 @@ function safeSlice<T>(arr: unknown, max: number): T[] {
 
 function buildCompactTabTelemetry(
   snapshot: Record<string, any>,
-  tabs: Array<Exclude<CommentaryScope, 'all'>>
+  tabs: Array<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>>
 ): Record<string, unknown> {
   const payload: Record<string, unknown> = {
     asOfSGT: snapshot?.metadata?.lastUpdatedSGT || formatNowSgt(),
@@ -325,7 +327,7 @@ function buildCompactTabTelemetry(
   return payload;
 }
 
-function buildResponseSchemaForTabs(tabs: Array<Exclude<CommentaryScope, 'all'>>) {
+function buildResponseSchemaForTabs(tabs: Array<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>>) {
   const topBoxSchema = {
     type: Type.OBJECT,
     properties: {
@@ -426,10 +428,10 @@ function buildResponseSchemaForTabs(tabs: Array<Exclude<CommentaryScope, 'all'>>
 async function callGeminiBatch(
   ai: GoogleGenAI,
   snapshot: Record<string, any>,
-  tabs: Array<Exclude<CommentaryScope, 'all'>>,
+  tabs: Array<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>>,
   updatedAtSGT: string
 ): Promise<{
-  topBoxes: Partial<Record<Exclude<CommentaryScope, 'all'>, TopCommentaryPatch>>;
+  topBoxes: Partial<Record<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>, TopCommentaryPatch>>;
   countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>>;
 }> {
   const telemetry = buildCompactTabTelemetry(snapshot, tabs);
@@ -476,7 +478,7 @@ async function callGeminiBatch(
     throw new Error('Gemini returned malformed JSON that could not be parsed.');
   }
 
-  const topBoxes: Partial<Record<Exclude<CommentaryScope, 'all'>, TopCommentaryPatch>> = {};
+  const topBoxes: Partial<Record<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>, TopCommentaryPatch>> = {};
   const countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>> = {};
 
   for (const tab of tabs) {
@@ -526,6 +528,228 @@ async function callGeminiBatch(
   return { topBoxes, countryBriefings };
 }
 
+function roundDec(val: number, decimals: number): number {
+  const f = Math.pow(10, decimals);
+  return Math.round(val * f) / f;
+}
+
+function enforceTwoToOneServer(raw: any, idx: number, updatedAtSGT: string) {
+  const direction: 'LONG' | 'SHORT' = String(raw?.direction || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG';
+  const quoteUnit: 'price' | 'yield_pct' = raw?.quoteUnit === 'yield_pct' ? 'yield_pct' : 'price';
+  const decimals = Number.isInteger(raw?.decimals) && raw.decimals >= 0 && raw.decimals <= 4
+    ? raw.decimals
+    : quoteUnit === 'yield_pct'
+    ? 2
+    : 2;
+  const minTick = Math.pow(10, -decimals);
+  const entry = roundDec(Number(raw?.entryPrice) || 100, decimals);
+  const rawRisk = Math.abs(entry - (Number(raw?.stopLossPrice) || entry));
+  const defaultRisk = quoteUnit === 'yield_pct' ? 0.12 : Math.max(minTick, entry * 0.015);
+  const riskStep = Math.max(minTick, roundDec(rawRisk > 0 ? rawRisk : defaultRisk, decimals));
+  const rewardStep = roundDec(riskStep * 2, decimals);
+
+  let exitPrice: number;
+  let stopLossPrice: number;
+  let riskPctOrBps: number;
+  let rewardPctOrBps: number;
+  let rewardMoveLabel: string;
+  let riskMoveLabel: string;
+
+  if (quoteUnit === 'yield_pct') {
+    if (direction === 'LONG') {
+      exitPrice = roundDec(entry - rewardStep, decimals);
+      stopLossPrice = roundDec(entry + riskStep, decimals);
+    } else {
+      exitPrice = roundDec(entry + rewardStep, decimals);
+      stopLossPrice = roundDec(entry - riskStep, decimals);
+    }
+    riskPctOrBps = roundDec(riskStep * 100, 1);
+    rewardPctOrBps = roundDec(rewardStep * 100, 1);
+    rewardMoveLabel = `${direction === 'LONG' ? '-' : '+'}${rewardPctOrBps.toFixed(0)} bps (+2R)`;
+    riskMoveLabel = `${direction === 'LONG' ? '+' : '-'}${riskPctOrBps.toFixed(0)} bps (-1R)`;
+  } else {
+    if (direction === 'LONG') {
+      exitPrice = roundDec(entry + rewardStep, decimals);
+      stopLossPrice = roundDec(entry - riskStep, decimals);
+    } else {
+      exitPrice = roundDec(entry - rewardStep, decimals);
+      stopLossPrice = roundDec(entry + riskStep, decimals);
+    }
+    riskPctOrBps = entry > 0 ? roundDec((riskStep / entry) * 100, 2) : 0;
+    rewardPctOrBps = roundDec(riskPctOrBps * 2, 2);
+    rewardMoveLabel = `+${rewardPctOrBps.toFixed(2)}% (+2R)`;
+    riskMoveLabel = `-${riskPctOrBps.toFixed(2)}% (-1R)`;
+  }
+
+  const validTabIds = new Set([
+    'global', 'indonesia', 'indonesiaNews', 'china', 'korea',
+    'india', 'equities', 'thailand', 'thailandNews', 'regimes',
+  ]);
+  const tabLabels: Record<string, string> = {
+    global: 'Tab 1: Global Macro',
+    indonesia: 'Tab 2: Indonesia',
+    indonesiaNews: 'Tab 3: ID Local News',
+    china: 'Tab 4: China (CCDC)',
+    korea: 'Tab 5: Korea (KOFIA)',
+    india: 'Tab 6: India (RBI / CCIL)',
+    equities: 'Tab 7: US Equities (S&P 500)',
+    thailand: 'Tab 8: Thailand',
+    thailandNews: 'Tab 9: TH Local News',
+    regimes: 'Tab 10: Macro Regimes',
+  };
+  const sourceTabs = Array.isArray(raw?.sourceTabIds)
+    ? raw.sourceTabIds
+        .filter((id: unknown) => typeof id === 'string' && validTabIds.has(id))
+        .slice(0, 3)
+        .map((id: string) => ({ tabId: id, label: tabLabels[id] }))
+    : [{ tabId: 'global', label: 'Tab 1: Global Macro' }, { tabId: 'regimes', label: 'Tab 10: Macro Regimes' }];
+
+  return {
+    rank: (idx + 1) as 1 | 2 | 3,
+    id: `gemini-trade-${idx + 1}-${String(raw?.ticker || 'asset').toLowerCase().replace(/[^a-z0-9]/g, '')}`,
+    title: String(raw?.title || `Trade Idea #${idx + 1}`).trim(),
+    instrument: String(raw?.instrument || raw?.ticker || 'Cross-Asset Instrument').trim(),
+    ticker: String(raw?.ticker || 'N/A').trim(),
+    assetClass: String(raw?.assetClass || 'Cross-Asset').trim(),
+    direction,
+    directionLabel: String(
+      raw?.directionLabel ||
+        (quoteUnit === 'yield_pct'
+          ? direction === 'LONG'
+            ? 'LONG BOND (YIELD DOWN)'
+            : 'SHORT BOND (YIELD UP)'
+          : direction === 'LONG'
+          ? 'LONG (BUY)'
+          : 'SHORT (SELL)')
+    ).trim(),
+    quoteUnit,
+    currencyPrefix: String(raw?.currencyPrefix ?? '').trim(),
+    decimals,
+    entryPrice: entry,
+    exitPrice,
+    stopLossPrice,
+    rewardMoveLabel,
+    riskMoveLabel,
+    rewardRiskRatio: 2.0,
+    riskPctOrBps,
+    rewardPctOrBps,
+    horizon: String(raw?.horizon || '3–10 Trading Days').trim(),
+    conviction: raw?.conviction === 'Medium-High' ? 'Medium-High' : 'High',
+    regimeAlignment: String(raw?.regimeAlignment || 'Active Live Regime').trim(),
+    thesis: String(raw?.thesis || '').trim(),
+    catalysts: Array.isArray(raw?.catalysts)
+      ? raw.catalysts.map((c: unknown) => String(c).trim()).filter(Boolean).slice(0, 4)
+      : [],
+    invalidationTrigger: String(raw?.invalidationTrigger || '').trim(),
+    sourceTabs: sourceTabs.length > 0 ? sourceTabs : [{ tabId: 'global', label: 'Tab 1: Global Macro' }],
+    priceSource: (() => {
+      const rawSrc = String(raw?.priceSource || '').trim();
+      const tUp = String(raw?.ticker || '').toUpperCase();
+      const looksLikePath = /^[a-zA-Z0-9_]+\.[a-zA-Z0-9_.]+$/.test(rawSrc);
+      if (rawSrc && !looksLikePath) return rawSrc;
+      if (tUp.includes('THB')) return 'Yahoo Finance v8 (THB=X) & Official BOT Ref';
+      if (tUp.includes('IDR') || tUp.includes('FR0')) return 'PHEI / Bank Indonesia (bi.go.id)';
+      if (tUp.includes('=F')) return `Yahoo Finance v8 (CME/NYMEX/COMEX ${tUp})`;
+      return 'Yahoo Finance v8 / Official Central Bank Feed';
+    })(),
+    priceAsOf: String(raw?.priceAsOf || updatedAtSGT).trim(),
+  };
+}
+
+async function callGeminiTradeIdeas(
+  ai: GoogleGenAI,
+  snapshot: Record<string, any>,
+  updatedAtSGT: string
+): Promise<Record<string, unknown>> {
+  const allTabs: Array<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>> = [
+    'global', 'indonesia', 'indonesiaNews', 'china', 'korea',
+    'india', 'equities', 'thailand', 'thailandNews',
+  ];
+  const fullTelemetry = buildCompactTabTelemetry(snapshot, allTabs);
+  (fullTelemetry as any).dataProvenance = snapshot?.dataProvenance || {};
+
+  const tradeIdeasSchema = {
+    type: Type.OBJECT,
+    properties: {
+      activeRegimeName: { type: Type.STRING },
+      activeRegimeFitPct: { type: Type.NUMBER },
+      deskSummary: { type: Type.STRING },
+      trades: {
+        type: Type.ARRAY,
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            title: { type: Type.STRING },
+            instrument: { type: Type.STRING },
+            ticker: { type: Type.STRING },
+            assetClass: { type: Type.STRING },
+            direction: { type: Type.STRING, description: 'Must be LONG or SHORT.' },
+            directionLabel: { type: Type.STRING },
+            quoteUnit: { type: Type.STRING, description: 'Must be price or yield_pct.' },
+            currencyPrefix: { type: Type.STRING, description: 'E.g. $, ฿, Rp, ¥, ₹, ₩, or empty string for yield_pct/index.' },
+            decimals: { type: Type.INTEGER },
+            entryPrice: { type: Type.NUMBER, description: 'Exact current live price or yield from the telemetry JSON.' },
+            stopLossPrice: { type: Type.NUMBER, description: 'Disciplined -1R stop-loss level.' },
+            exitPrice: { type: Type.NUMBER, description: 'Exact +2R target exit level (2x distance from entry vs stop).' },
+            horizon: { type: Type.STRING },
+            conviction: { type: Type.STRING },
+            regimeAlignment: { type: Type.STRING },
+            thesis: { type: Type.STRING },
+            catalysts: { type: Type.ARRAY, items: { type: Type.STRING } },
+            invalidationTrigger: { type: Type.STRING },
+            sourceTabIds: { type: Type.ARRAY, items: { type: Type.STRING } },
+            priceSource: { type: Type.STRING },
+            priceAsOf: { type: Type.STRING },
+          },
+          required: [
+            'title', 'instrument', 'ticker', 'assetClass', 'direction', 'directionLabel',
+            'quoteUnit', 'currencyPrefix', 'decimals', 'entryPrice', 'stopLossPrice',
+            'exitPrice', 'horizon', 'conviction', 'regimeAlignment', 'thesis',
+            'catalysts', 'invalidationTrigger', 'sourceTabIds', 'priceSource', 'priceAsOf',
+          ],
+        },
+      },
+    },
+    required: ['activeRegimeName', 'activeRegimeFitPct', 'deskSummary', 'trades'],
+  };
+
+  const systemInstruction =
+    'You are the Chief Cross-Asset Proprietary Macro Strategist generating the Top 3 Daily Trade Ideas across all 10 tabs of our Global Macro & Asia Market Terminal (Global Macro, Indonesia BI/IndoGB, ID Local News, China CCDC, Korea KOFIA, India RBI/CCIL, US Equities S&P 500 Value/FCF, Thailand BOT/ThaiGB, TH Local News, and Macro Regimes). ' +
+    'CRITICAL RULES: (1) Produce EXACTLY 3 diversified high-conviction trade ideas across distinct asset classes (e.g., 1 Commodity/FX Global Macro trade, 1 EM Asia Sovereign Bond or Asia FX trade, 1 US Equity/Index trade). ' +
+    '(2) Every trade entryPrice MUST be an EXACT live price or yield from the provided JSON — NEVER invent or hallucinate an entry quote. ' +
+    '(3) Every trade MUST satisfy an exact 2:1 PnL-to-Stop-Loss ratio: |exitPrice - entryPrice| = 2 * |entryPrice - stopLossPrice|. For yield_pct bonds: LONG bond profits when yield FALLS (exitPrice < entryPrice < stopLossPrice); SHORT bond profits when yield RISES (exitPrice > entryPrice > stopLossPrice). For price assets: LONG profits when price rises (stopLossPrice < entryPrice < exitPrice); SHORT profits when price falls (exitPrice < entryPrice < stopLossPrice). ' +
+    '(4) Cite exact live figures, spreads, and headlines from the JSON inside thesis and catalysts. Plain text only (no markdown asterisks).';
+
+  const response = await ai.models.generateContent({
+    model: ACTIVE_GEMINI_MODEL,
+    contents: `Select and structure today's Top 3 Cross-Asset Trade Ideas (exact 2:1 PnL:Stop-Loss ratio) as of ${updatedAtSGT}.\n\nFull 10-Tab Live Telemetry JSON:\n${JSON.stringify(fullTelemetry)}`,
+    config: {
+      systemInstruction,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.HIGH },
+      responseMimeType: 'application/json',
+      responseSchema: tradeIdeasSchema,
+    },
+  });
+
+  const rawText = (response.text ?? '').trim();
+  if (!rawText) throw new Error('Gemini returned empty trade ideas response.');
+  const parsed = JSON.parse(rawText);
+  const rawTrades = Array.isArray(parsed?.trades) ? parsed.trades.slice(0, 3) : [];
+  if (rawTrades.length < 3) {
+    throw new Error('Gemini returned fewer than 3 trade ideas.');
+  }
+
+  return {
+    asOfSGT: updatedAtSGT,
+    activeRegimeName: String(parsed?.activeRegimeName || 'Live Cross-Asset Regime').trim(),
+    activeRegimeFitPct: Number(parsed?.activeRegimeFitPct) || 75,
+    aiGenerated: true,
+    modelLabel: ACTIVE_MODEL_LABEL,
+    deskSummary: String(parsed?.deskSummary || '').trim(),
+    trades: rawTrades.map((t: any, idx: number) => enforceTwoToOneServer(t, idx, updatedAtSGT)),
+  };
+}
+
 export async function generateGeminiCommentary(
   snapshot: Record<string, any>,
   scope: CommentaryScope
@@ -551,11 +775,24 @@ export async function generateGeminiCommentary(
 
   const updatedAtSGT = formatNowSgt();
 
+  if (scope === 'tradeIdeas') {
+    const tradeIdeas = await callGeminiTradeIdeas(ai, snapshot, updatedAtSGT);
+    return {
+      model: ACTIVE_GEMINI_MODEL,
+      modelLabel: ACTIVE_MODEL_LABEL,
+      updatedAtSGT,
+      topBoxes: {},
+      countryBriefings: {},
+      tradeIdeas,
+    };
+  }
+
   if (scope === 'all') {
-    const [batchA, batchB, batchC] = await Promise.all([
+    const [batchA, batchB, batchC, tradeIdeas] = await Promise.all([
       callGeminiBatch(ai, snapshot, ['global', 'indonesia', 'indonesiaNews'], updatedAtSGT),
       callGeminiBatch(ai, snapshot, ['thailand', 'thailandNews', 'equities'], updatedAtSGT),
       callGeminiBatch(ai, snapshot, ['china', 'korea', 'india'], updatedAtSGT),
+      callGeminiTradeIdeas(ai, snapshot, updatedAtSGT).catch(() => undefined),
     ]);
 
     return {
@@ -572,6 +809,7 @@ export async function generateGeminiCommentary(
         ...batchB.countryBriefings,
         ...batchC.countryBriefings,
       },
+      ...(tradeIdeas ? { tradeIdeas } : {}),
     };
   }
 
