@@ -1,4 +1,10 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import {
+  buildOfficialCalendarCandidatesForTab,
+  OfficialCalendarEntry,
+  sortAndDedupeWatchEvents,
+} from '../src/utils/officialCalendar';
+import { ArgonWatchEvent, WatchEventCategory } from '../src/types/market';
 
 export type CommentaryScope =
   | 'global'
@@ -19,6 +25,7 @@ export interface TopCommentaryPatch {
   conviction: string;
   synthesis: string;
   positioningTakeaway: string;
+  eventsToWatch?: ArgonWatchEvent[];
   aiGenerated: true;
   modelLabel: string;
   updatedAtSGT: string;
@@ -324,7 +331,131 @@ function buildCompactTabTelemetry(
     };
   }
 
+  const refDate = new Date();
+  const verifiedAsOf = String(payload.asOfSGT || formatNowSgt());
+  const officialCalendars: Record<string, OfficialCalendarEntry[]> = {};
+  for (const tab of tabs) {
+    const calKey =
+      tab === 'indonesiaNews'
+        ? 'indonesiaLocalNews'
+        : tab === 'thailandNews'
+          ? 'thailandLocalNews'
+          : tab;
+    officialCalendars[tab] = buildOfficialCalendarCandidatesForTab(calKey, refDate, verifiedAsOf);
+  }
+  payload.officialCalendars = officialCalendars;
+
   return payload;
+}
+
+function normalizeWatchCategory(raw: unknown): WatchEventCategory {
+  const s = String(raw || '').toLowerCase();
+  if (s.includes('policy') || s.includes('rate') || s.includes('central')) return 'Monetary Policy';
+  if (s.includes('inflat') || s.includes('cpi') || s.includes('pce')) return 'Inflation';
+  if (s.includes('supply') || s.includes('auction') || s.includes('bond')) return 'Sovereign Supply';
+  if (s.includes('macro') || s.includes('data') || s.includes('gdp') || s.includes('pmi')) return 'Macro Data';
+  return 'Market Catalyst';
+}
+
+function anchorEventsToOfficialCalendar(
+  tab: Exclude<CommentaryScope, 'all' | 'tradeIdeas'>,
+  rawEvents: unknown,
+  officialCandidates: OfficialCalendarEntry[],
+  updatedAtSGT: string
+): ArgonWatchEvent[] {
+  const byId = new Map<string, OfficialCalendarEntry>();
+  for (const c of officialCandidates) {
+    byId.set(c.id, c);
+  }
+
+  const parsed: ArgonWatchEvent[] = [];
+  const usedOfficialIds = new Set<string>();
+
+  if (Array.isArray(rawEvents)) {
+    for (const item of rawEvents.slice(0, 5)) {
+      if (!item || typeof item !== 'object') continue;
+      const r = item as Record<string, unknown>;
+      const title = String(r.event || '').trim();
+      const watchFor = String(r.watchFor || '').trim();
+      if (!title || !watchFor) continue;
+
+      const matchedId = String(r.officialCalendarId || '').trim();
+      let matched = matchedId ? byId.get(matchedId) : undefined;
+
+      // Also auto-anchor by keywords so Gemini can never drift on official dates/times
+      if (!matched) {
+        const low = title.toLowerCase();
+        matched = officialCandidates.find((c) => {
+          if (c.id === 'us_fomc' && (low.includes('fomc') || low.includes('federal reserve'))) return true;
+          if (c.id === 'us_bls_cpi' && low.includes('cpi') && (low.includes('us') || low.includes('bls'))) return true;
+          if (c.id === 'us_bea_pce' && low.includes('pce')) return true;
+          if (c.id === 'id_bi_rdg' && (low.includes('rdg') || low.includes('bi-rate') || low.includes('bank indonesia'))) return true;
+          if (c.id === 'id_bps_cpi' && (low.includes('bps') || (low.includes('indonesia') && low.includes('cpi')))) return true;
+          if (c.id === 'cn_pboc_lpr' && (low.includes('lpr') || low.includes('loan prime'))) return true;
+          if (c.id === 'cn_nbs_cpi' && (low.includes('nbs') || (low.includes('china') && low.includes('cpi')))) return true;
+          if (c.id === 'kr_bok_mpb' && (low.includes('bok') || low.includes('bank of korea'))) return true;
+          if (c.id === 'kr_kostat_cpi' && (low.includes('kostat') || (low.includes('korea') && low.includes('cpi')))) return true;
+          if (c.id === 'in_rbi_mpc' && (low.includes('rbi') && low.includes('mpc'))) return true;
+          if (c.id === 'in_mospi_cpi' && (low.includes('mospi') || (low.includes('india') && low.includes('cpi')))) return true;
+          if (c.id === 'th_bot_mpc' && (low.includes('bot') && low.includes('mpc'))) return true;
+          if (c.id === 'th_moc_cpi' && (low.includes('moc') || (low.includes('thailand') && low.includes('cpi')))) return true;
+          return false;
+        });
+      }
+
+      const rawImpact = String(r.impact || 'High');
+      const impact: 'Critical' | 'High' | 'Medium' =
+        rawImpact === 'Critical' || rawImpact === 'Medium' ? rawImpact : 'High';
+
+      if (matched) {
+        usedOfficialIds.add(matched.id);
+        parsed.push({
+          event: matched.event,
+          timing: matched.timing,
+          isoDate: matched.isoDate,
+          category: matched.category,
+          impact: matched.category === 'Monetary Policy' || matched.category === 'Inflation' ? 'Critical' : impact,
+          watchFor,
+          source: matched.source,
+          sourceAsOf: updatedAtSGT,
+          aiSelected: true,
+        });
+      } else {
+        const isoMatch = String(r.isoDate || '').match(/^\d{4}-\d{2}-\d{2}$/);
+        parsed.push({
+          event: title,
+          timing: String(r.timing || `Active Watch · ${updatedAtSGT}`).trim(),
+          isoDate: isoMatch ? isoMatch[0] : undefined,
+          category: normalizeWatchCategory(r.category),
+          impact,
+          watchFor,
+          source: String(r.source || `Gemini Live Headline Scan (${tab.toUpperCase()})`).trim(),
+          sourceAsOf: updatedAtSGT,
+          aiSelected: true,
+        });
+      }
+    }
+  }
+
+  // Mandatory guarantee: always include the primary Monetary Policy & Inflation anchors for every tab
+  const requiredAnchors = officialCandidates.slice(0, 2);
+  for (const anchor of requiredAnchors) {
+    if (!usedOfficialIds.has(anchor.id)) {
+      parsed.push({
+        event: anchor.event,
+        timing: anchor.timing,
+        isoDate: anchor.isoDate,
+        category: anchor.category,
+        impact: 'Critical',
+        watchFor: `Key ${anchor.category.toLowerCase()} catalyst anchored to ${anchor.source}; monitor sovereign curve, FX, and equity positioning into the release.`,
+        source: anchor.source,
+        sourceAsOf: updatedAtSGT,
+        aiSelected: true,
+      });
+    }
+  }
+
+  return sortAndDedupeWatchEvents(parsed, 4);
 }
 
 function buildResponseSchemaForTabs(tabs: Array<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>>) {
@@ -351,8 +482,48 @@ function buildResponseSchemaForTabs(tabs: Array<Exclude<CommentaryScope, 'all' |
         type: Type.STRING,
         description: 'Concrete 2-3 sentence actionable positioning call across rates, FX, and equities with explicit entry/stop or inflection levels.',
       },
+      eventsToWatch: {
+        type: Type.ARRAY,
+        description:
+          'Exactly 3 to 4 dynamically scanned upcoming catalysts & risk events for this tab. MUST include the tab’s verified next Monetary Policy Rate Meeting AND next Inflation (CPI/PCE) release from payload.officialCalendars (citing their exact officialCalendarId, official timing, and source), PLUS 1 to 2 genuinely important breaking catalysts scanned from today’s headlines (e.g., sovereign auction, tariff/geopolitical deadline, parliamentary/cabinet vote, index rebalance, or FOMC spillover).',
+        items: {
+          type: Type.OBJECT,
+          properties: {
+            officialCalendarId: {
+              type: Type.STRING,
+              description: 'Exact id from payload.officialCalendars if this event matches a verified official central bank/inflation entry; empty string for live headline-scanned catalysts.',
+            },
+            event: { type: Type.STRING },
+            timing: {
+              type: Type.STRING,
+              description: 'Official release date & local + SGT time (for official calendar items, copy exact timing verbatim from payload.officialCalendars).',
+            },
+            isoDate: {
+              type: Type.STRING,
+              description: 'YYYY-MM-DD date if known, else empty string.',
+            },
+            category: {
+              type: Type.STRING,
+              enum: ['Monetary Policy', 'Inflation', 'Sovereign Supply', 'Macro Data', 'Market Catalyst'],
+            },
+            impact: {
+              type: Type.STRING,
+              enum: ['Critical', 'High', 'Medium'],
+            },
+            watchFor: {
+              type: Type.STRING,
+              description: '1-2 sentence desk trigger tying exact live yields, FX, spreads, or today’s breaking headline to this upcoming catalyst.',
+            },
+            source: {
+              type: Type.STRING,
+              description: 'Official agency name & domain from payload.officialCalendars or exact news wire source for headline-scanned catalysts.',
+            },
+          },
+          required: ['officialCalendarId', 'event', 'timing', 'isoDate', 'category', 'impact', 'watchFor', 'source'],
+        },
+      },
     },
-    required: ['regimeBadge', 'dominantRegime', 'conviction', 'synthesis', 'positioningTakeaway'],
+    required: ['regimeBadge', 'dominantRegime', 'conviction', 'synthesis', 'positioningTakeaway', 'eventsToWatch'],
   };
 
   const countryBriefingSchema = {
@@ -443,15 +614,16 @@ async function callGeminiBatch(
     'Rules: (1) Never write generic boilerplate or ignore breaking headlines. Cite at least 3 concrete headlines per tab and tie them directly to exact numerical prices/yields from the JSON. ' +
     '(2) Never invent numbers, bond series, or dates that contradict the telemetry JSON. Use exact numbers provided (e.g., Indonesia BI-Rate, PHEI IndoGB FR0109/FR0108 yields, BI SRBI 6M/9M/12M Winner WAR & awarded volumes, JISDOR, NDF spread). ' +
     '(3) Tailor each tactical trade call dynamically to today’s dominant regime (political/governance risk, central bank calibration, fiscal supply, trade/tariff shocks, or equity/index reform). ' +
-    '(4) For any country briefing requested, output exactly 3 crisp macroPillars covering (1) Sovereign Yield Curve & Primary Auctions, (2) Central Bank Policy & Liquidity Operations, and (3) FX, Capital Flows & Domestic Equities. ' +
-    '(5) Keep prose dense, authoritative, institutional, and plain text (no markdown formatting or asterisks inside JSON string values).';
+    '(4) For eventsToWatch on EVERY tab: actively scan what matters most right now instead of using generic filler. Always include the tab’s verified next Monetary Policy Rate Meeting AND next Inflation (CPI/PCE) release from payload.officialCalendars (copying their officialCalendarId, timing, isoDate, and source verbatim—NEVER invent or change official central bank or CPI dates), plus 1–2 dynamically scanned high-impact catalysts from today’s live headlines (e.g., G20/tariff developments, sovereign bond auctions, parliamentary votes, MSCI/WGBI flows, or FOMC spillover). ' +
+    '(5) For any country briefing requested, output exactly 3 crisp macroPillars covering (1) Sovereign Yield Curve & Primary Auctions, (2) Central Bank Policy & Liquidity Operations, and (3) FX, Capital Flows & Domestic Equities. ' +
+    '(6) Keep prose dense, authoritative, institutional, and plain text (no markdown formatting or asterisks inside JSON string values).';
 
   const userPrompt =
-    `Generate fresh institutional commentary for tabs: ${tabs.join(', ')}` +
+    `Generate fresh institutional commentary AND dynamically scanned eventsToWatch for tabs: ${tabs.join(', ')}` +
     (countryList.length > 0
       ? ` AND lower Executive Market Briefings for countries: ${countryList.join(', ')}.`
       : '.') +
-    `\nSession Timestamp: ${updatedAtSGT}\n\nLive Market Telemetry & News JSON:\n${JSON.stringify(telemetry)}`;
+    `\nSession Timestamp: ${updatedAtSGT}\n\nLive Market Telemetry, Verified Official Calendars & News JSON:\n${JSON.stringify(telemetry)}`;
 
   const response = await ai.models.generateContent({
     model: ACTIVE_GEMINI_MODEL,
@@ -480,6 +652,7 @@ async function callGeminiBatch(
 
   const topBoxes: Partial<Record<Exclude<CommentaryScope, 'all' | 'tradeIdeas'>, TopCommentaryPatch>> = {};
   const countryBriefings: Partial<Record<'indonesia' | 'thailand' | 'china' | 'korea' | 'india', CountryBriefingPatch>> = {};
+  const officialCalMap = (telemetry.officialCalendars || {}) as Record<string, OfficialCalendarEntry[]>;
 
   for (const tab of tabs) {
     const rawTop = parsed?.topBoxes?.[tab];
@@ -489,12 +662,19 @@ async function callGeminiBatch(
       typeof rawTop.synthesis === 'string' &&
       typeof rawTop.positioningTakeaway === 'string'
     ) {
+      const anchoredEvents = anchorEventsToOfficialCalendar(
+        tab,
+        rawTop.eventsToWatch,
+        officialCalMap[tab] || [],
+        updatedAtSGT
+      );
       topBoxes[tab] = {
         regimeBadge: String(rawTop.regimeBadge || `${tab.toUpperCase()} · LIVE SYNTHESIS`).trim(),
         dominantRegime: String(rawTop.dominantRegime || 'Live Multi-Asset Regime').trim(),
         conviction: rawTop.conviction.trim(),
         synthesis: rawTop.synthesis.trim(),
         positioningTakeaway: rawTop.positioningTakeaway.trim(),
+        eventsToWatch: anchoredEvents,
         aiGenerated: true,
         modelLabel: ACTIVE_MODEL_LABEL,
         updatedAtSGT,

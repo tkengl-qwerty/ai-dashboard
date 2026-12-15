@@ -1,5 +1,6 @@
 import {
   ArgonCommentary,
+  ArgonWatchEvent,
   ChinaMacroData,
   DailyMacroSnapshot,
   IndiaMacroData,
@@ -7,6 +8,34 @@ import {
   KoreaMacroData,
   ThailandCommentary,
 } from '../types/market';
+import {
+  getNextOfficialInflationEvent,
+  getNextOfficialPolicyEvent,
+  getNextUsPceEvent,
+  scanBreakingHeadlineCatalyst,
+  sortAndDedupeWatchEvents,
+} from './officialCalendar';
+
+/** Preserve AI/live-synced eventsToWatch whenever they carry official source stamps; otherwise use verified official fallback */
+function pickBestWatchEvents(
+  existingAi: ArgonCommentary | undefined,
+  fallbackEvents: ArgonWatchEvent[]
+): ArgonWatchEvent[] {
+  const aiEvents = existingAi?.eventsToWatch;
+  if (
+    Array.isArray(aiEvents) &&
+    aiEvents.length >= 2 &&
+    aiEvents.some((ev) => Boolean(ev?.source && ev.source.trim().length > 0))
+  ) {
+    return aiEvents;
+  }
+  return fallbackEvents;
+}
+
+function toIsoSgt(d: Date): string {
+  const sgt = new Date(d.getTime() + 8 * 3600 * 1000);
+  return `${sgt.getUTCFullYear()}-${String(sgt.getUTCMonth() + 1).padStart(2, '0')}-${String(sgt.getUTCDate()).padStart(2, '0')}`;
+}
 
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 const MONTHS_SHORT = [
@@ -437,26 +466,42 @@ export function buildGlobalArgonCommentary(snap: DailyMacroSnapshot): ArgonComme
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'US BLS Consumer Price Index (CPI) Print & Fed Front-End Rate Cut Pricing',
-      timing: `${formatSgtDate(cpiDate)} · 21:30 SGT (08:30 ET)`,
-      impact: 'Critical' as const,
-      watchFor: `Core services stickiness vs energy ($${wtiPrice.toFixed(2)}/bbl WTI) and whether US 2Y (${y2.toFixed(2)}%) breaks ${(y2 + 0.12).toFixed(2)}% following "${truncateHeadline(newsProfile.leadItem.title, 80)}".`,
-    },
-    {
-      event: 'US Treasury 10Y / 30Y Refunding Auction Settlement & Primary Dealer Takedown',
-      timing: `${formatSgtDate(todayBiz)} · 13:00 ET (02:00 SGT +1)`,
-      impact: 'High' as const,
-      watchFor: `Foreign indirect bid-to-cover and auction tail; a >2 bps tail tests 30Y resistance near ${(y30 + 0.12).toFixed(2)}% (2s10s at +${twoTen.toFixed(1)} bps) amid "${truncateHeadline(newsProfile.secondItem.title, 78)}".`,
-    },
-    {
-      event: 'US Retail Sales, PPI Inflation & FOMC Governors Policy Remarks',
-      timing: `${formatSgtDate(nextFri)} · 21:30 SGT (08:30 ET)`,
-      impact: 'High' as const,
-      watchFor: `Real consumption resilience and PPI pipeline pass-through dictating DXY (${dxyPrice.toFixed(2)}) direction and Gold ($${goldPrice.toFixed(0)}/oz) positioning into the weekend.`,
-    },
-  ];
+  const usFomc = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const usCpi = getNextOfficialInflationEvent('us', sgtNow, updatedAtSGT);
+  const usPce = getNextUsPceEvent(sgtNow, updatedAtSGT);
+  const globalLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (snap.globalMacro.topNews || []).map((n) => ({
+      title: n.headline,
+      source: n.source,
+      timeAgo: n.timeAgo,
+    })),
+    fallbackEvent: 'US Treasury 10Y / 30Y Supply & Primary Dealer Takedown',
+    fallbackTiming: `${formatSgtDate(todayBiz)} · 13:00 EST (02:00 SGT +1)`,
+    fallbackIsoDate: toIsoSgt(todayBiz),
+    fallbackCategory: 'Sovereign Supply',
+    fallbackSource: 'US Treasury (treasurydirect.gov)',
+    fallbackWatchFor: `Foreign indirect bid-to-cover and auction tail; a >2 bps tail tests 30Y resistance near ${(y30 + 0.12).toFixed(2)}% (2s10s at +${twoTen.toFixed(1)} bps) amid "${truncateHeadline(newsProfile.secondItem.title, 74)}".`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...usFomc,
+        watchFor: `Federal Funds rate path, Chair Powell's inflation/growth guidance, and US 2Y (${y2.toFixed(2)}%) / 10Y (${y10.toFixed(2)}%) repricing following "${truncateHeadline(newsProfile.leadItem.title, 76)}".`,
+      },
+      {
+        ...usCpi,
+        watchFor: `Core services inflation vs WTI crude ($${wtiPrice.toFixed(2)}/bbl) and whether US 2Y (${y2.toFixed(2)}%) breaks ${(y2 + 0.12).toFixed(2)}% or pulls DXY (${dxyPrice.toFixed(2)}) lower.`,
+      },
+      {
+        ...usPce,
+        watchFor: `Fed-preferred Core PCE monthly run-rate driving real yields, Gold ($${goldPrice.toFixed(0)}/oz), and front-end cut pricing ahead of FOMC (${usFomc.timing.split('·')[0].trim()}).`,
+      },
+      globalLiveCatalyst,
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -470,7 +515,7 @@ export function buildGlobalArgonCommentary(snap: DailyMacroSnapshot): ArgonComme
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -622,26 +667,43 @@ export function buildIndonesiaArgonCommentary(snap: DailyMacroSnapshot): ArgonCo
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: `Bank Indonesia Weekly SRBI (6M / 9M / 12M) Open Market Tender (Post-${srbiDate} Cycle)`,
-      timing: `${formatSgtDate(nextSrbiFri)} · 10:00–14:00 WIB (11:00–15:00 SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Following the ${srbiDate} SRBI issuance (12M WAR at ${srbi12M.toFixed(3)}%), watch bid-to-cover and clearing yields amid "${truncateHeadline(newsProfile.leadItem.title, 80)}".`,
-    },
-    {
-      event: 'DJPPR Conventional SUN (IndoGB) Primary Debt Auction (FR0109 / FR0108 / FR0106)',
-      timing: `${formatSgtDate(nextDjpprTue)} · 10:00–12:00 WIB (11:00–13:00 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Primary dealer and foreign institutional bids on 5Y FR0109 (${indo5Y.toFixed(2)}%) and 10Y FR0108 (${indo10Y.toFixed(2)}%) following "${truncateHeadline(newsProfile.secondItem.title, 80)}".`,
-    },
-    {
-      event: 'Bank Indonesia Board of Governors (RDG) Rate Decision & JISDOR / DHE FX Review',
-      timing: `${formatSgtDate(biRdgDate)} · 14:20 WIB (15:20 SGT)`,
-      impact: 'High' as const,
-      watchFor: `BI-Rate policy decision (${biRate.toFixed(2)}%), DHE export retention conversion flows, and 1M NDF spread (+${ndfSpread} IDR) over spot (${spot.toLocaleString('en-US')}).`,
-    },
-  ];
+  const biRdg = getNextOfficialPolicyEvent('indonesia', sgtNow, updatedAtSGT);
+  const bpsCpi = getNextOfficialInflationEvent('indonesia', sgtNow, updatedAtSGT);
+  const usFomcId = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const idLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (snap.indonesia.commentary.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo,
+    })),
+    fallbackEvent: `Bank Indonesia Weekly SRBI (6M / 9M / 12M) Open Market Tender (Post-${srbiDate})`,
+    fallbackTiming: `${formatSgtDate(nextSrbiFri)} · 10:00–14:00 WIB (11:00–15:00 SGT)`,
+    fallbackIsoDate: toIsoSgt(nextSrbiFri),
+    fallbackCategory: 'Sovereign Supply',
+    fallbackSource: 'Bank Indonesia OMO Calendar (bi.go.id)',
+    fallbackWatchFor: `Following ${srbiDate}'s SRBI issuance (12M WAR at ${srbi12M.toFixed(3)}%), watch bid-to-cover and 5Y/10Y IndoGB (${indo5Y.toFixed(2)}%/${indo10Y.toFixed(2)}%) foreign flows amid "${truncateHeadline(newsProfile.leadItem.title, 74)}".`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...biRdg,
+        watchFor: `BI-Rate decision (${biRate.toFixed(2)}%), SRBI 12M yield (${srbi12M.toFixed(3)}%) calibration, DHE FX conversion flows, and 1M NDF spread (+${ndfSpread} IDR) over spot (${spot.toLocaleString('en-US')}).`,
+      },
+      {
+        ...bpsCpi,
+        watchFor: `Headline & core CPI vs BI's 2.5% ±1% target (currently ${cpi.toFixed(2)}% YoY, +${realPolicyBuffer}% real rate buffer) shaping 5Y FR0109 (${indo5Y.toFixed(2)}%) and 10Y FR0108 (${indo10Y.toFixed(2)}%).`,
+      },
+      idLiveCatalyst,
+      {
+        ...usFomcId,
+        impact: 'High',
+        watchFor: `US rate-differential spillover into 10Y IndoGB-UST spread (+${spread10Y} bps) and USD/IDR JISDOR (${jisdor.toLocaleString('en-US')}).`,
+      },
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -655,7 +717,7 @@ export function buildIndonesiaArgonCommentary(snap: DailyMacroSnapshot): ArgonCo
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -797,26 +859,43 @@ export function buildChinaArgonCommentary(snap: DailyMacroSnapshot): ArgonCommen
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'PBoC 7D Reverse Repo OMO, MLF Operation & NBS Activity Print (IP / Retail Sales)',
-      timing: `${formatSgtDate(nextFri)} · 09:15 & 10:00 CST (SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Net liquidity injection via 7D OMO (${omo7d.toFixed(2)}%) and whether DR007 repo stays anchored below 1.70% as CCDC publishes CGB yields amid "${truncateHeadline(newsProfile.leadItem.title, 80)}".`,
-    },
-    {
-      event: 'Ministry of Finance (MoF) 30-Year Ultra-Long Special CGB Issuance Tender',
-      timing: `${formatSgtDate(nextWed)} · 10:35 CST (SGT)`,
-      impact: 'High' as const,
-      watchFor: `Primary auction bid-to-cover on 10Y (${cgb10Y.toFixed(3)}%) and 30Y (${cgb30Y.toFixed(3)}%) CGBs following "${truncateHeadline(newsProfile.secondItem.title, 80)}".`,
-    },
-    {
-      event: 'PBoC Monthly 1-Year & 5-Year Loan Prime Rate (LPR) Quotation Fixing',
-      timing: `${formatSgtDate(lprDate)} · 09:15 CST (SGT)`,
-      impact: 'High' as const,
-      watchFor: `CFETS bank quotations on 1Y/5Y LPR (${lpr1Y.toFixed(2)}% / ${lpr5Y.toFixed(2)}%) alongside PBoC central parity (${fixing.toFixed(4)}) vs offshore CNH (${cnh.toFixed(4)}).`,
-    },
-  ];
+  const pbocLpr = getNextOfficialPolicyEvent('china', sgtNow, updatedAtSGT);
+  const nbsCpi = getNextOfficialInflationEvent('china', sgtNow, updatedAtSGT);
+  const usFomcCn = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const cnLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (china?.commentary.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo,
+    })),
+    fallbackEvent: 'Ministry of Finance (MoF) Ultra-Long Special CGB Issuance & PBoC OMO Liquidity',
+    fallbackTiming: `${formatSgtDate(nextWed)} · 10:35 CST (10:35 SGT)`,
+    fallbackIsoDate: toIsoSgt(nextWed),
+    fallbackCategory: 'Sovereign Supply',
+    fallbackSource: 'China MoF & PBoC OMO Desk (mof.gov.cn / pbc.gov.cn)',
+    fallbackWatchFor: `Primary auction bid-to-cover on 10Y (${cgb10Y.toFixed(3)}%) and 30Y (${cgb30Y.toFixed(3)}%) CGBs and 7D OMO (${omo7d.toFixed(2)}%) net liquidity amid "${truncateHeadline(newsProfile.leadItem.title, 74)}".`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...pbocLpr,
+        watchFor: `CFETS bank quotations on 1Y/5Y LPR (${lpr1Y.toFixed(2)}% / ${lpr5Y.toFixed(2)}%) alongside PBoC central parity (${fixing.toFixed(4)}) vs offshore CNH (${cnh.toFixed(4)}).`,
+      },
+      {
+        ...nbsCpi,
+        watchFor: `CPI (${cpi.toFixed(2)}% YoY) and PPI deflation trajectory determining PBoC easing room and CCDC 10Y CGB (${cgb10Y.toFixed(3)}%) duration bids.`,
+      },
+      cnLiveCatalyst,
+      {
+        ...usFomcCn,
+        impact: 'High',
+        watchFor: `US-China 10Y yield spread (${spread10Y} bps) and CNH/CNY fixing gap reaction to Fed rate guidance.`,
+      },
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -830,7 +909,7 @@ export function buildChinaArgonCommentary(snap: DailyMacroSnapshot): ArgonCommen
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -973,26 +1052,43 @@ export function buildKoreaArgonCommentary(snap: DailyMacroSnapshot): ArgonCommen
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'KOFIA 16:00 KST Final OTC KTB Yield Quotation & KTB Futures Settlement',
-      timing: `${formatSgtDate(todayBiz)} · 16:00 KST (15:00 SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Foreign institutional net buying in 3Y (${ktb3Y.toFixed(3)}%) and 10Y (${ktb10Y.toFixed(3)}%) KTB futures following "${truncateHeadline(newsProfile.leadItem.title, 80)}".`,
-    },
-    {
-      event: 'MOEF 10-Year Korea Treasury Bond (KTB) Competitive Primary Auction & WGBI Flows',
-      timing: `${formatSgtDate(nextMon)} · 10:40 KST (09:40 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Competitive auction takedown on 10Y (${ktb10Y.toFixed(3)}%) and 30Y (${ktb30Y.toFixed(3)}%) KTB supply and Euroclear/Clearstream inflows amid "${truncateHeadline(newsProfile.secondItem.title, 75)}".`,
-    },
-    {
-      event: 'Bank of Korea (BOK) Monetary Policy Board Base Rate Decision & MSB Tender',
-      timing: `${formatSgtDate(bokMpbDate)} · 09:00 KST (08:00 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Governor Rhee Chang-yong's guidance on Base Rate (${bokRate.toFixed(2)}%), KOFR/SOFIA (${kofr.toFixed(3)}%) repo transmission, and USD/KRW (₩${krw.toFixed(2)}) FX smoothing.`,
-    },
-  ];
+  const bokMpb = getNextOfficialPolicyEvent('korea', sgtNow, updatedAtSGT);
+  const kostatCpi = getNextOfficialInflationEvent('korea', sgtNow, updatedAtSGT);
+  const usFomcKr = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const krLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (korea?.commentary.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo,
+    })),
+    fallbackEvent: 'MOEF 10-Year Korea Treasury Bond (KTB) Primary Auction & WGBI Flows',
+    fallbackTiming: `${formatSgtDate(nextMon)} · 10:40 KST (09:40 SGT)`,
+    fallbackIsoDate: toIsoSgt(nextMon),
+    fallbackCategory: 'Sovereign Supply',
+    fallbackSource: 'MOEF / KOFIA Official Schedule (moef.go.kr / kofia.or.kr)',
+    fallbackWatchFor: `Competitive takedown on 3Y (${ktb3Y.toFixed(3)}%) and 10Y (${ktb10Y.toFixed(3)}%) KTBs and foreign flows amid "${truncateHeadline(newsProfile.leadItem.title, 74)}".`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...kostatCpi,
+        watchFor: `Headline & core CPI (latest ${cpi.toFixed(2)}% YoY) relative to BOK's 2.0% target determining 3Y KTB (${ktb3Y.toFixed(3)}%) rate-cut pricing.`,
+      },
+      {
+        ...bokMpb,
+        watchFor: `Governor Rhee Chang-yong's guidance on the ${bokRate.toFixed(2)}% Base Rate, KOFR/SOFIA (${kofr.toFixed(3)}%) funding, and USD/KRW (₩${krw.toFixed(2)}) FX smoothing.`,
+      },
+      krLiveCatalyst,
+      {
+        ...usFomcKr,
+        impact: 'High',
+        watchFor: `US-Korea 10Y yield spread (${spread10Y} bps) and USD/KRW NDF (₩${ndf1M.toFixed(2)}) sensitivity to Fed guidance.`,
+      },
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -1006,7 +1102,7 @@ export function buildKoreaArgonCommentary(snap: DailyMacroSnapshot): ArgonCommen
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -1157,26 +1253,43 @@ export function buildIndiaArgonCommentary(snap: DailyMacroSnapshot): ArgonCommen
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'India MoSPI Consumer Price Index (CPI) Print & RBI LAF VRR/VRRR Operations',
-      timing: `${formatSgtDate(mospiCpiDate)} · 16:00 IST (18:30 SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Food-price trajectory relative to RBI's 4.0% (±2%) target band (currently ${cpi.toFixed(2)}% YoY) and call money alignment with ${repoRate.toFixed(2)}% Repo amid "${truncateHeadline(newsProfile.leadItem.title, 78)}".`,
-    },
-    {
-      event: 'RBI Weekly ₹36,000 Cr Government Stock (G-Sec) Auction & WSS Forex Reserves Print',
-      timing: `${formatSgtDate(nextGsecFri)} · 14:30 & 17:00 IST (17:00 & 19:30 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Cut-off yields on 5Y (${gsec5Y.toFixed(3)}%) and 10Y (${gsec10Y.toFixed(3)}%) G-Secs with NIL PD devolvement, plus weekly variation in RBI's US$${fxReserves.toFixed(2)}B FX Reserves.`,
-    },
-    {
-      event: 'RBI Monetary Policy Committee (MPC) Repo Rate Decision & SDF/MSF Corridor Review',
-      timing: `${formatSgtDate(rbiMpcDate)} · 10:00 IST (12:30 SGT)`,
-      impact: 'High' as const,
-      watchFor: `MPC forward guidance on the ${repoRate.toFixed(2)}% Repo rate, FAR G-Sec foreign inflows, and USD/INR stability following "${truncateHeadline(newsProfile.secondItem.title, 75)}".`,
-    },
-  ];
+  const rbiMpc = getNextOfficialPolicyEvent('india', sgtNow, updatedAtSGT);
+  const mospiCpi = getNextOfficialInflationEvent('india', sgtNow, updatedAtSGT);
+  const usFomcIn = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const inLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (india?.commentary.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo,
+    })),
+    fallbackEvent: 'RBI Weekly G-Sec Primary Auction & WSS Forex Reserves Print',
+    fallbackTiming: `${formatSgtDate(nextGsecFri)} · 14:30 & 17:00 IST (17:00 & 19:30 SGT)`,
+    fallbackIsoDate: toIsoSgt(nextGsecFri),
+    fallbackCategory: 'Sovereign Supply',
+    fallbackSource: 'Reserve Bank of India Issuance & WSS Calendar (rbi.org.in)',
+    fallbackWatchFor: `Cut-off yields on 5Y (${gsec5Y.toFixed(3)}%) and 10Y (${gsec10Y.toFixed(3)}%) G-Secs plus weekly variation in RBI's US$${fxReserves.toFixed(2)}B FX Reserves.`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...mospiCpi,
+        watchFor: `Food-price trajectory vs RBI's 4.0% (±2%) target band (latest ${cpi.toFixed(2)}% YoY) and call money alignment with ${repoRate.toFixed(2)}% Repo amid "${truncateHeadline(newsProfile.leadItem.title, 74)}".`,
+      },
+      {
+        ...rbiMpc,
+        watchFor: `MPC forward guidance on the ${repoRate.toFixed(2)}% Repo rate, SDF/MSF liquidity corridor, FAR G-Sec foreign inflows, and USD/INR stability.`,
+      },
+      inLiveCatalyst,
+      {
+        ...usFomcIn,
+        impact: 'High',
+        watchFor: `US Treasury yield spillover into India 10Y G-Sec (${gsec10Y.toFixed(3)}%) and USD/INR spot defense.`,
+      },
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -1190,7 +1303,7 @@ export function buildIndiaArgonCommentary(snap: DailyMacroSnapshot): ArgonCommen
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -1312,26 +1425,42 @@ export function buildUsEquitiesArgonCommentary(snap: DailyMacroSnapshot): ArgonC
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'US CPI Disinflation Print & 10-Year Treasury Yield ERP Re-Rating Test',
-      timing: `${formatSgtDate(cpiDate)} · 21:30 SGT (08:30 ET)`,
-      impact: 'Critical' as const,
-      watchFor: `Any move in 10Y UST above ${(ust10Y + 0.15).toFixed(2)}% accelerating institutional rotation into Top 10 FCF/EV (${fcfLeader?.ticker || 'APA'}) and Forward P/E (${peLeader?.ticker || 'GM'}) amid "${truncateHeadline(newsProfile.leadItem.title, 75)}".`,
-    },
-    {
-      event: 'S&P 500 FactSet Weekly NTM Consensus EPS Revision Cut-Off & Margin Update',
-      timing: `${formatSgtDate(nextFri)} · 16:00 ET (Sat 05:00 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Operating margin resilience and forward NTM EPS revisions across Value vs Mega-Cap Technology following "${truncateHeadline(newsProfile.secondItem.title, 75)}".`,
-    },
-    {
-      event: 'S&P 500 Monthly Options Expiration (OpEx), Buyback Execution & Ex-Dividend Date',
-      timing: `${formatSgtDate(opexFri)} · 09:30–16:00 ET (NY Cash Close)`,
-      impact: 'High' as const,
-      watchFor: `Authorized share repurchase execution among Top 10 FCF/EV constituents and institutional dividend capture in ${divLeader?.ticker || 'LYB'} (${(divLeader?.dividendYieldPct ?? 7.4).toFixed(2)}% Div/Price).`,
-    },
-  ];
+  const usFomcEq = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const usCpiEq = getNextOfficialInflationEvent('us', sgtNow, updatedAtSGT);
+  const usPceEq = getNextUsPceEvent(sgtNow, updatedAtSGT);
+  const eqLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (eq?.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo,
+    })),
+    fallbackEvent: 'S&P 500 FactSet Weekly NTM Consensus EPS Revision Cut-Off & Buyback Window',
+    fallbackTiming: `${formatSgtDate(nextFri)} · 16:00 EST (Sat 05:00 SGT)`,
+    fallbackIsoDate: toIsoSgt(nextFri),
+    fallbackCategory: 'Market Catalyst',
+    fallbackSource: 'FactSet Earnings Insight & S&P Dow Jones Indices',
+    fallbackWatchFor: `Forward NTM EPS revisions (index at ${spxFwdPe.toFixed(1)}x Fwd P/E) and buyback/dividend capture across ${fcfLeader?.ticker || 'APA'} and ${divLeader?.ticker || 'LYB'}.`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...usFomcEq,
+        watchFor: `Fed terminal rate path and real-yield sensitivity testing S&P 500 (${spx.toLocaleString('en-US', { maximumFractionDigits: 0 })}) ${spxFwdPe.toFixed(1)}x Forward P/E and ${erpBps} bps ERP.`,
+      },
+      {
+        ...usCpiEq,
+        watchFor: `Any backup in 10Y UST above ${(ust10Y + 0.15).toFixed(2)}% accelerating factor rotation into Top FCF/EV (${fcfLeader?.ticker || 'APA'}) and Forward P/E (${peLeader?.ticker || 'GM'}) leaders.`,
+      },
+      {
+        ...usPceEq,
+        watchFor: `Core PCE inflation print dictating rate-cut pricing and mega-cap vs cyclical value multiple dispersion.`,
+      },
+      eqLiveCatalyst,
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -1345,7 +1474,7 @@ export function buildUsEquitiesArgonCommentary(snap: DailyMacroSnapshot): ArgonC
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -1482,26 +1611,37 @@ export function buildIndonesiaLocalNewsArgonCommentary(snap: DailyMacroSnapshot)
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'IDX (BEI) HSC Free-Float Exclusion & MSCI Index Rebalancing Implementation',
-      timing: `${formatSgtDate(nextFri)} · 09:00 WIB (10:00 SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Passive and active institutional rotation into liquid LQ45 constituents following "${truncateHeadline(imp1?.titleEn, 78)}".`,
-    },
-    {
-      event: 'DPR RI Parliamentary Working Meetings & Executive Fiscal / Governance Updates',
-      timing: `${formatSgtDate(todayBiz)} · 13:30 WIB (14:30 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Onshore market reaction to "${truncateHeadline(read1?.titleEn, 75)}" and APBN budget efficiency directives.`,
-    },
-    {
-      event: 'Bank Indonesia Board of Governors (RDG) & KSSK Financial Stability Assessment',
-      timing: `${formatSgtDate(biRdgDate)} · 14:20 WIB (15:20 SGT)`,
-      impact: 'High' as const,
-      watchFor: `BI liquidity incentives, USD/IDR JISDOR (Rp ${jisdor.toLocaleString('en-US')}) stability, and 10Y FR0108 (${indo10Y.toFixed(2)}%) auction demand.`,
-    },
-  ];
+  const biRdgLoc = getNextOfficialPolicyEvent('indonesia', sgtNow, updatedAtSGT);
+  const bpsCpiLoc = getNextOfficialInflationEvent('indonesia', sgtNow, updatedAtSGT);
+  const idLocalCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: [...impList, ...readList].map((it) => ({
+      title: it.titleEn,
+      source: it.source,
+      timeAgo: it.timeAgo,
+    })),
+    fallbackEvent: 'IDX (BEI) Market Oversight & DPR RI Fiscal Governance Watch',
+    fallbackTiming: `${formatSgtDate(todayBiz)} · 13:30 WIB (14:30 SGT)`,
+    fallbackIsoDate: toIsoSgt(todayBiz),
+    fallbackCategory: 'Market Catalyst',
+    fallbackSource: 'Indonesia Local Press Wire (CNBC ID / Kontan / Bisnis)',
+    fallbackWatchFor: `Onshore market reaction to "${truncateHeadline(imp1?.titleEn || read1?.titleEn, 74)}" across liquid LQ45 banks and USD/IDR (Rp ${spot.toLocaleString('en-US')}).`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...biRdgLoc,
+        watchFor: `BI-Rate policy decision (${(bonds.biRate ?? 6.0).toFixed(2)}%), 12M SRBI (${srbi12M.toFixed(3)}%) liquidity incentives, and USD/IDR JISDOR (Rp ${jisdor.toLocaleString('en-US')}) defense.`,
+      },
+      {
+        ...bpsCpiLoc,
+        watchFor: `Monthly CPI food/energy print driving onshore household sentiment, IHSG (${ihsg.toLocaleString('en-US', { maximumFractionDigits: 0 })}) consumer stocks, and 10Y FR0108 (${indo10Y.toFixed(2)}%).`,
+      },
+      idLocalCatalyst,
+    ],
+    4
+  );
 
   const defaultRegimeBadge = `${impProfile.primaryTheme.replace(/_/g, ' ')} · USD/IDR Rp ${spot.toLocaleString('en-US')} · IHSG ${ihsg.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const existingAi = loc?.argonCommentary?.aiGenerated ? loc.argonCommentary : undefined;
@@ -1518,7 +1658,7 @@ export function buildIndonesiaLocalNewsArgonCommentary(snap: DailyMacroSnapshot)
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -2049,26 +2189,43 @@ export function buildThailandArgonCommentary(snap: DailyMacroSnapshot): ArgonCom
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: `Bank of Thailand Weekly BOT Bill/Bond Tender (3M / 6M / 1Y · Post-${botDate})`,
-      timing: `${formatSgtDate(nextBotTue)} · 09:30–10:30 ICT (10:30–11:30 SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Bid-to-cover vs ${bot1YBcr} and 1Y clearing yield (${bot1Y.toFixed(3)}%) amid "${truncateHeadline(newsProfile.leadItem.title, 78)}".`,
-    },
-    {
-      event: 'PDMO Government Loan Bond (LB) Primary Auction (LB31DA / LB366A / LB456A)',
-      timing: `${formatSgtDate(nextPdmoWed)} · 09:30–10:30 ICT (10:30–11:30 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Primary dealer and life-insurer takedown on 5Y (${y5.toFixed(2)}%) and 10Y (${y10.toFixed(2)}%) benchmarks following "${truncateHeadline(newsProfile.secondItem.title, 76)}".`,
-    },
-    {
-      event: 'Bank of Thailand Monetary Policy Committee (MPC) Rate Decision & CPI / Tourism Print',
-      timing: `${formatSgtDate(botMpcDate)} · 14:00 ICT (15:00 SGT)`,
-      impact: 'High' as const,
-      watchFor: `MPC policy vote (${botRate.toFixed(2)}%), household-debt macroprudential guidance, and USD/THB (${spot.toFixed(2)}) reaction.`,
-    },
-  ];
+  const botMpc = getNextOfficialPolicyEvent('thailand', sgtNow, updatedAtSGT);
+  const mocCpi = getNextOfficialInflationEvent('thailand', sgtNow, updatedAtSGT);
+  const usFomcTh = getNextOfficialPolicyEvent('us', sgtNow, updatedAtSGT);
+  const thLiveCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: (th?.commentary.noteworthyHeadlines || []).map((h) => ({
+      title: h.title || h.headline || '',
+      source: h.source,
+      timeAgo: h.timeAgo,
+    })),
+    fallbackEvent: `PDMO ThaiGB Loan Bond Auction & Weekly BOT Bill Tender (Post-${botDate})`,
+    fallbackTiming: `${formatSgtDate(nextPdmoWed)} · 09:30–10:30 ICT (10:30–11:30 SGT)`,
+    fallbackIsoDate: toIsoSgt(nextPdmoWed),
+    fallbackCategory: 'Sovereign Supply',
+    fallbackSource: 'PDMO & Bank of Thailand Issuance Calendar (pdmo.go.th / bot.or.th)',
+    fallbackWatchFor: `Primary dealer and life-insurer demand on 5Y (${y5.toFixed(2)}%) / 10Y (${y10.toFixed(2)}%) ThaiGBs and 1Y BOT clearing yield (${bot1Y.toFixed(3)}%, BCR ${bot1YBcr}).`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...botMpc,
+        watchFor: `MPC vote split on the ${botRate.toFixed(2)}% Policy Rate, household-debt deleveraging guidance, and USD/THB (${spot.toFixed(2)}) reaction.`,
+      },
+      {
+        ...mocCpi,
+        watchFor: `Headline CPI vs BOT's 1.0%–3.0% target range (currently ${cpi.toFixed(2)}% YoY) driving 5Y/10Y ThaiGB (${y5.toFixed(2)}%/${y10.toFixed(2)}%) real yields.`,
+      },
+      thLiveCatalyst,
+      {
+        ...usFomcTh,
+        impact: 'High',
+        watchFor: `US-Thailand 10Y yield spread (${spread10Y} bps) and USD/THB (${spot.toFixed(2)}) capital-flow sensitivity to Fed policy.`,
+      },
+    ],
+    4
+  );
 
   if (existingAi && existingAi.synthesis && existingAi.conviction && existingAi.positioningTakeaway) {
     return {
@@ -2082,7 +2239,7 @@ export function buildThailandArgonCommentary(snap: DailyMacroSnapshot): ArgonCom
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 
@@ -2192,26 +2349,37 @@ export function buildThailandLocalNewsArgonCommentary(snap: DailyMacroSnapshot):
     },
   ];
 
-  const eventsToWatch = [
-    {
-      event: 'SET & SEC Thailand Market Oversight Update & Year-End ThaiESG Flow Tally',
-      timing: `${formatSgtDate(nextFri)} · 10:00 ICT (11:00 SGT)`,
-      impact: 'Critical' as const,
-      watchFor: `Domestic institutional inflows into SET50 leaders following "${truncateHeadline(imp1?.titleEn, 76)}".`,
-    },
-    {
-      event: 'Parliamentary Budget Committee & Ministry of Finance Fiscal Execution Briefing',
-      timing: `${formatSgtDate(todayBiz)} · 13:30 ICT (14:30 SGT)`,
-      impact: 'High' as const,
-      watchFor: `Onshore market reaction to "${truncateHeadline(read1?.titleEn, 74)}" and FY2027 capex disbursement pace.`,
-    },
-    {
-      event: 'Bank of Thailand MPC Policy Decision & Household Debt Restructuring Review',
-      timing: `${formatSgtDate(botMpcDate)} · 14:00 ICT (15:00 SGT)`,
-      impact: 'High' as const,
-      watchFor: `MPC policy rate trajectory, BOT Ref (${botRef.toFixed(2)}) stability, and 10Y LB366A (${y10.toFixed(2)}%) auction demand.`,
-    },
-  ];
+  const botMpcLoc = getNextOfficialPolicyEvent('thailand', sgtNow, updatedAtSGT);
+  const mocCpiLoc = getNextOfficialInflationEvent('thailand', sgtNow, updatedAtSGT);
+  const thLocalCatalyst = scanBreakingHeadlineCatalyst({
+    headlines: [...impList, ...readList].map((it) => ({
+      title: it.titleEn,
+      source: it.source,
+      timeAgo: it.timeAgo,
+    })),
+    fallbackEvent: 'Thai Cabinet Fiscal Execution & SET Institutional Flow Watch',
+    fallbackTiming: `${formatSgtDate(todayBiz)} · 13:30 ICT (14:30 SGT)`,
+    fallbackIsoDate: toIsoSgt(todayBiz),
+    fallbackCategory: 'Market Catalyst',
+    fallbackSource: 'Bangkok Local Press Wire (Bangkok Post / Krungthep Turakij / Kaohoon)',
+    fallbackWatchFor: `Onshore market reaction to "${truncateHeadline(imp1?.titleEn || read1?.titleEn, 74)}" across SET50 banks and USD/THB (${spot.toFixed(2)}).`,
+    verifiedAsOf: updatedAtSGT,
+  });
+
+  const eventsToWatch = sortAndDedupeWatchEvents(
+    [
+      {
+        ...botMpcLoc,
+        watchFor: `MPC policy rate trajectory, BOT Ref (${botRef.toFixed(2)}) stability, and 10Y LB366A (${y10.toFixed(2)}%) domestic demand.`,
+      },
+      {
+        ...mocCpiLoc,
+        watchFor: `Domestic headline/core inflation momentum shaping Bangkok retail, banking, and ThaiGB belly (${y5.toFixed(2)}%) pricing.`,
+      },
+      thLocalCatalyst,
+    ],
+    4
+  );
 
   const defaultRegimeBadge = `${impProfile.primaryTheme.replace(/_/g, ' ')} · USD/THB ${spot.toFixed(2)} · SET ${setLvl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const existingAi = loc?.argonCommentary?.aiGenerated ? loc.argonCommentary : undefined;
@@ -2228,7 +2396,7 @@ export function buildThailandLocalNewsArgonCommentary(snap: DailyMacroSnapshot):
       synthesis: existingAi.synthesis,
       positioningTakeaway: existingAi.positioningTakeaway,
       criticalLevels,
-      eventsToWatch,
+      eventsToWatch: pickBestWatchEvents(existingAi, eventsToWatch),
     };
   }
 

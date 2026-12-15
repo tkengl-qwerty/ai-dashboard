@@ -457,11 +457,23 @@ export interface ArgonCriticalLevel {
   implication: string;
 }
 
+export type WatchEventCategory =
+  | 'Monetary Policy'
+  | 'Inflation'
+  | 'Sovereign Supply'
+  | 'Macro Data'
+  | 'Market Catalyst';
+
 export interface ArgonWatchEvent {
   event: string;
   timing: string;
+  isoDate?: string;
+  category?: WatchEventCategory;
   impact: "High" | "Critical" | "Medium";
   watchFor: string;
+  source?: string;
+  sourceAsOf?: string;
+  aiSelected?: boolean;
 }
 
 export interface ArgonCommentary {

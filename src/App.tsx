@@ -10,6 +10,7 @@ import {
   ThailandMacroData,
   ThailandLocalNewsData,
   ArgonCommentary,
+  ArgonWatchEvent,
   TradeIdeasData,
 } from './types/market';
 import { Header } from './components/Header';
@@ -2204,6 +2205,7 @@ interface TopBoxPatch {
   conviction?: string;
   synthesis?: string;
   positioningTakeaway?: string;
+  eventsToWatch?: ArgonWatchEvent[];
   aiGenerated?: boolean;
   modelLabel?: string;
   updatedAtSGT?: string;
@@ -2228,6 +2230,10 @@ function mergeTopBox(existing: ArgonCommentary | undefined, patch: TopBoxPatch |
     conviction: patch.conviction || existing.conviction,
     synthesis: patch.synthesis || existing.synthesis,
     positioningTakeaway: patch.positioningTakeaway || existing.positioningTakeaway,
+    eventsToWatch:
+      Array.isArray(patch.eventsToWatch) && patch.eventsToWatch.length > 0
+        ? patch.eventsToWatch
+        : existing.eventsToWatch,
     aiGenerated: true,
     modelLabel: patch.modelLabel || 'GEMINI 4 HYDROGEN',
     updatedAtSGT: patch.updatedAtSGT || existing.updatedAtSGT,

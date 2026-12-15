@@ -3444,7 +3444,625 @@ def _analyze_news_catalysts_py(items: list[dict], fallback_title: str) -> dict:
     }
 
 
-def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
+_CAL_MONTH_MAP = {
+    "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
+    "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
+
+
+def _is_us_dst_iso(iso_date: str) -> bool:
+    try:
+        y, m, d = [int(x) for x in iso_date.split("-")]
+        if m < 3 or m > 11:
+            return False
+        if 3 < m < 11:
+            return True
+        if m == 3:
+            first_dow = datetime(y, 3, 1).weekday()  # Mon=0 .. Sun=6
+            second_sun = 1 + ((6 - first_dow) % 7) + 7
+            return d >= second_sun
+        first_dow = datetime(y, 11, 1).weekday()
+        first_sun = 1 + ((6 - first_dow) % 7)
+        return d < first_sun
+    except Exception:
+        return False
+
+
+def _fmt_iso_short(iso_date: str) -> str:
+    try:
+        dt = datetime.strptime(iso_date, "%Y-%m-%d")
+        return dt.strftime("%a, %d %b %Y")
+    except Exception:
+        return iso_date
+
+
+def _fmt_us_fomc_timing(iso_date: str) -> str:
+    edt = _is_us_dst_iso(iso_date)
+    dt = datetime.strptime(iso_date, "%Y-%m-%d")
+    nxt = (dt + timedelta(days=1)).strftime("%a")
+    return f"{_fmt_iso_short(iso_date)} · 14:00 {'EDT' if edt else 'EST'} ({nxt} {'02:00' if edt else '03:00'} SGT)"
+
+
+def _fmt_us_morning_timing(iso_date: str) -> str:
+    edt = _is_us_dst_iso(iso_date)
+    return f"{_fmt_iso_short(iso_date)} · 08:30 {'EDT' if edt else 'EST'} ({'20:30' if edt else '21:30'} SGT)"
+
+
+def _fetch_live_fomc_schedule() -> tuple[list[dict], bool]:
+    """Live-sync official FOMC meeting dates from federalreserve.gov/monetarypolicy/fomccalendars.htm."""
+    verified_default = [
+        {"iso": "2026-01-28", "sep": False},
+        {"iso": "2026-03-18", "sep": True},
+        {"iso": "2026-04-29", "sep": False},
+        {"iso": "2026-06-17", "sep": True},
+        {"iso": "2026-07-29", "sep": False},
+        {"iso": "2026-09-16", "sep": True},
+        {"iso": "2026-10-28", "sep": False},
+        {"iso": "2026-12-09", "sep": True},
+        {"iso": "2027-01-27", "sep": False},
+        {"iso": "2027-03-17", "sep": True},
+        {"iso": "2027-04-28", "sep": False},
+        {"iso": "2027-06-09", "sep": True},
+        {"iso": "2027-07-28", "sep": False},
+        {"iso": "2027-09-15", "sep": True},
+        {"iso": "2027-11-17", "sep": True},
+        {"iso": "2028-01-26", "sep": False},
+    ]
+    try:
+        req = urllib.request.Request(
+            "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36"},
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            html = resp.read().decode("utf-8", errors="ignore")
+        parsed: list[dict] = []
+        for yr in (2026, 2027, 2028):
+            marker = f"{yr} FOMC Meetings"
+            idx = html.find(marker)
+            if idx == -1:
+                continue
+            next_panel = html.find("FOMC Meetings", idx + len(marker))
+            chunk = html[idx:next_panel] if next_panel != -1 else html[idx:idx + 16000]
+            months = re.findall(r'fomc-meeting__month[^>]*><strong>([^<]+)</strong>', chunk)
+            dates = re.findall(r'fomc-meeting__date[^>]*>([^<]+)<', chunk)
+            for m_raw, d_raw in zip(months, dates):
+                m_str = m_raw.strip().lower().split("/")[0]
+                mon_num = _CAL_MONTH_MAP.get(m_str)
+                if not mon_num:
+                    continue
+                is_sep = "*" in d_raw
+                nums = re.findall(r"\d+", d_raw)
+                if not nums:
+                    continue
+                decision_day = int(nums[-1])
+                # Handle cross-month meetings like "Apr/May 30-1"
+                if "/" in m_raw and len(nums) >= 2 and int(nums[-1]) < int(nums[0]):
+                    m2 = m_raw.strip().lower().split("/")[-1]
+                    mon_num = _CAL_MONTH_MAP.get(m2, mon_num)
+                iso = f"{yr:04d}-{mon_num:02d}-{decision_day:02d}"
+                # Skip Oct 26-27 2027 strategy-only meeting (no rate decision)
+                if iso == "2027-10-27":
+                    continue
+                parsed.append({"iso": iso, "sep": is_sep})
+        if len(parsed) >= 8:
+            parsed.sort(key=lambda x: x["iso"])
+            return parsed, True
+    except Exception as exc:
+        print(f"[INFO] Live Fed FOMC calendar fetch skipped ({exc}); using verified 2026-2027 Fed schedule.")
+    return verified_default, False
+
+
+def _build_official_calendars_py(now_sgt: datetime, verified_as_of: str) -> dict:
+    """Build verified official 2026-2027 monetary policy and inflation release entries per tab."""
+    today_iso = now_sgt.strftime("%Y-%m-%d")
+    fomc_list, fomc_live = _fetch_live_fomc_schedule()
+    next_fomc = next((x for x in fomc_list if x["iso"] >= today_iso), fomc_list[-1])
+    fomc_entry = {
+        "id": "us_fomc",
+        "category": "Monetary Policy",
+        "event": (
+            "FOMC Policy Rate Decision, Dot Plot (SEP) & Chair Press Conference"
+            if next_fomc.get("sep")
+            else "FOMC Monetary Policy Rate Decision & Chair Press Conference"
+        ),
+        "isoDate": next_fomc["iso"],
+        "timing": _fmt_us_fomc_timing(next_fomc["iso"]),
+        "impact": "Critical",
+        "source": (
+            "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)"
+            if fomc_live
+            else "Federal Reserve Board Official Calendar (federalreserve.gov)"
+        ),
+        "sourceAsOf": verified_as_of,
+    }
+
+    us_cpi_dates = [
+        ("2026-12-10", "Nov 2026"), ("2027-01-13", "Dec 2026"), ("2027-02-11", "Jan 2027"),
+        ("2027-03-10", "Feb 2027"), ("2027-04-13", "Mar 2027"), ("2027-05-12", "Apr 2027"),
+        ("2027-06-10", "May 2027"), ("2027-07-14", "Jun 2027"), ("2027-08-11", "Jul 2027"),
+        ("2027-09-14", "Aug 2027"), ("2027-10-14", "Sep 2027"), ("2027-11-10", "Oct 2027"),
+        ("2027-12-10", "Nov 2027"),
+    ]
+    n_us_cpi = next((x for x in us_cpi_dates if x[0] >= today_iso), us_cpi_dates[-1])
+    us_cpi_entry = {
+        "id": "us_bls_cpi",
+        "category": "Inflation",
+        "event": f"US BLS Consumer Price Index (CPI · {n_us_cpi[1]} Data)",
+        "isoDate": n_us_cpi[0],
+        "timing": _fmt_us_morning_timing(n_us_cpi[0]),
+        "impact": "Critical",
+        "source": "US Bureau of Labor Statistics Official Schedule (bls.gov)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    us_pce_dates = [
+        ("2026-12-23", "Nov 2026"), ("2027-01-28", "Dec 2026"), ("2027-02-26", "Jan 2027"),
+        ("2027-03-31", "Feb 2027"), ("2027-04-30", "Mar 2027"), ("2027-05-27", "Apr 2027"),
+        ("2027-06-30", "May 2027"), ("2027-07-30", "Jun 2027"), ("2027-08-31", "Jul 2027"),
+        ("2027-09-30", "Aug 2027"), ("2027-10-29", "Sep 2027"), ("2027-11-23", "Oct 2027"),
+        ("2027-12-23", "Nov 2027"),
+    ]
+    n_us_pce = next((x for x in us_pce_dates if x[0] >= today_iso), us_pce_dates[-1])
+    us_pce_entry = {
+        "id": "us_bea_pce",
+        "category": "Inflation",
+        "event": f"US BEA Personal Consumption Expenditures (Core PCE · {n_us_pce[1]})",
+        "isoDate": n_us_pce[0],
+        "timing": _fmt_us_morning_timing(n_us_pce[0]),
+        "impact": "Critical",
+        "source": "US Bureau of Economic Analysis Official Schedule (bea.gov)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    bi_rdg_dates = [
+        "2026-12-16", "2027-01-20", "2027-02-17", "2027-03-17", "2027-04-21",
+        "2027-05-19", "2027-06-16", "2027-07-21", "2027-08-18", "2027-09-22",
+        "2027-10-20", "2027-11-17", "2027-12-15",
+    ]
+    n_bi = next((d for d in bi_rdg_dates if d >= today_iso), bi_rdg_dates[-1])
+    bi_rdg_entry = {
+        "id": "id_bi_rdg",
+        "category": "Monetary Policy",
+        "event": "Bank Indonesia Board of Governors (RDG) BI-Rate Decision",
+        "isoDate": n_bi,
+        "timing": f"{_fmt_iso_short(n_bi)} · 14:20 WIB (15:20 SGT)",
+        "impact": "Critical",
+        "source": "Bank Indonesia Official RDG Calendar (bi.go.id)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    bps_cpi_dates = [
+        ("2027-01-04", "Dec 2026"), ("2027-02-01", "Jan 2027"), ("2027-03-01", "Feb 2027"),
+        ("2027-04-01", "Mar 2027"), ("2027-05-03", "Apr 2027"), ("2027-06-01", "May 2027"),
+        ("2027-07-01", "Jun 2027"), ("2027-08-02", "Jul 2027"), ("2027-09-01", "Aug 2027"),
+        ("2027-10-01", "Sep 2027"), ("2027-11-01", "Oct 2027"), ("2027-12-01", "Nov 2027"),
+    ]
+    n_bps = next((x for x in bps_cpi_dates if x[0] >= today_iso), bps_cpi_dates[-1])
+    bps_cpi_entry = {
+        "id": "id_bps_cpi",
+        "category": "Inflation",
+        "event": f"Indonesia BPS Consumer Price Index (CPI · {n_bps[1]} Data)",
+        "isoDate": n_bps[0],
+        "timing": f"{_fmt_iso_short(n_bps[0])} · 11:00 WIB (12:00 SGT)",
+        "impact": "Critical",
+        "source": "BPS-Statistics Indonesia Release Calendar (bps.go.id)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    pboc_lpr_dates = [
+        "2026-12-21", "2027-01-20", "2027-02-22", "2027-03-22", "2027-04-20",
+        "2027-05-20", "2027-06-21", "2027-07-20", "2027-08-20", "2027-09-20",
+        "2027-10-20", "2027-11-22", "2027-12-20",
+    ]
+    n_lpr = next((d for d in pboc_lpr_dates if d >= today_iso), pboc_lpr_dates[-1])
+    pboc_lpr_entry = {
+        "id": "cn_pboc_lpr",
+        "category": "Monetary Policy",
+        "event": "PBoC Monthly 1-Year & 5-Year Loan Prime Rate (LPR) Policy Fixing",
+        "isoDate": n_lpr,
+        "timing": f"{_fmt_iso_short(n_lpr)} · 09:15 CST (09:15 SGT)",
+        "impact": "Critical",
+        "source": "PBoC / CFETS Official LPR Calendar (chinamoney.com.cn)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    nbs_cpi_dates = [
+        ("2027-01-09", "Dec 2026"), ("2027-02-10", "Jan 2027"), ("2027-03-09", "Feb 2027"),
+        ("2027-04-10", "Mar 2027"), ("2027-05-10", "Apr 2027"), ("2027-06-10", "May 2027"),
+        ("2027-07-09", "Jun 2027"), ("2027-08-09", "Jul 2027"), ("2027-09-09", "Aug 2027"),
+        ("2027-10-09", "Sep 2027"), ("2027-11-09", "Oct 2027"), ("2027-12-09", "Nov 2027"),
+    ]
+    n_nbs = next((x for x in nbs_cpi_dates if x[0] >= today_iso), nbs_cpi_dates[-1])
+    nbs_cpi_entry = {
+        "id": "cn_nbs_cpi",
+        "category": "Inflation",
+        "event": f"China NBS Consumer & Producer Price Index (CPI / PPI · {n_nbs[1]})",
+        "isoDate": n_nbs[0],
+        "timing": f"{_fmt_iso_short(n_nbs[0])} · 09:30 CST (09:30 SGT)",
+        "impact": "Critical",
+        "source": "National Bureau of Statistics of China (stats.gov.cn)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    bok_mpb_dates = [
+        "2027-01-14", "2027-02-25", "2027-04-09", "2027-05-27",
+        "2027-07-15", "2027-08-26", "2027-10-15", "2027-11-25",
+    ]
+    n_bok = next((d for d in bok_mpb_dates if d >= today_iso), bok_mpb_dates[-1])
+    bok_mpb_entry = {
+        "id": "kr_bok_mpb",
+        "category": "Monetary Policy",
+        "event": "Bank of Korea (BOK) Monetary Policy Board Base Rate Decision",
+        "isoDate": n_bok,
+        "timing": f"{_fmt_iso_short(n_bok)} · 09:00 KST (08:00 SGT)",
+        "impact": "Critical",
+        "source": "Bank of Korea Official MPB Schedule (bok.or.kr)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    kostat_cpi_dates = [
+        ("2026-12-31", "Dec 2026"), ("2027-02-02", "Jan 2027"), ("2027-03-04", "Feb 2027"),
+        ("2027-04-02", "Mar 2027"), ("2027-05-04", "Apr 2027"), ("2027-06-02", "May 2027"),
+        ("2027-07-02", "Jun 2027"), ("2027-08-03", "Jul 2027"), ("2027-09-02", "Aug 2027"),
+        ("2027-10-05", "Sep 2027"), ("2027-11-02", "Oct 2027"), ("2027-12-02", "Nov 2027"),
+        ("2027-12-31", "Dec 2027"),
+    ]
+    n_kostat = next((x for x in kostat_cpi_dates if x[0] >= today_iso), kostat_cpi_dates[-1])
+    kostat_cpi_entry = {
+        "id": "kr_kostat_cpi",
+        "category": "Inflation",
+        "event": f"South Korea KOSTAT Consumer Price Index (CPI · {n_kostat[1]} Data)",
+        "isoDate": n_kostat[0],
+        "timing": f"{_fmt_iso_short(n_kostat[0])} · 08:00 KST (07:00 SGT)",
+        "impact": "Critical",
+        "source": "Statistics Korea / KOSTAT Official Calendar (kostat.go.kr)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    rbi_mpc_dates = [
+        ("2027-02-05", "3–5 Feb 2027"), ("2027-04-07", "5–7 Apr 2027"), ("2027-06-04", "2–4 Jun 2027"),
+        ("2027-08-06", "4–6 Aug 2027"), ("2027-10-06", "4–6 Oct 2027"), ("2027-12-03", "1–3 Dec 2027"),
+    ]
+    n_rbi = next((x for x in rbi_mpc_dates if x[0] >= today_iso), rbi_mpc_dates[-1])
+    rbi_mpc_entry = {
+        "id": "in_rbi_mpc",
+        "category": "Monetary Policy",
+        "event": f"RBI Monetary Policy Committee (MPC) Repo Rate Decision ({n_rbi[1]})",
+        "isoDate": n_rbi[0],
+        "timing": f"{_fmt_iso_short(n_rbi[0])} · 10:00 IST (12:30 SGT)",
+        "impact": "Critical",
+        "source": "Reserve Bank of India Official MPC Schedule (rbi.org.in)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    mospi_cpi_dates = [
+        ("2026-12-14", "Nov 2026"), ("2027-01-12", "Dec 2026"), ("2027-02-12", "Jan 2027"),
+        ("2027-03-12", "Feb 2027"), ("2027-04-12", "Mar 2027"), ("2027-05-12", "Apr 2027"),
+        ("2027-06-14", "May 2027"), ("2027-07-12", "Jun 2027"), ("2027-08-12", "Jul 2027"),
+        ("2027-09-13", "Aug 2027"), ("2027-10-12", "Sep 2027"), ("2027-11-12", "Oct 2027"),
+        ("2027-12-13", "Nov 2027"),
+    ]
+    n_mospi = next((x for x in mospi_cpi_dates if x[0] >= today_iso), mospi_cpi_dates[-1])
+    mospi_cpi_entry = {
+        "id": "in_mospi_cpi",
+        "category": "Inflation",
+        "event": f"India MoSPI Consumer Price Index (CPI · {n_mospi[1]} Data)",
+        "isoDate": n_mospi[0],
+        "timing": f"{_fmt_iso_short(n_mospi[0])} · 16:00 IST (18:30 SGT)",
+        "impact": "Critical",
+        "source": "India MoSPI Official Advance Release Calendar (mospi.gov.in)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    bot_mpc_dates = [
+        "2026-12-23", "2027-03-03", "2027-04-28", "2027-06-23",
+        "2027-08-25", "2027-10-27", "2027-12-22",
+    ]
+    n_bot = next((d for d in bot_mpc_dates if d >= today_iso), bot_mpc_dates[-1])
+    bot_mpc_entry = {
+        "id": "th_bot_mpc",
+        "category": "Monetary Policy",
+        "event": "Bank of Thailand (BOT) Monetary Policy Committee (MPC) Rate Decision",
+        "isoDate": n_bot,
+        "timing": f"{_fmt_iso_short(n_bot)} · 14:00 ICT (15:00 SGT)",
+        "impact": "Critical",
+        "source": "Bank of Thailand Official MPC Schedule (bot.or.th)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    moc_cpi_dates = [
+        ("2027-01-07", "Dec 2026"), ("2027-02-05", "Jan 2027"), ("2027-03-05", "Feb 2027"),
+        ("2027-04-05", "Mar 2027"), ("2027-05-05", "Apr 2027"), ("2027-06-07", "May 2027"),
+        ("2027-07-05", "Jun 2027"), ("2027-08-05", "Jul 2027"), ("2027-09-06", "Aug 2027"),
+        ("2027-10-05", "Sep 2027"), ("2027-11-05", "Oct 2027"), ("2027-12-07", "Nov 2027"),
+    ]
+    n_moc = next((x for x in moc_cpi_dates if x[0] >= today_iso), moc_cpi_dates[-1])
+    moc_cpi_entry = {
+        "id": "th_moc_cpi",
+        "category": "Inflation",
+        "event": f"Thailand MOC Headline & Core CPI Release ({n_moc[1]} Data)",
+        "isoDate": n_moc[0],
+        "timing": f"{_fmt_iso_short(n_moc[0])} · 10:30 ICT (11:30 SGT)",
+        "impact": "Critical",
+        "source": "Thailand Ministry of Commerce / TPSO (tpso.moc.go.th)",
+        "sourceAsOf": verified_as_of,
+    }
+
+    return {
+        "globalMacro": [fomc_entry, us_cpi_entry, us_pce_entry],
+        "equities": [fomc_entry, us_cpi_entry, us_pce_entry],
+        "indonesia": [bi_rdg_entry, bps_cpi_entry, fomc_entry],
+        "indonesiaLocalNews": [bi_rdg_entry, bps_cpi_entry, fomc_entry],
+        "china": [pboc_lpr_entry, nbs_cpi_entry, fomc_entry],
+        "korea": [bok_mpb_entry, kostat_cpi_entry, fomc_entry],
+        "india": [rbi_mpc_entry, mospi_cpi_entry, fomc_entry],
+        "thailand": [bot_mpc_entry, moc_cpi_entry, fomc_entry],
+        "thailandLocalNews": [bot_mpc_entry, moc_cpi_entry, fomc_entry],
+    }
+
+
+def _anchor_events_to_official_calendar_py(
+    tab_key: str, raw_events: list, official_candidates: list, updated_sgt_str: str
+) -> list[dict]:
+    """Lock official central bank and inflation dates/times/sources while preserving Gemini's dynamically scanned catalysts."""
+    by_id = {c["id"]: c for c in official_candidates}
+    used_ids = set()
+    cleaned: list[dict] = []
+
+    def _norm_cat(raw_cat: str) -> str:
+        low = str(raw_cat or "").lower()
+        if any(k in low for k in ("policy", "rate", "central")):
+            return "Monetary Policy"
+        if any(k in low for k in ("inflat", "cpi", "pce")):
+            return "Inflation"
+        if any(k in low for k in ("supply", "auction", "bond")):
+            return "Sovereign Supply"
+        if any(k in low for k in ("macro", "data", "gdp", "pmi")):
+            return "Macro Data"
+        return "Market Catalyst"
+
+    if isinstance(raw_events, list):
+        for item in raw_events[:5]:
+            if not isinstance(item, dict):
+                continue
+            ev_title = str(item.get("event") or "").strip()
+            watch_for = str(item.get("watchFor") or "").strip()
+            if not ev_title or not watch_for:
+                continue
+
+            cid = str(item.get("officialCalendarId") or "").strip()
+            matched = by_id.get(cid)
+            if not matched:
+                low = ev_title.lower()
+                for c in official_candidates:
+                    ck = c["id"]
+                    if (
+                        (ck == "us_fomc" and ("fomc" in low or "federal reserve" in low))
+                        or (ck == "us_bls_cpi" and "cpi" in low and ("us" in low or "bls" in low))
+                        or (ck == "us_bea_pce" and "pce" in low)
+                        or (ck == "id_bi_rdg" and ("rdg" in low or "bi-rate" in low or "bank indonesia" in low))
+                        or (ck == "id_bps_cpi" and ("bps" in low or ("indonesia" in low and "cpi" in low)))
+                        or (ck == "cn_pboc_lpr" and ("lpr" in low or "loan prime" in low))
+                        or (ck == "cn_nbs_cpi" and ("nbs" in low or ("china" in low and "cpi" in low)))
+                        or (ck == "kr_bok_mpb" and ("bok" in low or "bank of korea" in low))
+                        or (ck == "kr_kostat_cpi" and ("kostat" in low or ("korea" in low and "cpi" in low)))
+                        or (ck == "in_rbi_mpc" and "rbi" in low and "mpc" in low)
+                        or (ck == "in_mospi_cpi" and ("mospi" in low or ("india" in low and "cpi" in low)))
+                        or (ck == "th_bot_mpc" and "bot" in low and "mpc" in low)
+                        or (ck == "th_moc_cpi" and ("moc" in low or ("thailand" in low and "cpi" in low)))
+                    ):
+                        matched = c
+                        break
+
+            raw_imp = str(item.get("impact") or "High").strip()
+            impact = raw_imp if raw_imp in ("Critical", "High", "Medium") else "High"
+
+            if matched:
+                used_ids.add(matched["id"])
+                cleaned.append({
+                    "event": matched["event"],
+                    "timing": matched["timing"],
+                    "isoDate": matched["isoDate"],
+                    "category": matched["category"],
+                    "impact": "Critical" if matched["category"] in ("Monetary Policy", "Inflation") else impact,
+                    "watchFor": watch_for,
+                    "source": matched["source"],
+                    "sourceAsOf": updated_sgt_str,
+                    "aiSelected": True,
+                })
+            else:
+                iso_raw = str(item.get("isoDate") or "").strip()
+                iso_val = iso_raw if re.match(r"^\d{4}-\d{2}-\d{2}$", iso_raw) else None
+                ev_obj = {
+                    "event": ev_title,
+                    "timing": str(item.get("timing") or f"Active Watch · {updated_sgt_str}").strip(),
+                    "category": _norm_cat(item.get("category")),
+                    "impact": impact,
+                    "watchFor": watch_for,
+                    "source": str(item.get("source") or f"Gemini Live Headline Scan ({tab_key})").strip(),
+                    "sourceAsOf": updated_sgt_str,
+                    "aiSelected": True,
+                }
+                if iso_val:
+                    ev_obj["isoDate"] = iso_val
+                cleaned.append(ev_obj)
+
+    # Guarantee primary Monetary Policy (idx 0) and Inflation (idx 1) anchors are ALWAYS present
+    for anchor in official_candidates[:2]:
+        if anchor["id"] not in used_ids:
+            cleaned.append({
+                "event": anchor["event"],
+                "timing": anchor["timing"],
+                "isoDate": anchor["isoDate"],
+                "category": anchor["category"],
+                "impact": "Critical",
+                "watchFor": f"Verified {anchor['category'].lower()} catalyst from {anchor['source']}; watch sovereign curve, FX, and equity repricing into the release.",
+                "source": anchor["source"],
+                "sourceAsOf": updated_sgt_str,
+                "aiSelected": True,
+            })
+
+    # Dedupe & sort chronologically by isoDate
+    seen = set()
+    uniq = []
+    for ev in cleaned:
+        k = ev["event"].lower()[:38]
+        if k not in seen:
+            seen.add(k)
+            uniq.append(ev)
+    rank_map = {"Critical": 0, "High": 1, "Medium": 2}
+    uniq.sort(key=lambda x: (x.get("isoDate") or "9999-12-31", rank_map.get(x.get("impact", "High"), 1)))
+    return uniq[:4]
+
+
+def _scan_live_headline_catalyst_py(tab_key: str, data: dict, updated_sgt_str: str) -> dict | None:
+    """Dynamically scan each tab's freshest breaking RSS headlines for the highest-impact live market catalyst."""
+    items: list[tuple[str, str, str]] = []
+    if tab_key == "globalMacro":
+        for n in data.get("globalMacro", {}).get("topNews", [])[:8]:
+            items.append((str(n.get("headline") or ""), str(n.get("source") or "Global Wire"), str(n.get("timeAgo") or "Live")))
+    elif tab_key == "equities":
+        for h in data.get("equities", {}).get("noteworthyHeadlines", [])[:6]:
+            items.append((str(h.get("title") or h.get("headline") or ""), str(h.get("source") or "US Equity Wire"), str(h.get("timeAgo") or "Live")))
+    elif tab_key == "indonesiaLocalNews":
+        for it in (data.get("indonesiaLocalNews", {}).get("topImportant", [])[:5] + data.get("indonesiaLocalNews", {}).get("topRead", [])[:3]):
+            items.append((str(it.get("titleEn") or ""), str(it.get("source") or "ID Local Wire"), str(it.get("timeAgo") or "Live")))
+    elif tab_key == "thailandLocalNews":
+        for it in (data.get("thailandLocalNews", {}).get("topImportant", [])[:5] + data.get("thailandLocalNews", {}).get("topRead", [])[:3]):
+            items.append((str(it.get("titleEn") or ""), str(it.get("source") or "TH Local Wire"), str(it.get("timeAgo") or "Live")))
+    else:
+        for h in data.get(tab_key, {}).get("commentary", {}).get("noteworthyHeadlines", [])[:6]:
+            items.append((str(h.get("title") or h.get("headline") or ""), str(h.get("source") or tab_key.title()), str(h.get("timeAgo") or "Live")))
+
+    patterns = [
+        (r"\b(tariff|sanction|trade|g20|summit|geopolitic|oil|opec|war|conflict|iran|israel|ukraine|export|chip)\b", "Trade, Geopolitical & Macro Catalyst", "Market Catalyst"),
+        (r"\b(budget|parliament|cabinet|fiscal|stimulus|treasury|bond auction|issuance|debt|mof|djppr|pdmo|moef)\b", "Fiscal & Sovereign Supply Catalyst", "Sovereign Supply"),
+        (r"\b(msci|wgbi|ftse|idx|ojk|free-float|rebalanc|buyback|value-up|earnings|dividend|stock|set|kospi|ihsg|nifty)\b", "Equity Flow & Index Catalyst", "Market Catalyst"),
+        (r"\b(gold|intervention|fx reserve|currency|srbi|vrr|omo|mlf|liquidity|repo|ndf|baht|rupiah|won|rupee|yuan|yen|dollar)\b", "FX, Gold & Central Bank Liquidity Catalyst", "Market Catalyst"),
+    ]
+
+    for title, src, ago in items:
+        clean_title = title.strip()
+        if not clean_title:
+            continue
+        for pat, label, cat in patterns:
+            if re.search(pat, clean_title, re.I):
+                short = clean_title if len(clean_title) <= 72 else clean_title[:71].rstrip() + "…"
+                return {
+                    "event": f"{label}: {short}",
+                    "timing": f"Active Live Catalyst ({ago}) · {updated_sgt_str}",
+                    "category": cat,
+                    "impact": "High",
+                    "watchFor": f"Scanned from {src} ({ago}); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+                    "source": f"Live News Scan ({src})",
+                    "sourceAsOf": updated_sgt_str,
+                }
+    if items and items[0][0].strip():
+        t0, s0, a0 = items[0]
+        short = t0.strip() if len(t0.strip()) <= 72 else t0.strip()[:71].rstrip() + "…"
+        return {
+            "event": f"Top Live Desk Catalyst: {short}",
+            "timing": f"Active Live Catalyst ({a0}) · {updated_sgt_str}",
+            "category": "Market Catalyst",
+            "impact": "High",
+            "watchFor": f"Lead live headline from {s0} ({a0}); monitor immediate spillover into sovereign yields and FX positioning.",
+            "source": f"Live News Scan ({s0})",
+            "sourceAsOf": updated_sgt_str,
+        }
+    return None
+
+
+def _build_tailored_watch_for_py(tab_key: str, cal_entry: dict, data: dict) -> str:
+    """Create telemetry-grounded watchFor trigger for each verified official calendar event."""
+    cid = cal_entry.get("id", "")
+    yc = data.get("globalMacro", {}).get("yieldCurve", {}).get("tenors", [])
+    us2 = next((float(t["yield"]) for t in yc if t.get("label") == "2Y"), 4.72)
+    us10 = next((float(t["yield"]) for t in yc if t.get("label") == "10Y"), 4.84)
+    wti = next((float(c["price"]) for c in data.get("globalMacro", {}).get("commodities", []) if c.get("symbol") == "CL=F"), 78.3)
+    dxy = next((float(f["price"]) for f in data.get("globalMacro", {}).get("futures", []) if f.get("symbol") == "DX=F"), 105.7)
+
+    if cid == "us_fomc":
+        if tab_key == "equities":
+            spx_pe = data.get("equities", {}).get("indexSummary", {}).get("spxForwardPe", 20.9)
+            erp = data.get("equities", {}).get("indexSummary", {}).get("equityRiskPremiumBps", -15)
+            return f"Fed policy guidance and real-yield sensitivity testing S&P 500 ({spx_pe:.1f}x Forward P/E, {erp:+d} bps ERP) vs 10Y UST ({us10:.2f}%)."
+        if tab_key != "globalMacro":
+            return f"US rate-differential spillover into local sovereign 10Y yields vs US 10Y ({us10:.2f}%), DXY ({dxy:.2f}), and Asian FX capital flows."
+        return f"Federal Funds policy decision, Chair Powell's inflation/growth guidance, and US 2Y ({us2:.2f}%) / 10Y ({us10:.2f}%) curve repricing."
+    if cid == "us_bls_cpi":
+        return f"Core services inflation vs WTI crude (${wti:.2f}/bbl) testing US 2Y ({us2:.2f}%), 10Y ({us10:.2f}%), and DXY ({dxy:.2f}) front-end rate pricing."
+    if cid == "us_bea_pce":
+        return f"Fed-preferred Core PCE monthly run-rate anchoring real yields and equity multiples ahead of the next FOMC decision."
+    if cid == "id_bi_rdg":
+        bi_r = data.get("indonesia", {}).get("bonds", {}).get("biRate", 6.00)
+        spot = data.get("indonesia", {}).get("fxAndNdf", {}).get("spotRate", 18400)
+        jisdor = data.get("indonesia", {}).get("fxAndNdf", {}).get("jisdorRate", 18421)
+        return f"BI-Rate decision ({bi_r:.2f}%), 12M SRBI liquidity calibration, and USD/IDR defense around spot Rp {spot:,} / JISDOR Rp {jisdor:,}."
+    if cid == "id_bps_cpi":
+        cpi = data.get("indonesia", {}).get("bonds", {}).get("cpiInflationYoY", 3.01)
+        indo10 = next((float(b["yield"]) for b in data.get("indonesia", {}).get("bonds", {}).get("indoGB", []) if str(b.get("tenor", "")).startswith("10Y")), 8.03)
+        return f"Headline & core CPI vs BI's 2.5% ±1% target (latest {cpi:.2f}% YoY) shaping 10Y FR0108 ({indo10:.2f}%) real-yield carry."
+    if cid == "cn_pboc_lpr":
+        l1 = data.get("china", {}).get("bonds", {}).get("lpr1Y", 3.00)
+        l5 = data.get("china", {}).get("bonds", {}).get("lpr5Y", 3.50)
+        cnh = data.get("china", {}).get("fxAndEquities", {}).get("cnhSpot", 6.70)
+        return f"CFETS 1Y/5Y LPR fixing ({l1:.2f}% / {l5:.2f}%) alongside PBoC daily CNY parity defense vs offshore CNH ({cnh:.4f})."
+    if cid == "cn_nbs_cpi":
+        cgb10 = next((float(b["yield"]) for b in data.get("china", {}).get("bonds", {}).get("ccdcCgb", []) if str(b.get("tenor", "")).startswith("10Y")), 1.51)
+        return f"CPI/PPI disinflation momentum dictating PBoC easing urgency and CCDC 10Y CGB ({cgb10:.3f}%) duration positioning."
+    if cid == "kr_bok_mpb":
+        bok_r = data.get("korea", {}).get("bonds", {}).get("bokBaseRate", 3.25)
+        krw = data.get("korea", {}).get("fxAndEquities", {}).get("krwSpot", 1327)
+        return f"Governor Rhee Chang-yong's guidance on the {bok_r:.2f}% Base Rate, KOFR repo funding, and USD/KRW (₩{krw:,.2f}) stability."
+    if cid == "kr_kostat_cpi":
+        ktb3 = next((float(b["yield"]) for b in data.get("korea", {}).get("bonds", {}).get("kofiaKtb", []) if str(b.get("tenor", "")).startswith("3Y")), 3.56)
+        return f"Headline & core CPI vs BOK's 2.0% target driving 3Y KOFIA KTB ({ktb3:.3f}%) rate-cut pricing and WGBI inflows."
+    if cid == "in_rbi_mpc":
+        repo = data.get("india", {}).get("bonds", {}).get("rbiRepoRate", 6.00)
+        g10 = next((float(b["yield"]) for b in data.get("india", {}).get("bonds", {}).get("gsecCurve", []) if str(b.get("tenor", "")).startswith("10Y")), 7.22)
+        return f"MPC Repo Rate ({repo:.2f}%) decision, LAF liquidity stance, and 10Y RBI/CCIL G-Sec ({g10:.3f}%) + USD/INR trajectory."
+    if cid == "in_mospi_cpi":
+        repo = data.get("india", {}).get("bonds", {}).get("rbiRepoRate", 6.00)
+        return f"Food-price inflation vs RBI's 4.0% (±2%) tolerance band guiding front-end T-Bills and {repo:.2f}% Repo expectations."
+    if cid == "th_bot_mpc":
+        bot_r = data.get("thailand", {}).get("bonds", {}).get("botPolicyRate", 1.00)
+        thb = data.get("thailand", {}).get("fxAndFwd", {}).get("spotRate", 34.05)
+        return f"MPC vote split on the {bot_r:.2f}% Policy Rate, household-debt guidance, and USD/THB ({thb:.2f}) + ThaiGB belly pricing."
+    if cid == "th_moc_cpi":
+        th10 = next((float(b["yield"]) for b in data.get("thailand", {}).get("bonds", {}).get("thaiGB", []) if str(b.get("tenor", "")).startswith("10Y")), 1.89)
+        return f"Headline & core inflation vs BOT's 1.0%–3.0% target range steering 10Y ThaiGB ({th10:.2f}%) real yields and SET domestic demand."
+    return f"Verified {cal_entry.get('category', 'macro').lower()} release ({cal_entry.get('source', 'Official Agency')}); track sovereign yields, FX, and risk-asset repricing."
+
+
+def _apply_verified_fallback_events_py(data: dict, official_cal_map: dict, updated_sgt_str: str):
+    """Upgrade deterministic fallback eventsToWatch across all 9 tabs with verified official dates, release times, source stamps, and live headline catalysts (zero duplicates)."""
+    for tab_key, cands in official_cal_map.items():
+        if tab_key not in data or not isinstance(data[tab_key], dict):
+            continue
+        ac = data[tab_key].get("argonCommentary")
+        if not isinstance(ac, dict):
+            continue
+        anchored = []
+        for idx, c in enumerate(cands):
+            anchored.append({
+                "event": c["event"],
+                "timing": c["timing"],
+                "isoDate": c["isoDate"],
+                "category": c["category"],
+                "impact": "Critical" if idx < 2 else "High",
+                "watchFor": _build_tailored_watch_for_py(tab_key, c, data),
+                "source": c["source"],
+                "sourceAsOf": updated_sgt_str,
+            })
+        live_cat = _scan_live_headline_catalyst_py(tab_key, data, updated_sgt_str)
+        combined = anchored + ([live_cat] if live_cat else [])
+        rank_map = {"Critical": 0, "High": 1, "Medium": 2}
+        combined.sort(key=lambda x: (x.get("isoDate") or "9999-12-31", rank_map.get(x.get("impact", "High"), 1)))
+        ac["eventsToWatch"] = combined[:4]
+
+
+def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str, official_cal_map: dict | None = None):
     """
     Hybrid Gemini API pass when GEMINI_API_KEY is available in the environment.
     Calls gemini-4-hydrogen (configurable via GEMINI_MODEL) with XHIGH thinking and
@@ -3458,6 +4076,7 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
 
     model_name = (os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen") or "gemini-4-hydrogen").strip()
     model_label = model_name.upper().replace("-", " ")
+    official_cal_map = official_cal_map or _build_official_calendars_py(datetime.now(SGT), updated_sgt_str)
 
     def _run_batch(batch_name: str, payload_obj: dict, top_keys: list, country_keys: list) -> dict:
         prompt = (
@@ -3470,8 +4089,9 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
             "'regimeBadge' (compact uppercase badge <=75 chars citing active regime + key yield/FX metric), "
             "'dominantRegime' (3-7 word regime label), "
             "'conviction' (sharp 12-22 word tactical trade call headline reflecting today's news + 1D moves), "
-            "'synthesis' (3-4 dense institutional sentences weaving at least 3 specific headlines with exact numbers from the JSON), and "
-            "'positioningTakeaway' (concrete 2-3 sentence actionable positioning call with explicit levels). "
+            "'synthesis' (3-4 dense institutional sentences weaving at least 3 specific headlines with exact numbers from the JSON), "
+            "'positioningTakeaway' (concrete 2-3 sentence actionable positioning call with explicit levels), and "
+            "'eventsToWatch' (array of 3-4 dynamically scanned upcoming risk catalysts for this tab; MUST include the tab's verified next Monetary Policy Rate Meeting AND next Inflation CPI/PCE release from 'officialCalendars' copying 'officialCalendarId', 'timing', 'isoDate', and 'source' verbatim—NEVER invent or change official dates—PLUS 1-2 genuinely important breaking catalysts scanned from today's headlines such as geopolitical/tariff events, bond auctions, parliamentary votes, MSCI/WGBI flows, or FOMC spillover; each object MUST have keys: officialCalendarId, event, timing, isoDate, category [Monetary Policy|Inflation|Sovereign Supply|Macro Data|Market Catalyst], impact [Critical|High|Medium], watchFor, source). "
             + (
                 "Each entry in 'countryBriefings' MUST contain: "
                 "'title' (institutional briefing title), "
@@ -3482,8 +4102,8 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
                 if country_keys
                 else ""
             )
-            + "Plain text only inside strings (no markdown asterisks). Never invent numbers that contradict the JSON.\n\n"
-            f"Live Market Telemetry & News JSON ({batch_name}):\n{json.dumps(payload_obj, ensure_ascii=False)}"
+            + "Plain text only inside strings (no markdown asterisks). Never invent numbers or official dates that contradict the JSON.\n\n"
+            f"Live Market Telemetry, Verified Official Calendars & News JSON ({batch_name}):\n{json.dumps(payload_obj, ensure_ascii=False)}"
         )
 
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
@@ -3702,6 +4322,16 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
             },
         }
 
+        batch_a_payload["officialCalendars"] = {
+            k: official_cal_map.get(k, []) for k in ("globalMacro", "indonesia", "indonesiaLocalNews", "equities")
+        }
+        batch_b_payload["officialCalendars"] = {
+            k: official_cal_map.get(k, []) for k in ("china", "korea", "india")
+        }
+        batch_c_payload["officialCalendars"] = {
+            k: official_cal_map.get(k, []) for k in ("thailand", "thailandLocalNews")
+        }
+
         batch_jobs = [
             ("Batch A", batch_a_payload, ["globalMacro", "indonesia", "indonesiaLocalNews", "equities"], ["indonesia"]),
             ("Batch B", batch_b_payload, ["china", "korea", "india"], ["china", "korea", "india"]),
@@ -3754,6 +4384,13 @@ def _try_gemini_api_synthesis(data: dict, updated_sgt_str: str):
                     target["regimeBadge"] = str(tab_ai["regimeBadge"]).strip()
                 if tab_ai.get("dominantRegime"):
                     target["dominantRegime"] = str(tab_ai["dominantRegime"]).strip()
+                if isinstance(tab_ai.get("eventsToWatch"), list) and tab_ai["eventsToWatch"]:
+                    target["eventsToWatch"] = _anchor_events_to_official_calendar_py(
+                        tab_key,
+                        tab_ai["eventsToWatch"],
+                        official_cal_map.get(tab_key, []),
+                        updated_sgt_str,
+                    )
                 target["aiGenerated"] = True
                 target["modelLabel"] = model_label
                 target["updatedAtSGT"] = updated_sgt_str
@@ -5096,8 +5733,12 @@ def build_argon_commentaries(data: dict):
             ],
         }
 
+    # Build live-synced official central bank & inflation calendars (Fed FOMC, BLS CPI, BEA PCE, BI, BPS, PBoC, NBS, BOK, KOSTAT, RBI, MoSPI, BOT, MOC)
+    official_cal_map = _build_official_calendars_py(now_sgt, updated_sgt_str)
+    _apply_verified_fallback_events_py(data, official_cal_map, updated_sgt_str)
+
     # Optional hybrid Gemini API enrichment pass when GEMINI_API_KEY is configured
-    _try_gemini_api_synthesis(data, updated_sgt_str)
+    _try_gemini_api_synthesis(data, updated_sgt_str, official_cal_map)
 
 
 
