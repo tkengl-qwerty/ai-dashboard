@@ -1,0 +1,3510 @@
+{
+  "metadata": {
+    "lastUpdated": "2026-12-19T08:36:55.051703+08:00",
+    "lastUpdatedSGT": "19 Dec 2026, 08:36 AM SGT",
+    "nextRefreshSGT": "20 Dec 2026, 05:00 AM SGT",
+    "edition": "Daily Macro Close & Pre-Asia Open",
+    "timezone": "Asia/Singapore (UTC+8)"
+  },
+  "globalMacro": {
+    "topNews": [
+      {
+        "id": "gn-01",
+        "headline": "Trump says he wants Fed's Cook out, as Hassett prepares report",
+        "source": "Reuters",
+        "timeAgo": "1h ago",
+        "category": "Fed Policy",
+        "summary": "Reuters coverage on \"Trump says he wants Fed's Cook out, as Hassett prepares report\" highlights shifting institutional positioning across fed policy and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "US executive and legislative fiscal policy expectations directly shape Treasury term premia across the 2Y/10Y curve (+17.0 bps).",
+        "impact": "Neutral",
+        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOYnVrNmZCS2hUWkhvN2NvWWtRdWtkeFNMS3dXR0k2WW9OOEdYc3hWOWU2Q3NIaWJwZHllMWJ5QlY2bnl1RGtpZ3lwSXhldU9DWjBhTzJqaENEN2lWaFBTdEpsV0hwQnlTcC1ZT180NkFaVDlacEh2TTJsemFILUpnMFlNMXJISUl0czZEYVp6Z01FSjdtdzFZQ3VQSm9hZkUtelFDeUZ1QQ?oc=5"
+      },
+      {
+        "id": "gn-02",
+        "headline": "Prediction market odds of Lutnick leaving Commerce fall after Senate hearing",
+        "source": "CNBC",
+        "timeAgo": "1h ago",
+        "category": "Fiscal & Debt",
+        "summary": "Lawmakers questioned Commerce Secretary Howard Lutnick over U.S. chip export controls. President Donald Trump said Lutnick defended himself well.",
+        "macroTakeaway": "Prompts de-risking in high-beta growth multiples and increases defensive demand for short-duration Treasuries (US2Y at 4.82%).",
+        "impact": "Risk-Off",
+        "url": "https://www.cnbc.com/2026/12/18/howard-lutnick-kalshi-odds-senate-hearing.html"
+      },
+      {
+        "id": "gn-03",
+        "headline": "Popular Treasuries Trade Targets 10-Year Yields Falling Below 4%",
+        "source": "Bloomberg",
+        "timeAgo": "3h ago",
+        "category": "Geopolitics",
+        "summary": "Bloomberg coverage on \"Popular Treasuries Trade Targets 10-Year Yields Falling Below 4%\" highlights shifting institutional positioning across geopolitics and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Trade and tariff policy shifts drive cross-border inflation breakevens and G10/EM FX risk premia while US10Y trades at 4.99%.",
+        "impact": "Risk-Off",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNV0xmTzIxSzMtZnM5cENBcEpyWmhIN1lNQllLRWlJSFN5X0hSQzZWdG43YUJuX0lsb0ZIazl1OHhSMmRCRVdqQTJjTkhwVEhfVW8xVnpqVVhCdWFJd0JybTZ4YnVKM3F0bWhQbFBkSmppSlJ4LWhjb1UtU0xwaTRHZ2podG4tRWhJem1QcGNseTdrLTZkOUpRdTFUX2JOZmF6VHUyQWtOUnFfa3VSNE5sTFhRZHU?oc=5"
+      },
+      {
+        "id": "gn-04",
+        "headline": "Why the US Commerce and Treasury Secretaries Are Feuding",
+        "source": "Bloomberg",
+        "timeAgo": "3h ago",
+        "category": "Fiscal & Debt",
+        "summary": "Bloomberg coverage on \"Why the US Commerce and Treasury Secretaries Are Feuding\" highlights shifting institutional positioning across fiscal & debt and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Reported by Bloomberg; institutional desks are recalibrating US Treasury curve positioning (2Y 4.82%, 10Y 4.99%) and DXY dollar exposure.",
+        "impact": "Neutral",
+        "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNcE5oUGV6T1VHanJHaUtvdUt5X3ZFR3hOUFV3X3NweGFOWm4tMHpPdnk4OUZicGVQN3dJbTBKeVZqSGEySlNyS214SjQwdHBMcFdfYmZBQkYtUkJYNVRCNDU1NzQzdlV1MVJQajNWSGhJZE1LWnhwaXRCdXNLMUYwLXRncjVVUW9wbkxoSHVoR3lRV0RYVWptdTc2Tl83YmllVHpDTHBIN1JsUHhPQWpsTmp2ZzdxNjNhVVVpSHQ5YlhOVnVabmc?oc=5"
+      },
+      {
+        "id": "gn-05",
+        "headline": "Oil set for weekly gain on Middle East tanker attacks",
+        "source": "Reuters",
+        "timeAgo": "4h ago",
+        "category": "Inflation",
+        "summary": "Reuters coverage on \"Oil set for weekly gain on Middle East tanker attacks\" highlights shifting institutional positioning across inflation and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Bolsters institutional equity positioning and cross-border cyclical rotation while US10Y trades at 4.99%.",
+        "impact": "Risk-On",
+        "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQRGFOOHpaOFAybGlaRUMyUzNCbk93Si1pY0NGajZCbVFMaG9rWFI2dlNPRHNORmxWVTZFUC1KaDRZT19OeGx5Qm1ZcE44YnZ2NXpRQ0ZlV01YcmZEbHZTdS1UMHJncGNTTUphckxkN0E1ZWxHb1ltTkFSS3BwSURlbkU2SkdQQVM4ZVdVYWw5OWFBM2p2a1hlWjltMGJRVVZ1bDJFV0tfYlV0akxx?oc=5"
+      },
+      {
+        "id": "gn-06",
+        "headline": "Oil Steadies After Two-Day Jump as Iran Steps Up Gulf Attacks",
+        "source": "Bloomberg",
+        "timeAgo": "4h ago",
+        "category": "Inflation",
+        "summary": "Bloomberg coverage on \"Oil Steadies After Two-Day Jump as Iran Steps Up Gulf Attacks\" highlights shifting institutional positioning across inflation and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Tracked by Bloomberg; shapes cross-asset volatility and sovereign term-premium expectations with the 2Y/10Y slope at +17.0 bps.",
+        "impact": "Risk-On",
+        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPaXhfLTliTTFYYjc2eUt1d3M3YUJFSWg3MlAzMUhzeFcwODZZX0U0di1HeXVyY1VMQWxaZEZHdXY5ZURNeFVzVWtESGhscDRDNGMta1lqT0xwMkM2WUV5Q2FoV096bzNpOVRTY0wybFN0TU5sXzJPNWIyRld1akZVYWZNZ1B6SG5lWU5PV0g5UVRqRlFEUVVydHNOSzZfdw?oc=5"
+      },
+      {
+        "id": "gn-07",
+        "headline": "Gold set for second weekly fall as hawkish Fed keeps investors wary",
+        "source": "Reuters",
+        "timeAgo": "5h ago",
+        "category": "Fed Policy",
+        "summary": "Reuters coverage on \"Gold set for second weekly fall as hawkish Fed keeps investors wary\" highlights shifting institutional positioning across fed policy and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Keeps front-end US2Y yields anchored near 4.82% and tempers market pricing for aggressive near-term policy easing.",
+        "impact": "Hawkish",
+        "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeUh4SGdqRjJuanZJczF1eUVYcllTbmRRdk9qREZDeTJOSWoxNWM2QlV1aHFpMHY4S2FaYmtnR2l3MEFxNWFiSnFPWElDdFJob29YWFlyQmZOZnhiOG9BOVRjVGNnX2g2ZktybnVZZ0NqaFpEaE1OcUUtWVdZeWhHaDc4R1JPTmdGeXlRNzlPYi1odzh6UlQwZ3k0cEpUazUwTTRR?oc=5"
+      },
+      {
+        "id": "gn-08",
+        "headline": "New US Sanctions Target Cuba’s Reliance on Chinese Solar Panels",
+        "source": "Bloomberg",
+        "timeAgo": "5h ago",
+        "category": "Geopolitics",
+        "summary": "Bloomberg coverage on \"New US Sanctions Target Cuba’s Reliance on Chinese Solar Panels\" highlights shifting institutional positioning across geopolitics and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Highlighted by Bloomberg; influences global central bank rate-path expectations and real yield differentials anchored by US10Y at 4.99%.",
+        "impact": "Neutral",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQNjJ3T2FXdTJGcTJBTGE1NlFIaFRDUXVVbWVNdWtKVWRBU18tWGFBWDVPT2t0OHVDcWVoY2d2YnVibllhYXRJeGJSOU1UZ0hhNEh5T0dUWTBEV05ENEN4LU9iYjRpT2R3YTF2MGtWWjRQTnkxWTNJY3RwQ1NQZ3dzU0hMTGZwSU01SGdvTmRRcmhScFlNTDNGRzBRa2VUQU1hSzRkMlUxM1k4bU9PQjBLaTFwX2I?oc=5"
+      },
+      {
+        "id": "gn-09",
+        "headline": "Canada slaps tariff on some imports containing Russian steel, aluminum",
+        "source": "Reuters",
+        "timeAgo": "5h ago",
+        "category": "Geopolitics",
+        "summary": "Reuters coverage on \"Canada slaps tariff on some imports containing Russian steel, aluminum\" highlights shifting institutional positioning across geopolitics and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Reported by Reuters; institutional desks are recalibrating US Treasury curve positioning (2Y 4.82%, 10Y 4.99%) and DXY dollar exposure.",
+        "impact": "Neutral",
+        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNc19wbDczeVNMeFRBWjBkQmRSMlNsNDRNN0tnTVVEWmdaeDlIcWVrVjVCcHJZV1N4bzhNVkoweG8zcnNMMlMyWlNPVUloR0gxTmROVHhyNk9KTU1pZzdZVDV3SWFaV1ZzeFo5T1FGTkpUVTVfMGFleVZnQUdJaVdTTG5RVGZXeEg5RHRZVUpiQURab1BUTTZOSDE0X09iOUd1X05HbkIzZTJRU2hEVmF3bTd6TUVHSXU3VEJQdWNldw?oc=5"
+      },
+      {
+        "id": "gn-10",
+        "headline": "Gold Holds Gain as Dollar Softens and Risk Appetite Returns",
+        "source": "Bloomberg",
+        "timeAgo": "8h ago",
+        "category": "Inflation",
+        "summary": "Bloomberg coverage on \"Gold Holds Gain as Dollar Softens and Risk Appetite Returns\" highlights shifting institutional positioning across inflation and global rate markets as benchmark 10Y US Treasuries trade near 4.99%.",
+        "macroTakeaway": "Monitored by Bloomberg; guides institutional allocation across global equities, G10 FX, and front-end USD funding markets (4.82%).",
+        "impact": "Risk-On",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNYVFucEhDZm9MUGxLcGkta3lncmZSSXRBdlRVNjlXMUNoeG1NYmdMZWJzUFJPQTY0NXl1Z2ZZZDdzSjh3dFM3QmVxTklhaGpNNC0zVlhFLTZSczRWMUZ5bnBGbGdqR3NvckxCSTFQV2doZnhPWGxadFRkbVRfSmVOQS1rYjJwVGVRVkJpMWtCZDNhLU5kblNWWlBwOWVhSnAwcF9Rc296QzRQLXQwak1V?oc=5"
+      }
+    ],
+    "yieldCurve": {
+      "asOfDate": "19 Dec 2026, 08:33 AM SGT",
+      "source": "US Treasury Par Curve (12/18/2026) + CNBC Live Overlay",
+      "tenors": [
+        {
+          "label": "1M",
+          "years": 0.08,
+          "yield": 4.2,
+          "changeBps": -0.3,
+          "priorClose": 4.2
+        },
+        {
+          "label": "3M",
+          "years": 0.25,
+          "yield": 4.41,
+          "changeBps": 1.4,
+          "priorClose": 4.39
+        },
+        {
+          "label": "6M",
+          "years": 0.5,
+          "yield": 4.62,
+          "changeBps": 1.4,
+          "priorClose": 4.61
+        },
+        {
+          "label": "1Y",
+          "years": 1.0,
+          "yield": 4.74,
+          "changeBps": 2.3,
+          "priorClose": 4.71
+        },
+        {
+          "label": "2Y",
+          "years": 2.0,
+          "yield": 4.82,
+          "changeBps": 3.1,
+          "priorClose": 4.79
+        },
+        {
+          "label": "3Y",
+          "years": 3.0,
+          "yield": 4.82,
+          "changeBps": 3.0,
+          "priorClose": 4.79
+        },
+        {
+          "label": "5Y",
+          "years": 5.0,
+          "yield": 4.83,
+          "changeBps": 2.0,
+          "priorClose": 4.8
+        },
+        {
+          "label": "7Y",
+          "years": 7.0,
+          "yield": 4.89,
+          "changeBps": 1.5,
+          "priorClose": 4.88
+        },
+        {
+          "label": "10Y",
+          "years": 10.0,
+          "yield": 4.99,
+          "changeBps": 1.4,
+          "priorClose": 4.97
+        },
+        {
+          "label": "20Y",
+          "years": 20.0,
+          "yield": 5.41,
+          "changeBps": 1.2,
+          "priorClose": 5.4
+        },
+        {
+          "label": "30Y",
+          "years": 30.0,
+          "yield": 5.38,
+          "changeBps": 1.1,
+          "priorClose": 5.36
+        }
+      ],
+      "spreads": {
+        "twoTenSpread": 17.0,
+        "fiveTenSpread": 16.0,
+        "threeMonthTenSpread": 58.0,
+        "fiveThirtySpread": 55.0,
+        "isInverted": false
+      }
+    },
+    "futures": [
+      {
+        "symbol": "ES=F",
+        "name": "S&P 500 E-mini",
+        "price": 7373.0,
+        "change": 176.75,
+        "changePct": 2.46
+      },
+      {
+        "symbol": "NQ=F",
+        "name": "Nasdaq 100 E-mini",
+        "price": 28126.0,
+        "change": 740.25,
+        "changePct": 2.7
+      },
+      {
+        "symbol": "YM=F",
+        "name": "Dow Jones Mini",
+        "price": 50017.0,
+        "change": 1047.0,
+        "changePct": 2.14
+      },
+      {
+        "symbol": "RTY=F",
+        "name": "Russell 2000 Mini",
+        "price": 2709.1,
+        "change": 38.5,
+        "changePct": 1.44
+      },
+      {
+        "symbol": "DX=F",
+        "name": "US Dollar Index",
+        "price": 106.44,
+        "change": 0.39,
+        "changePct": 0.37
+      }
+    ],
+    "fxRates": [
+      {
+        "pair": "EUR/USD",
+        "name": "Euro / US Dollar",
+        "rate": 1.0731,
+        "change": 0.0059,
+        "changePct": 0.55
+      },
+      {
+        "pair": "USD/JPY",
+        "name": "US Dollar / Japanese Yen",
+        "rate": 161.5,
+        "change": -0.65,
+        "changePct": -0.4
+      },
+      {
+        "pair": "GBP/USD",
+        "name": "British Pound / US Dollar",
+        "rate": 1.2792,
+        "change": 0.0032,
+        "changePct": 0.25
+      },
+      {
+        "pair": "USD/CNH",
+        "name": "US Dollar / Offshore Yuan",
+        "rate": 6.7108,
+        "change": -0.0019,
+        "changePct": -0.03
+      },
+      {
+        "pair": "AUD/USD",
+        "name": "Australian Dollar / USD",
+        "rate": 0.6462,
+        "change": 0.0016,
+        "changePct": 0.26
+      },
+      {
+        "pair": "USD/SGD",
+        "name": "US Dollar / Singapore Dollar",
+        "rate": 1.3024,
+        "change": 0.0016,
+        "changePct": 0.12
+      }
+    ],
+    "commodities": [
+      {
+        "symbol": "CL=F",
+        "name": "WTI Crude Oil",
+        "price": 81.05,
+        "unit": "$/bbl",
+        "change": -0.46,
+        "changePct": -0.56
+      },
+      {
+        "symbol": "BZ=F",
+        "name": "Brent Crude",
+        "price": 88.23,
+        "unit": "$/bbl",
+        "change": -1.43,
+        "changePct": -1.59
+      },
+      {
+        "symbol": "GC=F",
+        "name": "Gold Futures",
+        "price": 3675.1,
+        "unit": "$/t.oz",
+        "change": -59.5,
+        "changePct": -1.59
+      },
+      {
+        "symbol": "SI=F",
+        "name": "Silver Futures",
+        "price": 43.1,
+        "unit": "$/t.oz",
+        "change": -0.22,
+        "changePct": -0.5
+      },
+      {
+        "symbol": "HG=F",
+        "name": "Copper Futures",
+        "price": 5.47,
+        "unit": "$/lb",
+        "change": 0.05,
+        "changePct": 1.02
+      }
+    ],
+    "argonCommentary": {
+      "modelLabel": "MULTI-REGIME CATALYST ENGINE",
+      "title": "GLOBAL MACRO SYNTHESIS & CRITICAL WATCHLIST",
+      "regimeBadge": "FISCAL SUPPLY · UST 2s10s +17.0 BPS · 10Y 4.99% (+1.4 bps)",
+      "dominantRegime": "Sovereign Debt Supply, Fiscal Execution & Primary Auctions",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "2Y–5Y Belly Carry (4.82%–4.83%) vs 30Y (5.38%) · Constructive S&P 500 (+2.46%) & Quality Barbell",
+      "synthesis": "[Sat, 19 Dec 2026 · Sovereign Debt Supply, Fiscal Execution & Primary Auctions Regime] US Treasury yields are pricing a +17.0 bps 2s10s slope (2Y at 4.82% [+3.1 bps], 5Y at 4.83%, 10Y at 4.99% [+1.4 bps], 30Y at 5.38% [+1.1 bps]; 5s10s +16.0 bps) alongside S&P 500 E-minis at 7,373.00 (+2.46%), DXY at 106.44 (+0.37%), and Gold at $3,675.10/oz (-1.59%). Argon's multi-update review across 10 live global wires highlights: (#1 Sovereign Debt Supply) \"Trump says he wants Fed's Cook out, as Hassett prepares report\" [Reuters · 1h ago]; (#2 Sovereign Debt Supply) \"Prediction market odds of Lutnick leaving Commerce fall after Senate hearing\" [CNBC · 1h ago]; (#3 Trade Tariffs) \"Popular Treasuries Trade Targets 10-Year Yields Falling Below 4%\" [Bloomberg · 3h ago]; (#4 FX Intervention) \"Why the US Commerce and Treasury Secretaries Are Feuding\" [Bloomberg · 3h ago]. Net cross-asset read-through: with 10Y UST moving +1.4 bps to 4.99%, USD/JPY at ¥161.50, and WTI at $81.05/bbl (-0.56%), institutional desks are balancing \"Trump says he wants Fed's Cook out, as Hassett prepares report\" against front-end Fed rate expectations (4.82% 2Y) and long-end refunding supply.",
+      "positioningTakeaway": "[Tactical Call — Belly Carry & Equity Quality Tilt] Across today's news slate led by \"Trump says he wants Fed's Cook out, as Hassett prepares report\" (Reuters) and \"Prediction market odds of Lutnick leaving Commerce fall after Se\" (CNBC), capture rolldown in 2Y–5Y Treasuries (4.82%–4.83%) while avoiding unhedged 30Y duration (5.38%). Maintain constructive S&P 500 (+2.46%) positioning with a hedge trigger if US10Y breaches 5.15%.",
+      "criticalLevels": [
+        {
+          "asset": "US 10Y Treasury Yield",
+          "current": "4.99% (+1.4 bps)",
+          "support": "4.85%",
+          "resistance": "5.15%",
+          "implication": "Break above 5.15% pressures equity multiples & EM FX; move below 4.85% fuels duration rally."
+        },
+        {
+          "asset": "S&P 500 E-mini (ES=F)",
+          "current": "7,373.00 (+2.46%)",
+          "support": "7,262",
+          "resistance": "7,484",
+          "implication": "Holding above 7,262 keeps institutional dip-buying intact across financials and AI capex leaders."
+        },
+        {
+          "asset": "US Dollar Index (DXY)",
+          "current": "106.44 (+0.37%)",
+          "support": "105.29",
+          "resistance": "107.69",
+          "implication": "Reclaiming 107.69 tightens global USD funding; sub-105.29 accelerates flows into Gold & Asian FX."
+        },
+        {
+          "asset": "WTI Crude / USD/JPY",
+          "current": "$81.05 · ¥161.50",
+          "support": "$76.55 · ¥159.50",
+          "resistance": "$86.05 · ¥163.00",
+          "implication": "WTI sub-$86/bbl caps inflation breakevens; USD/JPY above ¥163.0 raises BoJ intervention risk."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "US BEA Personal Consumption Expenditures (Core PCE · Nov 2026)",
+          "timing": "Wed, 23 Dec 2026 · 08:30 EST (21:30 SGT)",
+          "isoDate": "2026-12-23",
+          "category": "Inflation",
+          "impact": "High",
+          "watchFor": "Fed-preferred Core PCE monthly run-rate anchoring real yields and equity multiples ahead of the next FOMC decision.",
+          "source": "US Bureau of Economic Analysis Official Schedule (bea.gov)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "US BLS Consumer Price Index (CPI · Dec 2026 Data)",
+          "timing": "Wed, 13 Jan 2027 · 08:30 EST (21:30 SGT)",
+          "isoDate": "2027-01-13",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Core services inflation vs WTI crude ($81.05/bbl) testing US 2Y (4.82%), 10Y (4.99%), and DXY (106.44) front-end rate pricing.",
+          "source": "US Bureau of Labor Statistics Official Schedule (bls.gov)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "Federal Funds policy decision, Chair Powell's inflation/growth guidance, and US 2Y (4.82%) / 10Y (4.99%) curve repricing.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Trade, Geopolitical & Macro Catalyst: Popular Treasuries Trade Targets 10-Year Yields Falling Below 4%",
+          "timing": "Active Live Catalyst (3h ago) · 19 Dec 2026, 08:36 AM SGT",
+          "category": "Market Catalyst",
+          "impact": "High",
+          "watchFor": "Scanned from Bloomberg (3h ago); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+          "source": "Live News Scan (Bloomberg)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        }
+      ]
+    }
+  },
+  "indonesia": {
+    "commentary": {
+      "title": "Bank Indonesia & DJPPR Sovereign Fixed Income Briefing · FX Intervention",
+      "date": "Sat, 19 Dec 2026",
+      "executiveSummary": "[Sat, 19 Dec 2026 Executive Synthesis] Across today's Jakarta session, dominant news flow centers on fx intervention, reserve buffers & external balance — led by \"Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists\" (Jakarta Globe · 12h ago) and \"Indonesia seeks forestry business reform ahead of EUDR rollout\" (ANTARA News · 18h ago). Bank Indonesia maintains its 6.25% policy anchor (+3.24% real buffer over 3.01% YoY CPI), anchoring 5Y FR0109 at 8.01% (+0.6 bps 1D) and 10Y FR0108 at 8.10% (+3.1 bps 1D; +311 bps over 10Y UST), while onshore USD/IDR trades at Rp 18,395 (-0.14%; JISDOR Rp 18,423) and IHSG prints 5,061.28 (-0.29%).",
+      "macroPillars": [
+        {
+          "heading": "1. DJPPR 2026 Seri Benchmark SUN Curve & Fiscal Transmission (Sat, 19 Dec 2026)",
+          "analysis": "Official DJPPR Kemenkeu 2026 benchmarks price 5Y FR0109 at 8.01% (+0.6 bps), 10Y FR0108 at 8.10% (+3.1 bps, +311 bps vs US10Y), 15Y FR0106 at 8.10%, and 20Y FR0107 at 8.12%. Onshore institutional duration demand is actively weighing \"Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists\" (Jakarta Globe) against domestic bank and pension reinvestment flows."
+        },
+        {
+          "heading": "2. BI SRBI Open Market Operations (18 Dec 2026) & Rupiah Liquidity Corridor",
+          "analysis": "Bank Indonesia's SRBI curve clears at 7.077% (6M), 7.184% (9M), and 7.348% (12M WAR, IDR 16.00 T awarded from IDR 25.12 T 12M bids), preserving a +236 bps short-end yield pickup over US 10Y Treasuries while desks digest \"Indonesia seeks forestry business reform ahead of EUDR rollout\" (ANTARA News)."
+        },
+        {
+          "heading": "3. JISDOR (Rp 18,423), Offshore NDF Basis (+40 IDR) & IHSG (5,061.28)",
+          "analysis": "Spot USD/IDR trades at Rp 18,395 (-0.14%) alongside 1M NDFs at Rp 18,435 (+40 IDR implied basis) and IHSG at 5,061.28 (-0.29%), with \"Indonesia cuts free meals budget by another $1.1 billion to ease fiscal \" shaping foreign institutional equity and bond positioning."
+        }
+      ],
+      "biPolicyPosture": "BI-Rate 6.25% (Real Buffer +3.24%) · 12M SRBI 7.348% WAR · FX EXTERNAL BALANCE",
+      "noteworthyHeadlines": [
+        {
+          "title": "Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists",
+          "headline": "Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists",
+          "source": "Jakarta Globe",
+          "timeAgo": "12h ago",
+          "significance": "Supports Bank Indonesia's FX stabilization corridor with JISDOR at Rp 18,423 and the 18 Dec 2026 12M SRBI WAR clearing at 7.348%.",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQQUJoVU1JZmhBU20wYjhKVEdsZjhHbndHZHNzSkt5Uk5Cb3pIYU1DbHU5OGN5WE9RbnFaa0N3OXN4TEx2Q2psbFNxYVhzd3VpRkVSWFVXN2ZTbmcxSHNHNndacjg3WDRJeldoOVhLN3VTZHlNOUI1TEJNSHNhbEJDajF1LTlJWmlOZGpUaU05bVo3alJyQWhwdklNZllxWm9GeDJz?oc=5"
+        },
+        {
+          "title": "Indonesia seeks forestry business reform ahead of EUDR rollout",
+          "headline": "Indonesia seeks forestry business reform ahead of EUDR rollout",
+          "source": "ANTARA News",
+          "timeAgo": "18h ago",
+          "significance": "Reported by ANTARA News; shapes onshore institutional allocation across Jakarta equities (IHSG 5,061.28) and Rupiah money markets.",
+          "url": "https://en.antaranews.com/news/450539/indonesia-seeks-forestry-business-reform-ahead-of-eudr-rollout"
+        },
+        {
+          "title": "Indonesia cuts free meals budget by another $1.1 billion to ease fiscal pressures",
+          "headline": "Indonesia cuts free meals budget by another $1.1 billion to ease fiscal pressures",
+          "source": "Reuters",
+          "timeAgo": "21h ago",
+          "significance": "Reported by Reuters; shapes onshore institutional allocation across Jakarta equities (IHSG 5,061.28) and Rupiah money markets.",
+          "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOeDFjeDdMZ2hGN0dZZEF4SGxIMkxmZ2hkX1d0Q2xPak02MkVqZUV5NmxxZUZoeW9hS1BpRW1paHozazBPYllQMjBXZkltQVhLd2Y0OHJUalRxTmJ5QXZYZDFFdDJ5ZmtqdC1ZbHpZRU9IUlYtS1RjY25OLUdhcmhCd0xNSy1ra1NtZk84cC0weGFycnp3cDFLb3R1N3hZOUNETjVVS3lxblMxZ1R6TnZ3QzlvMy1NemJ0VjNFdF9lcXpCYTFmeVp3eA?oc=5"
+        },
+        {
+          "title": "Indonesia promotes thematic villages to boost rural economy",
+          "headline": "Indonesia promotes thematic villages to boost rural economy",
+          "source": "ANTARA News",
+          "timeAgo": "1d ago",
+          "significance": "Frames Indonesia's Q3 real GDP growth trajectory (~5.47% YoY) against domestic consumption trends and anchors institutional demand for 10Y FR0108 IndoGBs (8.10%).",
+          "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQQmYtZ1M2VE9oRnpoMVoyZVk5akRGMTJBRkUxSERTc0owWUI3X2s5Z0pBcmxTeHRKZkRubTZPM0t5clVkSExnQm0zYW14T0JoY2N1Ri0zN3JIaFVZLXBzbF9jNnpIZy1PYnVoUGpLRE5tamF5eDhsVkR6N185azdlMFZxRVFGb3ZQQlBmNkdBWnd5bjJZelZjLTlwcWpSX2o4cUw00gGjAUFVX3lxTFBCZi1nUzZUT2hGemgxWjJlWTlqREYxMkFGRTFIRFNzSjBZQjdfazlnSkFybFN4dEpmRG5tNk8zS3lyVWRITGdCbTNhbXhPQmhjY3VGLTM3ckhoVVktcHNsX2M2ekhnLU9idWhQaktETm1qYXl4OGxWRHo3XzlrN2UwVnFFUUZvdlBCUGY2R0Fad3luMll6VmMtOXBxalJfajhxTDQ?oc=5"
+        },
+        {
+          "title": "Bank Indonesia Simulates Impact of 2027 Fuel Price Hike",
+          "headline": "Bank Indonesia Simulates Impact of 2027 Fuel Price Hike",
+          "source": "Tempo.co English",
+          "timeAgo": "1d ago",
+          "significance": "Reported by Tempo.co English; shapes onshore institutional allocation across Jakarta equities (IHSG 5,061.28) and Rupiah money markets.",
+          "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxONVEtN1NBejB4ZEF5TzhNa1hla1hYRmVjc3A3QVZMY1A4cC1SNkJIOEM0VFRMbUotV2xqSjhKTWdRNTJuVWpDNWRrZFVzQW5CT29mU2NHdXNodDMwc3U3a2h0Z09mcGc1TGVSYUpLWjRHQjF3TkVsem1rY1BCdUg0MWxIX0d3aF9vQTlQTFBaWGdyQQ?oc=5"
+        }
+      ],
+      "aiGenerated": true,
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "updatedAtSGT": "14 Dec 2026, 06:53 PM SGT"
+    },
+    "bonds": {
+      "indoGB": [
+        {
+          "tenor": "5Y (Benchmark)",
+          "code": "FR0109",
+          "maturity": "15 Mar 2031",
+          "yield": 8.01,
+          "changeBps": 0.6,
+          "coupon": 5.875
+        },
+        {
+          "tenor": "10Y (Benchmark)",
+          "code": "FR0108",
+          "maturity": "15 Apr 2036",
+          "yield": 8.1,
+          "changeBps": 3.1,
+          "coupon": 6.5
+        },
+        {
+          "tenor": "15Y (Benchmark)",
+          "code": "FR0106",
+          "maturity": "15 Aug 2040",
+          "yield": 8.1,
+          "changeBps": -0.2,
+          "coupon": 7.125
+        },
+        {
+          "tenor": "20Y (Benchmark)",
+          "code": "FR0107",
+          "maturity": "15 Aug 2045",
+          "yield": 8.12,
+          "changeBps": 0.8,
+          "coupon": 7.125
+        }
+      ],
+      "srbi": [
+        {
+          "tenor": "6M",
+          "tenorDays": 182,
+          "series": "IDSR180627364S",
+          "auctionDate": "18 Dec 2026",
+          "weightedAvgYield": 7.077,
+          "cutOffYield": 7.281,
+          "biddingRateRange": "7.00% - 7.75%",
+          "nominalBidsIDR": "IDR 4.06 T",
+          "awardedVolumeIDR": "IDR 1.00 T",
+          "sourceUrl": "https://www.bi.go.id/id/publikasi/lelang/operasi-moneter/Pages/Hasil-Lelang-SRBI-18-Desember-2026.aspx"
+        },
+        {
+          "tenor": "9M",
+          "tenorDays": 280,
+          "series": "IDSR240927364S",
+          "auctionDate": "18 Dec 2026",
+          "weightedAvgYield": 7.184,
+          "cutOffYield": 7.313,
+          "biddingRateRange": "7.12% - 7.63%",
+          "nominalBidsIDR": "IDR 1.90 T",
+          "awardedVolumeIDR": "IDR 0.50 T",
+          "sourceUrl": "https://www.bi.go.id/id/publikasi/lelang/operasi-moneter/Pages/Hasil-Lelang-SRBI-18-Desember-2026.aspx"
+        },
+        {
+          "tenor": "12M",
+          "tenorDays": 364,
+          "series": "IDSR171227364S",
+          "auctionDate": "18 Dec 2026",
+          "weightedAvgYield": 7.348,
+          "cutOffYield": 7.43,
+          "biddingRateRange": "7.19% - 8.00%",
+          "nominalBidsIDR": "IDR 25.12 T",
+          "awardedVolumeIDR": "IDR 16.00 T",
+          "sourceUrl": "https://www.bi.go.id/id/publikasi/lelang/operasi-moneter/Pages/Hasil-Lelang-SRBI-18-Desember-2026.aspx"
+        }
+      ],
+      "sovereignSpread10Y": 311,
+      "biRate": 6.25,
+      "cpiInflationYoY": 3.01,
+      "valuationDate": "19 Dec 2026",
+      "yieldSource": "PHEI (IBPA) Official Evaluated Yield"
+    },
+    "fxAndNdf": {
+      "spotRate": 18395,
+      "spotChange": -25,
+      "spotChangePct": -0.14,
+      "jisdorRate": 18423,
+      "jisdorChange": -25,
+      "jisdorHistory": [
+        {
+          "date": "18 December 2026",
+          "rate": 18423
+        },
+        {
+          "date": "17 December 2026",
+          "rate": 18448
+        },
+        {
+          "date": "16 December 2026",
+          "rate": 18417
+        },
+        {
+          "date": "15 December 2026",
+          "rate": 18438
+        },
+        {
+          "date": "14 December 2026",
+          "rate": 18421
+        }
+      ],
+      "ndf1M": 18435,
+      "ndf3M": 18516,
+      "ndfSpread1M": 40,
+      "annualizedBasis1M": 2.61,
+      "ihsgIndex": {
+        "level": 5061.28,
+        "change": -14.72,
+        "changePct": -0.29
+      },
+      "foreignFlowsDaily": "-IDR 71.0 Billion",
+      "foreignFlowsYTD": "+IDR 38.2 Trillion"
+    },
+    "argonCommentary": {
+      "modelLabel": "MULTI-REGIME CATALYST ENGINE",
+      "title": "INDONESIA SOVEREIGN, FX & MONETARY SYNTHESIS",
+      "regimeBadge": "FX EXTERNAL BALANCE · BI 6.25% · FR0108 8.10% (+311 BPS)",
+      "dominantRegime": "FX Intervention, Reserve Buffers & External Balance",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "FX Defense & Front-End Carry: Overweight 12M SRBI (7.348% WAR) · Underweight Unhedged 10Y FR0108 (8.10%)",
+      "synthesis": "[Sat, 19 Dec 2026 · FX Defense & Triple-Intervention Regime] With onshore USD/IDR trading at Rp 18,395 (-0.14% 1D; JISDOR Rp 18,423, 1M NDF Rp 18,435 [+40 IDR basis]), Bank Indonesia's FX stabilization toolkit and external reserve buffer are the primary anchors for Jakarta fixed income and currency desks. Argon's synthesis of today's 8 Jakarta macro, regulatory, and political updates highlights: (#1 Political) \"Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists\" [Jakarta Globe · 12h ago]; (#2 FX Intervention) \"Indonesia seeks forestry business reform ahead of EUDR rollout\" [ANTARA News · 18h ago]; (#3 FX Intervention) \"Indonesia cuts free meals budget by another $1.1 billion to ease fiscal pressures\" [Reuters · 21h ago]; (#4 Central Bank Rate Calibration & Liquidity Operations) \"Indonesia promotes thematic villages to boost rural economy\" [ANTARA News · 1d ago]. Combined with Bank Indonesia's 18 Dec 2026 SRBI clearing rates (6M 7.077%, 12M 7.348% WAR; IDR 16.00 T awarded from IDR 25.12 T bids), the interplay between \"Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists\" and onshore liquidity dictates near-term foreign SBN and equity flows.",
+      "positioningTakeaway": "[Tactical Call — Front-End SRBI Over Long SBN Duration] Synthesizing \"Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Touris\" and \"Indonesia seeks forestry business reform ahead of EUDR rollout\", favor 6M–12M BI SRBI (7.077%–7.348% WAR) where BI explicitly prices yields to defend the Rupiah, and wait for USD/IDR to stabilize below Rp 18,320 before adding unhedged 10Y duration.",
+      "criticalLevels": [
+        {
+          "asset": "USD/IDR Spot & JISDOR",
+          "current": "18,395 (JISDOR 18,423)",
+          "support": "18,270",
+          "resistance": "18,520",
+          "implication": "Break above 18,520 triggers active BI DNDF/spot intervention; move below 18,270 invites foreign bond inflows."
+        },
+        {
+          "asset": "10Y IndoGB (FR0108)",
+          "current": "8.10% (+311 bps)",
+          "support": "7.96%",
+          "resistance": "8.26%",
+          "implication": "Yields near 8.26% attract domestic pension/bank buying; compression below 7.96% requires lower UST yields."
+        },
+        {
+          "asset": "12M SRBI (18 Dec 2026 Issued)",
+          "current": "7.348% (6M: 7.077%)",
+          "support": "7.248%",
+          "resistance": "7.468%",
+          "implication": "Friday 18 Dec 2026 issuance cleared at 7.348% WAR (IDR 16.00 T awarded of IDR 25.12 T bids), keeping foreign short-term portfolio carry attractive."
+        },
+        {
+          "asset": "IDX Composite (IHSG)",
+          "current": "5,061.28 (-0.29%)",
+          "support": "4,960",
+          "resistance": "5,163",
+          "implication": "Reclaiming 5,163 confirms foreign institutional rotation back into big-cap Jakarta banks and infrastructure."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "Indonesia BPS Consumer Price Index (CPI · Dec 2026 Data)",
+          "timing": "Mon, 04 Jan 2027 · 11:00 WIB (12:00 SGT)",
+          "isoDate": "2027-01-04",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Headline & core CPI vs BI's 2.5% ±1% target (latest 3.01% YoY) shaping 10Y FR0108 (8.10%) real-yield carry.",
+          "source": "BPS-Statistics Indonesia Release Calendar (bps.go.id)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Bank Indonesia Board of Governors (RDG) BI-Rate Decision",
+          "timing": "Wed, 20 Jan 2027 · 14:20 WIB (15:20 SGT)",
+          "isoDate": "2027-01-20",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "BI-Rate decision (6.25%), 12M SRBI liquidity calibration, and USD/IDR defense around spot Rp 18,395 / JISDOR Rp 18,423.",
+          "source": "Bank Indonesia Official RDG Calendar (bi.go.id)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "High",
+          "watchFor": "US rate-differential spillover into local sovereign 10Y yields vs US 10Y (4.99%), DXY (106.44), and Asian FX capital flows.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FX, Gold & Central Bank Liquidity Catalyst: Weak Rupiah, Hot Deals: Indonesia Courts 19.1 Million Foreign Tourists",
+          "timing": "Active Live Catalyst (12h ago) · 19 Dec 2026, 08:36 AM SGT",
+          "category": "Market Catalyst",
+          "impact": "High",
+          "watchFor": "Scanned from Jakarta Globe (12h ago); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+          "source": "Live News Scan (Jakarta Globe)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        }
+      ]
+    }
+  },
+  "china": {
+    "commentary": {
+      "title": "China Macro & Rates Briefing: Fiscal Austerity Anchors Yuan Strength",
+      "date": "Sat, 19 Dec 2026",
+      "executiveSummary": "Beijing's pivot back toward fiscal austerity with the 2026 growth target in reach, paired with record Los Angeles container port volumes post-US-China trade truce, has reinforced yuan stability at 6.7030. Equities saw mild consolidation with the Shanghai Composite at 3616.04 (-0.17%) and CSI 300 at 3990.70 (-0.05%) as banks and oil majors offset tech weakness. CCDC CGB yields edged higher across the belly and long end, with the 10Y benchmark up 1.5 bps to 1.5054%.",
+      "macroPillars": [
+        {
+          "heading": "Sovereign Curve & Auctions",
+          "analysis": "The CCDC CGB curve bear-steepened modestly, with 1Y flat at 1.0444%, 5Y up 2.5 bps to 1.2498%, 7Y up 3.5 bps to 1.3257%, and 10Y up 1.5 bps to 1.5054%. Ultra-long 30Y CGBs rose 1.6 bps to 1.9665%, though fiscal austerity headlines should cap supply-driven steepening."
+        },
+        {
+          "heading": "Central Bank Policy & Liquidity/OMO",
+          "analysis": "The PBoC maintains its 7D OMO anchor at 1.50% with 1Y and 5Y LPRs at 3.00% and 3.50% ahead of the December 21 fixing. Reserve diversification into gold alongside controlled liquidity injections keeps front-end funding anchored."
+        },
+        {
+          "heading": "FX, Flows & Equities",
+          "analysis": "USD/CNY strengthened to 6.7030 (-0.03%) and USD/CNH to 6.7109 (-0.02%), leaving a tight 79-pip offshore-onshore spread. Northbound Bond Connect inflows reached +RMB 14.8B, while Shanghai Composite (3616.04) and CSI 300 (3990.70) held near flat."
+        }
+      ],
+      "policyPosture": "PBoC 7D OMO 1.50% | 1Y LPR 3.00% | 5Y LPR 3.50% | USD/CNY Fixing 6.7005",
+      "noteworthyHeadlines": [
+        {
+          "title": "SSE Composite Today: Shanghai Edges Up 0.10% to 3,619.74 as Banks and Oil Majors Offset Tech Losses Amid US-China Truce Uncertainty",
+          "headline": "SSE Composite Today: Shanghai Edges Up 0.10% to 3,619.74 as Banks and Oil Majors Offset Tech Losses Amid US-China Truce Uncertainty",
+          "source": "BBN Times",
+          "timeAgo": "3m ago",
+          "significance": "Drives onshore asset-allocation rotation between domestic equities (Shanghai Composite 3,616.04, CSI 300 3,990.70) and long-duration 10Y–30Y CCDC CGB benchmarks (1.5054%–1.9665%).",
+          "url": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxOU0k3ZjAzR0l1UUl3c0kzc2QzUXFXejNJaEpFQXkzNXNBOXRqbmtRLXZmaUhVWHJoQ1doMU05S3pENk9kUjFCcUNrNGN4bUFVcGtUNTZLdy1WYjdTTVUyMFZmVG5hWFNVRXlROVN3NjFlVnhpMkJuaGFsUTNka0h6M1RBMXREQ3YtNndzQndVSEROUTVfWHZmVlMtZ0NUMUNxWVZKaFA3c2hnenZJdDlQdU5pNXgxT2cwNUNZRkN4SnRfUXk3clI4UlZBdzExWG1GRElfZU5wa1AtNG9RSC1uWXF6UjdXSG1yb2k3QzRQTjFhWU9VaEpj?oc=5"
+        },
+        {
+          "title": "Los Angeles container port set to break volume record after US-China trade truce",
+          "headline": "Los Angeles container port set to break volume record after US-China trade truce",
+          "source": "Reuters",
+          "timeAgo": "5h ago",
+          "significance": "Geopolitical and bilateral trade-tariff dynamics shape China's external surplus and CFETS USD/CNY conversion flows (6.7030), a primary catalyst for PBoC liquidity and rate calibration.",
+          "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQZDhDNXN0bThNd0huYURmRXZJNS1BeXIxMUxoZHR5cFZuMWFLWjdkZlJYTFRPM2tNbWotcDRnbjBFVTJacGJhSy1XTklVYlR5ajdpVUg1eXZFYnlCSFVxNzVPQ1lUTnhlMTJ6VjlPSEpWQ1VzYk1QRnhnbDJoZ3ZxNURXSm1WaTNWRVhHRVVjWkpXdDdwMUdpVS1MQlZZdkRSSlNsV2VGNThrRmVSR1ZlOElsOTFLZlZjZ1dzVjI5d1RxX2IwaUZzeUN2Z1VYWk40eng1NQ?oc=5"
+        },
+        {
+          "title": "Behind China's renewed push to turn geopolitical turmoil into yuan gains",
+          "headline": "Behind China's renewed push to turn geopolitical turmoil into yuan gains",
+          "source": "Reuters",
+          "timeAgo": "13h ago",
+          "significance": "Informs state strategic capex and policy bank financing demand across the CCDC 30Y CGB (1.9665%) and 10Y CDB policy bank curve (1.689%).",
+          "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPeGp4STNKSkVmNWU4M05ob1NPVmN0eW52U3JXSDhOZWNGRzh6VFBKX0VxMHRYVThaZnpMN0NKdkRKTTJMcmZpWDJsZTA5ZjRHTVA0Um5qNEZiRURVMUdkVUdNdDk5Z0F4ZUFKRkI0b0JXbWVHcGZ3cmtPaHp0ZTBaOFlvS0dfZHA3bEpZWmRYakZhWVQ3aFJTY25xMG5ZTC1CUlhpUzF5U3EyRTUxbXduQmdEak1QdDVhZHlRNmdB?oc=5"
+        },
+        {
+          "title": "China Returns to Fiscal Austerity With 2026 Growth Goal in Reach",
+          "headline": "China Returns to Fiscal Austerity With 2026 Growth Goal in Reach",
+          "source": "Bloomberg",
+          "timeAgo": "13h ago",
+          "significance": "Beijing's fiscal and legislative policy signals directly govern ultra-long special Treasury supply and institutional duration positioning across 10Y (1.5054%) and 30Y (1.9665%) CCDC CGBs.",
+          "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPcnpOSENxQ3NYUlhPUWh4bDJHUHMyQW0zZU9BVUxEdk9Ud1NmTmdqVGQ0MkNCbUtqdDBhTDM4R1Qxc0FkQ0VUaG9vWFZUaHNyZDExSVlvS2pKRllZUjlrY0MxQ01ZZkpERkJCRUtwZHZLTTBOdjZkSGxuSEgzcElPOHl2YmdONGlwb3hLOEEtcFZxbTVnVmpNRVlicWV4MDU1bk5IS2lMVF9iejUyMUptUEVWSUJZUQ?oc=5"
+        },
+        {
+          "title": "China, Poland central banks lead gold purchases as some nations offload reserves",
+          "headline": "China, Poland central banks lead gold purchases as some nations offload reserves",
+          "source": "South China Morning Post",
+          "timeAgo": "23h ago",
+          "significance": "Reinforces PBoC balance-sheet diversification alongside US$3.2T+ FX reserves, supporting sovereign credit quality across the CCDC CGB curve (10Y at 1.5054%).",
+          "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQWDB2SzF4ajFHQUk4aDZIWDh0WmFsT1FaQmMzZlJZai1ndlYxY3A5QlcyUjB6Q1ROVzFNN3NIX2VGdGJpdWp1U213WlZUdEYyd3dtMDQ1MXppcmd4VGtiVFpLZnJieEdmdlJHd3ExZ2dnWDhSNTVOQm5ZandTcF9tRGY1eWtGeTdTTnlHVUZFMmVRd0V1c25Na1BjU3NVNGV1aWlya1NIYnc0Mm9adWJyX2l3QmEwcmRxTXJGa2szSjQ4NFRuRFl5RVUtOC0xM3lyNDVvdlBn0gHWAUFVX3lxTE9FZ3hpVGN6NUlYOFVLbW5DYWNDd0NZaF9jWThFVUljZ2U1cUtGS05JYTBPVGxHODJMX3V5RjdkT2p6NGlkWld4eFZpUGE0RmhyV1QzdVRQNVdCdnd5MHZWWXVsMVF3NmplaGZ6cG1ybi1Jd2ZYMkN4YnNTaTVTOFY1bnB3SlNabTJUMnlBZGVOemc5cGJ2d3RJSEJFY21iSm5XUXYzODcydlcyODRzLUhvdXZBSURaNVROOWNrNUZBYzdaTkVEdTI1WWNicll2MnFNeWJWWXc?oc=5"
+        }
+      ],
+      "aiGenerated": true,
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT"
+    },
+    "bonds": {
+      "curveDate": "2026-12-18",
+      "curveSource": "CCDC ChinaBond Official (yield.chinabond.com.cn)",
+      "ccdcCgb": [
+        {
+          "tenor": "1Y",
+          "code": "260019.IB",
+          "yield": 1.0444,
+          "priorYield": 1.0444,
+          "changeBps": 0.0,
+          "coupon": 1.35
+        },
+        {
+          "tenor": "2Y",
+          "code": "260020.IB",
+          "yield": 1.0632,
+          "priorYield": 1.0551,
+          "changeBps": 0.8,
+          "coupon": 1.42
+        },
+        {
+          "tenor": "3Y",
+          "code": "260016.IB",
+          "yield": 1.0887,
+          "priorYield": 1.0784,
+          "changeBps": 1.0,
+          "coupon": 1.55
+        },
+        {
+          "tenor": "5Y (Benchmark)",
+          "code": "260014.IB",
+          "yield": 1.2498,
+          "priorYield": 1.2248,
+          "changeBps": 2.5,
+          "coupon": 1.75
+        },
+        {
+          "tenor": "7Y",
+          "code": "260018.IB",
+          "yield": 1.3257,
+          "priorYield": 1.2903,
+          "changeBps": 3.5,
+          "coupon": 1.92
+        },
+        {
+          "tenor": "10Y (Benchmark)",
+          "code": "260011.IB",
+          "yield": 1.5054,
+          "priorYield": 1.4908,
+          "changeBps": 1.5,
+          "coupon": 2.04
+        },
+        {
+          "tenor": "15Y",
+          "code": "260015.IB",
+          "yield": 1.794,
+          "priorYield": 1.7756,
+          "changeBps": 1.8,
+          "coupon": 2.28
+        },
+        {
+          "tenor": "20Y",
+          "code": "260017.IB",
+          "yield": 1.9617,
+          "priorYield": 1.9392,
+          "changeBps": 2.2,
+          "coupon": 2.39
+        },
+        {
+          "tenor": "30Y (Ultra-Long)",
+          "code": "2600001.IB",
+          "yield": 1.9665,
+          "priorYield": 1.95,
+          "changeBps": 1.6,
+          "coupon": 2.47
+        }
+      ],
+      "policyAndMoneyRates": [
+        {
+          "instrument": "7D OMO Reverse Repo",
+          "code": "PBOC-7D",
+          "rate": 1.5,
+          "changeBps": 0.0,
+          "description": "PBoC Primary Open Market Policy Rate Anchor"
+        },
+        {
+          "instrument": "DR007 Interbank Repo",
+          "code": "CCDC-DR007",
+          "rate": 1.62,
+          "changeBps": -1.5,
+          "description": "Depository-Institution 7-Day CGB Pledged Repo"
+        },
+        {
+          "instrument": "10Y CDB Policy Bank (CCDC)",
+          "code": "260210.IB",
+          "rate": 1.689,
+          "changeBps": -1.7,
+          "description": "CCDC ChinaBond CDB 10Y (+18.4 bps over 10Y CGB)"
+        },
+        {
+          "instrument": "1-Year Loan Prime Rate",
+          "code": "LPR-1Y",
+          "rate": 3.0,
+          "changeBps": 0.0,
+          "description": "CFETS Corporate Lending Benchmark Rate"
+        },
+        {
+          "instrument": "5-Year Loan Prime Rate",
+          "code": "LPR-5Y",
+          "rate": 3.5,
+          "changeBps": 0.0,
+          "description": "CFETS Long-Term Mortgage Reference Rate"
+        }
+      ],
+      "pbocOmo7dRate": 1.5,
+      "lpr1Y": 3.0,
+      "lpr5Y": 3.5,
+      "cpiInflationYoY": 0.6,
+      "sovereignSpread10Y": -348
+    },
+    "fxAndEquities": {
+      "cnySpot": 6.703,
+      "cnyChange": -0.0022,
+      "cnyChangePct": -0.03,
+      "cnhSpot": 6.7109,
+      "cnhChange": -0.0013,
+      "cnhChangePct": -0.02,
+      "pbocFixing": 6.7005,
+      "pbocFixingChange": -0.0115,
+      "cnhCnySpreadPips": 79,
+      "shanghaiComposite": {
+        "level": 3616.04,
+        "change": -6.1,
+        "changePct": -0.17
+      },
+      "csi300Index": {
+        "level": 3990.7,
+        "change": -1.85,
+        "changePct": -0.05
+      },
+      "northboundBondConnectFlow": "+RMB 14.8 Billion (CCDC Custody)"
+    },
+    "argonCommentary": {
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "title": "CHINA SOVEREIGN (CCDC), PBOC & FX SYNTHESIS",
+      "regimeBadge": "FISCAL AUSTERITY & YUAN STRENGTH | 10Y CGB 1.505% | USD/CNY 6.703",
+      "dominantRegime": "Fiscal Consolidation Meets Yuan Appreciation",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "Fade CGB belly selloff near 1.50% 10Y while riding USD/CNY downside toward 6.68 on trade truce flows",
+      "synthesis": "China's macro narrative is shifting toward fiscal austerity with the 2026 growth goal in reach, even as Los Angeles container port volumes hit records following the US-China trade truce. Despite US-China truce uncertainty weighing on tech, Shanghai Composite closed at 3616.04 (-0.17%) and CSI 300 at 3990.70 (-0.05%) as banks and oil majors cushioned losses. Meanwhile, the PBoC's push to turn geopolitical turmoil into yuan gains alongside central bank gold purchases anchored USD/CNY at 6.7030 (-0.03%) and the fixing at 6.7005 (-115 pips), while CGB yields drifted 1.5 bps higher at the 10Y benchmark to 1.5054%.",
+      "positioningTakeaway": "Receive 7Y-10Y CGBs on any backup toward 1.52%-1.55% as fiscal austerity caps long-end supply pressure and Northbound Bond Connect inflows (+RMB 14.8B) persist. Maintain short USD/CNH bias below 6.7200 targeting 6.6800, supported by a tight 79-pip CNH-CNY basis.",
+      "criticalLevels": [
+        {
+          "asset": "CCDC 10Y ChinaBond CGB",
+          "current": "1.505% (+1.5 bps)",
+          "support": "1.500%",
+          "resistance": "1.720%",
+          "implication": "Yields approaching 1.500% risk PBoC secondary bond sales; backup toward 1.720% triggers domestic bank buying."
+        },
+        {
+          "asset": "CCDC 30Y Ultra-Long CGB",
+          "current": "1.966% (+46 bps 10s30s)",
+          "support": "1.920%",
+          "resistance": "2.150%",
+          "implication": "Ultra-long special Treasury issuance supply tests 2.150% ceiling; rural bank duration demand supports 1.920%."
+        },
+        {
+          "asset": "USD/CNH & PBoC Fixing",
+          "current": "6.7109 (Fix 6.7005)",
+          "support": "6.6459",
+          "resistance": "6.7859",
+          "implication": "PBoC FX reserve requirement adjustments and counter-cyclical fixing factor cap rapid one-way Yuan swings."
+        },
+        {
+          "asset": "Shanghai Composite (SSEC)",
+          "current": "3,616.04 (-0.17%)",
+          "support": "3,489",
+          "resistance": "3,743",
+          "implication": "Break above 3,743 drives equity-bond rotation and steepens the CCDC 2s10s CGB curve."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "PBoC Monthly 1-Year & 5-Year Loan Prime Rate (LPR) Policy Fixing",
+          "timing": "Mon, 21 Dec 2026 · 09:15 CST (09:15 SGT)",
+          "isoDate": "2026-12-21",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "Confirmation of 1Y LPR at 3.00% and 5Y LPR at 3.50% amid fiscal austerity signals.",
+          "source": "PBoC / CFETS Official LPR Calendar (chinamoney.com.cn)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        },
+        {
+          "event": "China NBS Consumer & Producer Price Index (CPI / PPI · Dec 2026)",
+          "timing": "Sat, 09 Jan 2027 · 09:30 CST (09:30 SGT)",
+          "isoDate": "2027-01-09",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Deflationary persistence in PPI and CPI trajectory dictating 2027 OMO easing scope.",
+          "source": "National Bureau of Statistics of China (stats.gov.cn)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "US 10Y yield spillover from 4.99% and its impact on the US-China rate differential.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        }
+      ],
+      "aiGenerated": true
+    }
+  },
+  "korea": {
+    "commentary": {
+      "title": "South Korea Macro & Rates Briefing: BOK Governance Noise vs. WGBI Inflows",
+      "date": "Sat, 19 Dec 2026",
+      "executiveSummary": "KTB yields climbed 1.9 to 5.6 bps across the curve as the Bank of Korea confronts unprecedented strike risks and political pressure over its relocation plan. Despite these domestic headwinds and a savings bank data breach, the KOSPI rallied 2.26% to 5153.66 on AI export optimism. Meanwhile, +KRW 1.85T in foreign KTB inflows via WGBI and KOFIA OTC kept USD/KRW steady at 1344.04.",
+      "macroPillars": [
+        {
+          "heading": "Sovereign Curve & Auctions",
+          "analysis": "KOFIA KTB yields rose led by the belly, with 3Y up 5.3 bps to 3.556%, 5Y up 5.6 bps to 3.614%, and 10Y up 4.9 bps to 3.682%. Long-end 20Y and 30Y KTBs rose 2.9 bps and 2.7 bps to 3.907% and 3.892%, respectively."
+        },
+        {
+          "heading": "Central Bank Policy & Liquidity/KOFR",
+          "analysis": "The BOK Base Rate sits at 3.25% with KOFR at 3.293% and 91D CD at 3.42%. Potential labor action and relocation debates introduce policy communication risk ahead of the January 14 MPB meeting."
+        },
+        {
+          "heading": "FX, Flows & Equities",
+          "analysis": "USD/KRW edged up 0.08% to 1344.04 with 1M NDFs at 1341.80 (-2.24 spread), cushioned by +KRW 1.85T in foreign KTB inflows. KOSPI surged 2.26% to 5153.66 and KOSDAQ rose 1.49% to 743.46."
+        }
+      ],
+      "policyPosture": "BOK Base Rate 3.25% | KOFR Overnight 3.293% | 91D CD 3.42%",
+      "noteworthyHeadlines": [
+        {
+          "title": "Lee Urges Cooperation on Bank of Korea Relocation Plan",
+          "headline": "Lee Urges Cooperation on Bank of Korea Relocation Plan",
+          "source": "Seoul Economic Daily",
+          "timeAgo": "4h ago",
+          "significance": "Reinforces the Bank of Korea's cautious calibration with the Base Rate at 3.25% and KOFR/SOFIA overnight repo at 3.293%, anchoring 3Y KTB yields near 3.556%.",
+          "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNcTFlY2YtM1g3c05jOVlxVWhvay1FZWZTLUM3MnhUdnQ4WjJJSmJzWXEyTlQ3OThpSEtNRUZHNk9rZzhrTW5UYzJhQktwSm12YU5nWXB0R3l4ODJza0MzbldkUGNnRDJXS29Zd1YzWlM4d0hrWFNkYTVZR1ViTEVpSVJNUkpfbjNvVDFwbEV3TUY5UDRSZTRLR1JNOHNqTGM?oc=5"
+        },
+        {
+          "title": "KOSPI Ends Flat at 5,150 as Foreign Selling Extends to 11th Session",
+          "headline": "KOSPI Ends Flat at 5,150 as Foreign Selling Extends to 11th Session",
+          "source": "International Business Times",
+          "timeAgo": "11h ago",
+          "significance": "Heightened equity volatility in KOSPI (5,153.66) accelerates domestic institutional rotation into safe-haven KOFIA 3Y (3.556%) and 10Y (3.682%) Korea Treasury Bonds.",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1tYU5CdVZwWFRtcW5XTEtRNXozTk5hSy11cm9tblZzNHNpZEpNVVZzb2tHb09oX1gyenM1OHprZkhjeFFIeHk3VWdYZmcyZmpaR2g3aXc0YXJTMEVfQ0xQeW16RlJMbFFCQkF2WA?oc=5"
+        },
+        {
+          "title": "South Korea's Korea Federation of Savings Banks Ad Review System Breached, Member Data Exposed",
+          "headline": "South Korea's Korea Federation of Savings Banks Ad Review System Breached, Member Data Exposed",
+          "source": "BigGo Finance",
+          "timeAgo": "12h ago",
+          "significance": "Highlights domestic non-bank credit and funding dynamics monitored by BOK and KOFIA, where 91-day CD fixes at 3.420% and 3Y AA- corporate bonds yield 4.199%.",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5HREdVbXlna3JWV3p1Y1pmeXB4ajMwR25fY2dmNDRxNjlSdk4xVVBEMHJaTDJQV1h6WTdESHJLc2Y4M0swRkszQ1ZuUVBHQTViNUQ2OHlrS0NZWW51VUtVeFdNVmVnMm9jT3pmWGJJMFpMMGtacFE?oc=5"
+        },
+        {
+          "title": "South Korea eyes AI exports as foreign interest grows, deputy PM says",
+          "headline": "South Korea eyes AI exports as foreign interest grows, deputy PM says",
+          "source": "Reuters",
+          "timeAgo": "17h ago",
+          "significance": "Record semiconductor-led trade surpluses bolster Korea's external balances, cushioning USD/KRW (₩1,344.04) and supporting foreign WGBI demand for 10Y KTBs (3.682%).",
+          "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQT05hTHJzNmFvb1lqb191cmhLQXVQZU4ydF8wSUJocXNvei1SRUNMc1h2S0ctQ1RwTXo4dGRMamVMTDhYc2xEak5EVTR0MjJPeXR0aVRYUWFaa2FNMXF1SjR1WUszNmtYR3p5XzRkWHFWWk0tTDVCOEZGZVYtNUhZTnR5Z0tzSTF3YTZIMFBsVkRUMXNOQTRlR3dwNmV1YnFCS2VUbXFWYldpYjYxNGVmUG9UU1c1cVVXNFlIcw?oc=5"
+        },
+        {
+          "title": "Why South Korea’s central bank is staring at a potential strike for the first time in 76 years",
+          "headline": "Why South Korea’s central bank is staring at a potential strike for the first time in 76 years",
+          "source": "CNBC",
+          "timeAgo": "18h ago",
+          "significance": "Reported by CNBC; shapes foreign institutional positioning across 3Y (3.556%) and 10Y (3.682%) KOFIA KTB futures.",
+          "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBhbHJmUWRNTlRBZGI4WGd2R0pTS0lrU1ZfRlF1Y1ZpMm9mNFdpb1M5bmNNZndPVW1TR2xIUzZVUGQ5Z29YeTZ1cDN4MDJicDFKQWJnVHFWVi0wQ2FfOFZxQ1ZYWDVsOEhDTWVYNTMwTzVKSGkxbm9ZdmNkWW_SAYIBQVVfeXFMT3lJRVBGbmUyUGpYNW01b3VHWUFZUjU5V2tXOWZxTXJkandmS3lnTzQ3dURyM1lMWnl1X053dlBuWEYxbDR6X3BsNk01TU8zd2JoTndVR1lCLTZjbmpUa2Qza2hHeTNLSk51SC11ZzYwUFhoelI5dGh5RnZBQlJ0bFp1Zw?oc=5"
+        }
+      ],
+      "aiGenerated": true,
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT"
+    },
+    "bonds": {
+      "quotationDate": "18 Dec 2026",
+      "curveSource": "KOFIA / SOFIA Official Bond Mall (kofiabond.or.kr)",
+      "kofiaKtb": [
+        {
+          "tenor": "1Y KTB",
+          "code": "KR1YT=RR",
+          "series": "KTB 03500-2709",
+          "yield": 3.671,
+          "changeBps": 3.1,
+          "coupon": 3.5
+        },
+        {
+          "tenor": "2Y KTB",
+          "code": "KR2YT=RR",
+          "series": "KTB 03625-2809",
+          "yield": 3.636,
+          "changeBps": 1.9,
+          "coupon": 3.625
+        },
+        {
+          "tenor": "3Y KTB (Benchmark)",
+          "code": "KR3YT=RR",
+          "series": "KTB 03250-2906",
+          "yield": 3.556,
+          "changeBps": 5.3,
+          "coupon": 3.25
+        },
+        {
+          "tenor": "5Y KTB",
+          "code": "KR5YT=RR",
+          "series": "KTB 03375-3109",
+          "yield": 3.614,
+          "changeBps": 5.6,
+          "coupon": 3.375
+        },
+        {
+          "tenor": "10Y KTB (Benchmark)",
+          "code": "KR10YT=RR",
+          "series": "KTB 03500-3606",
+          "yield": 3.682,
+          "changeBps": 4.9,
+          "coupon": 3.5
+        },
+        {
+          "tenor": "20Y KTB",
+          "code": "KR20YT=RR",
+          "series": "KTB 03625-4609",
+          "yield": 3.907,
+          "changeBps": 2.9,
+          "coupon": 3.625
+        },
+        {
+          "tenor": "30Y KTB",
+          "code": "KR30YT=RR",
+          "series": "KTB 03250-5603",
+          "yield": 3.892,
+          "changeBps": 2.7,
+          "coupon": 3.25
+        }
+      ],
+      "sofiaAndMoneyRates": [
+        {
+          "instrument": "KOFR / SOFIA (Overnight Repo)",
+          "code": "KOFR-ON",
+          "rate": 3.293,
+          "changeBps": 0.2,
+          "description": "Korea Overnight Financing Repo Rate (KSD / KOFIA)"
+        },
+        {
+          "instrument": "BOK Base Rate (기준금리)",
+          "code": "BOK-BASE",
+          "rate": 3.25,
+          "changeBps": 0.0,
+          "description": "Bank of Korea Monetary Policy Board Benchmark"
+        },
+        {
+          "instrument": "Call Rate 1-Day (콜금리)",
+          "code": "KRCALLBOKK",
+          "rate": 3.301,
+          "changeBps": 0.5,
+          "description": "Onshore Interbank Uncollateralized 1D Call Rate"
+        },
+        {
+          "instrument": "CD 91-Day (KOFIA Final)",
+          "code": "KFIA114000",
+          "rate": 3.42,
+          "changeBps": 0.0,
+          "description": "Negotiable Certificate of Deposit 91D Quotation"
+        },
+        {
+          "instrument": "MSB 1-Year (BOK 통안증권)",
+          "code": "KOFIA-MSB1Y",
+          "rate": 3.619,
+          "changeBps": 3.1,
+          "description": "Bank of Korea Monetary Stabilization Bond 1Y"
+        },
+        {
+          "instrument": "Corp Bond 3Y (AA- KOFIA)",
+          "code": "KFIA103009",
+          "rate": 4.199,
+          "changeBps": 2.8,
+          "description": "Unsubordinated AA- Corporate 3Y (+64.3 bps over 3Y KTB)"
+        }
+      ],
+      "bokBaseRate": 3.25,
+      "kofrOvernightRate": 3.293,
+      "cd91dRate": 3.42,
+      "cpiInflationYoY": 2.1,
+      "sovereignSpread10Y": -131
+    },
+    "fxAndEquities": {
+      "krwSpot": 1344.04,
+      "krwChange": 1.01,
+      "krwChangePct": 0.08,
+      "ndf1M": 1341.8,
+      "ndfSpread1M": -2.24,
+      "kospiIndex": {
+        "level": 5153.66,
+        "change": 113.97,
+        "changePct": 2.26
+      },
+      "kosdaqIndex": {
+        "level": 743.46,
+        "change": 10.94,
+        "changePct": 1.49
+      },
+      "foreignKtbFlows": "+KRW 1.85 Trillion (WGBI & KOFIA OTC)"
+    },
+    "argonCommentary": {
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "title": "KOREA SOVEREIGN (KOFIA / SOFIA), BOK & KRW SYNTHESIS",
+      "regimeBadge": "BOK STRIKE & RELOCATION RISK | 10Y KTB 3.682% | USD/KRW 1344.04",
+      "dominantRegime": "Institutional Friction Amid WGBI Inflows",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "Pay 3Y-5Y KTB steepening on BOK governance noise while fading USD/KRW rallies above 1345",
+      "synthesis": "South Korea's rates market absorbed a 4.9 bps jump in 10Y KTBs to 3.682% and 5.6 bps in 5Y KTBs to 3.614% as the Bank of Korea faces a potential first-ever strike in 76 years alongside political pressure over its relocation plan. Equities diverged sharply from foreign selling streaks, with the KOSPI surging 2.26% to 5153.66 and KOSDAQ gaining 1.49% to 743.46 as policymakers eye AI exports. Despite domestic institutional friction and a savings bank data breach, WGBI and KOFIA OTC inflows (+KRW 1.85T) kept USD/KRW contained at 1344.04 (+0.08%) with 1M NDFs trading at a -2.24 discount.",
+      "positioningTakeaway": "Stay defensive on 3Y-5Y KTBs (3.556%-3.614%) until BOK labor and relocation headlines stabilize, favoring 2s10s steepeners. Sell USD/KRW 1M NDFs above 1345.00 targeting 1335.00 on sustained WGBI passive inflows.",
+      "criticalLevels": [
+        {
+          "asset": "KOFIA 3Y & 10Y KTB Yield",
+          "current": "3Y 3.556% · 10Y 3.682%",
+          "support": "3.532% (10Y)",
+          "resistance": "3.832% (10Y)",
+          "implication": "10Y KTB above 3.83% draws pension/insurer duration buying; sub-3.53% prices in an additional BOK rate cut."
+        },
+        {
+          "asset": "KOFR / SOFIA & 91D CD Rate",
+          "current": "KOFR 3.293% · CD 3.42%",
+          "support": "2.85%",
+          "resistance": "3.50%",
+          "implication": "Tight KOFR-to-BOK Base Rate spread confirms ample overnight RP liquidity across Korean securities dealers."
+        },
+        {
+          "asset": "USD/KRW Spot & 1M NDF",
+          "current": "₩1344.04 (NDF ₩1341.80)",
+          "support": "₩1322",
+          "resistance": "₩1369",
+          "implication": "Sustained move above ₩1369 delays BOK easing and prompts NPS/BOK FX smoothing operations."
+        },
+        {
+          "asset": "KOSPI Composite Index",
+          "current": "5,153.66 (+2.26%)",
+          "support": "4,999",
+          "resistance": "5,334",
+          "implication": "Memory semiconductor export cycle and Corporate Value-Up disclosures dictate foreign net equity flows."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "South Korea KOSTAT Consumer Price Index (CPI · Dec 2026 Data)",
+          "timing": "Thu, 31 Dec 2026 · 08:00 KST (07:00 SGT)",
+          "isoDate": "2026-12-31",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Year-end inflation print anchoring expectations ahead of the January MPB meeting.",
+          "source": "Statistics Korea / KOSTAT Official Calendar (kostat.go.kr)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        },
+        {
+          "event": "Bank of Korea (BOK) Monetary Policy Board Base Rate Decision",
+          "timing": "Thu, 14 Jan 2027 · 09:00 KST (08:00 SGT)",
+          "isoDate": "2027-01-14",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "BOK Base Rate hold at 3.25% and guidance amid potential central bank strike and relocation pressures.",
+          "source": "Bank of Korea Official MPB Schedule (bok.or.kr)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "Fed rate trajectory impacting 10Y UST (4.99%) and KTB-UST spreads.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        }
+      ],
+      "aiGenerated": true
+    }
+  },
+  "india": {
+    "commentary": {
+      "title": "India Macro & Rates Briefing: Hawkish RBI Minutes Balanced by VRR Liquidity",
+      "date": "Sat, 19 Dec 2026",
+      "executiveSummary": "RBI minutes highlighting deeper inflation concerns beyond the 6.1% print tempered rate-cut hopes, though the 10Y G-Sec benchmark rallied 1.8 bps to 7.236% on +US$ 18.4B YTD FAR inflows. To ease year-end liquidity, the RBI announced a 28-day VRR auction under LAF for December 21. Rising crude prices pressured equities, leaving Nifty 50 at 25660.25 (-0.03%) and USD/INR at 92.2951 (+0.22%).",
+      "macroPillars": [
+        {
+          "heading": "Sovereign Curve & Auctions",
+          "analysis": "The G-Sec curve bull-flattened as 1Y fell 5.8 bps to 6.788%, 10Y fell 1.8 bps to 7.236%, and 15Y fell 1.0 bps to 7.398%, while 2Y rose 2.8 bps to 6.835%. Recent long-end auctions saw zero PD devolvement."
+        },
+        {
+          "heading": "Central Bank Policy & Liquidity/LAF",
+          "analysis": "With the Repo Rate at 6.00% (SDF 5.75%, MSF 6.25%), the RBI's 28-day VRR auction on December 21 provides targeted LAF liquidity alongside a new bond framework and KYC/AML norms."
+        },
+        {
+          "heading": "FX, Flows & Equities",
+          "analysis": "USD/INR rose 0.22% to 92.2951 (RBI ref 92.3659) as FX reserves dipped US$ 2.69B to US$ 717.06B, while FAR inflows reached +US$ 18.4B YTD. Nifty 50 closed at 25660.25 (-0.03%) and Sensex at 83586.55 (+0.06%)."
+        }
+      ],
+      "policyPosture": "RBI Repo Rate 6.00% | SDF 5.75% | MSF 6.25% | 28D VRR Scheduled 21 Dec",
+      "noteworthyHeadlines": [
+        {
+          "title": "Beyond deposits: How RBI’s new bond framework could impact the debt markets",
+          "headline": "Beyond deposits: How RBI’s new bond framework could impact the debt markets",
+          "source": "The Financial Express",
+          "timeAgo": "35m ago",
+          "significance": "Shapes foreign portfolio investment (FPI) positioning across NSE Nifty 50 (25,660.25) and onshore INR capital account stability.",
+          "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOU2NaWnRJRnMxNkpCb2c4S3hCZWNFdF9MQjBlWXBUU1MtUUVRYzFXZ3pBV1BITlFhQ2xtSUgtQjhYZXMtbWdSRk1tQlBFVjhlU2NTM2p5NGtWUU1RLTNUbGo2aDhRR3dsRElURkp2ZlBtOUZLNEJ1ZXZRaTRnVWdwdVJXZS1WTU5PNnZuNGFBaWt1QndkQ0cxSVpQbUUxWGtYUktDVlMyM2k2Uk5JYlh6b2lPdFNUV19mZzRKa0JWN09lS2FrbnhZSmRlbWhKX1hWWlpaczkwdHZTd9IB4AFBVV95cUxPeUdsNGozbkdyaWE1bXh6cjFCRkN6RXh6TG5aVGk4dzVwc2ZnNHJpMzZhSGhBOE9ZTEFJN0hNNmZMRUc0eWlRcnRtRERiOGxBVEI2Z0hmZlBRbHdRcWpMNVZjUTRxU1BZTTZFSnZVdG5NUVJhRHdIYmpBWkQ2dGRoYTd3aGRoX2pxejZqSlBsa0NKbXVodERuTjB1LUVPZk1VeUR5OXlEaXh1Z1pMSmpvSXBwNkJZYXRjSDVYTkUweGxBbGNHZjd5RUxWbk5WeTVSWkcyUWIxa0hCVWJrMGlKQQ?oc=5"
+        },
+        {
+          "title": "RBI to conduct 28-day Variable Rate Repo (VRR) auction under LAF on December 21, 2026",
+          "headline": "RBI to conduct 28-day Variable Rate Repo (VRR) auction under LAF on December 21, 2026",
+          "source": "RBI Official RSS",
+          "timeAgo": "5h ago",
+          "significance": "Fine-tunes banking system liquidity under the RBI LAF corridor, anchoring interbank Call Money (4.80% - 6.30%) near the 6.00% Policy Repo Rate and supporting short-end 1Y–5Y G-Secs (7.092%).",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64224"
+        },
+        {
+          "title": "RBI board approves KYC, AML and customer service norms for external review",
+          "headline": "RBI board approves KYC, AML and customer service norms for external review",
+          "source": "Business Standard",
+          "timeAgo": "6h ago",
+          "significance": "Published by Business Standard; guides institutional duration positioning across CCIL 5Y (7.092%) and 10Y (7.236%) Indian G-Sec benchmarks.",
+          "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOX2hqTVM3MElYSlFsRHIxSjBVMUxpSnNxLVN2ZWJTYW1PdmNIR1RnNkNiMlJxeEJZYXlpekMwSU1JOXJtRWRQOC1GMzVoZ2Z2U0tMdHZBZ01wRFRldVRISkFMeWpTSG9LQk9yX3piaVlXZ1BodjJ5QThkMXhCRk4xWjFTbHoxNDUyaE5SZmp1Xzl4cUZ2LUFLUHFybDFzcXI3ZGQwdmkzWHdEYVQzcW1NemxrRHptODBFQmpFSmI4ZHZJWUlMSG9Sc0lrV0pMZU1lT2x1Z1dOZ9IB3AFBVV95cUxQNFpKaUkzUjFtczNLU2ctNUFJMWV2QkttT2lXaERJU0hkZm42RDdfV2M5ZzNKNTFBQ0dWYnd6a3RseDZxSWdtd1ZuZ3RtQXF1UlFUQ01OWG9lWjJxOWVXLWZEbktUUERhQWgzMHZmR2pPRkxBV1F0anQ5blNIOGd0UE1GZ3ZLWVYxMkZ3cURIRVZCeWlvWURjTUQtTGN2SEVmTmtpUFdSb3JNWWJFaFR2VURRNDVHNEpxVGhrTUhhdF9rWTR4YVJlZjM2YWZIVFExZ25vZDB4bDZyZUlf?oc=5"
+        },
+        {
+          "title": "Indian stock market: Sensex, Nifty snap 2-week winning streak as crude prices rise; can 2026 returns turn positive?",
+          "headline": "Indian stock market: Sensex, Nifty snap 2-week winning streak as crude prices rise; can 2026 returns turn positive?",
+          "source": "Livemint",
+          "timeAgo": "10h ago",
+          "significance": "Published by Livemint; guides institutional duration positioning across CCIL 5Y (7.092%) and 10Y (7.236%) Indian G-Sec benchmarks.",
+          "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxPd19Nb1NzQzRCSGp3c2RMS3VjSTMzNzhQZU5QSHFuXzhBNDVIV0pZUml3M1ljX3FFaThrMGFJeDNQWUJQRmYzWDljdU5rR25NcTJULVVaZHMwSDZ3SDdtQTNlcnFfemN4STJOVjhiUlNFQ2RXMl9VVzYzWEhWX3pTeWFBNUhlMVFNc2puRURBbW5kcG1DckUzdlVKd003ejR3ZGo2d0QyOHpWRnM3MzNzeWV4cXYxNDRPeEdmc2RYRkswbzU5TDRlc0lCY09sV3gyUm8taWhHcHZ3MXpGZHRnU3FKMEpGdFhQVHBDeC1KX3o4ckVHZzMwQ2VhcFdkWEZYNldrdVpueGtNd1JWRkHSAZMCQVVfeXFMTmwtclJINFRUNkNpWG9TaVVlX0FXTzhTaHAySHJHcU1CYVZuUlJWXzd2ZjcwSy11dTV5QngtSWZfbHZwMVFtSjE4aXc5VmY3VnloR2hwWkRWYVJ1YkdrS1kySVAweUhOUEhnN2xnaGVSNkVtN0JuNkxKcDc3R0ktNF8wWWQ1QTVCUnpZSU8zWTRRNV9xeV9KSDF0TDcyd2dmRnIzWWdYbHIzVjdYSnN6aVRzUkJROVpWcnNCUDE5MlE1UkdLTHV2dWNkNmVzTEVFSFJwV2tnYkdSM1RIOTdFbXU4QUVRYXhndWlJWXFPR3JlVW1OT1V2S3hpZUVHcnNUeVZyQXU4cEVxNE1oWlZCSW5ab1E?oc=5"
+        },
+        {
+          "title": "Inflation At 6.1% Wasn't The Only Worry: RBI Minutes Flag A Deeper Problem After 75 Bps Rate Hike",
+          "headline": "Inflation At 6.1% Wasn't The Only Worry: RBI Minutes Flag A Deeper Problem After 75 Bps Rate Hike",
+          "source": "NDTV Profit",
+          "timeAgo": "11h ago",
+          "significance": "Near-term CPI food price pressure reinforces the RBI MPC hold at 6.00% Repo and caps bull-flattening below 7.10% on the 10Y 6.94% GS 2036 benchmark (7.236%).",
+          "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQMFdrQmtRZzFraVNNSzhiOEhNdV9FRHNtUGNSVG5SMUdCeUhnbk93Y3pVRFZkdXpxVFY0Tjl6NzFPRzJ5Z2JOZ2hrYkY5cmVaR1pXVVBDT192Vk9raklYYVZ5WDRVbjU3NlVhdEh6eFJKcGUtSzVIVlc3WHN5eGN0WVJlUFlvQlB6U25QSmFMa0RlRVZBR1I4ZFVhNUpPbnJuUW1xdEl0X2JsT2FKVURBVlZxbVBJLTRwT29TTjhRX24xWm15cUZTUlBzbWd0WFhDQ1ZPM9IB3AFBVV95cUxNdnA0OTZtRVNzOEZOY2VTRE8zX1ZodHlKSXpQd085SXFMbzBsNktzMkhob2MtZUhwa0phLXhGV2FaMXlfUDhWbEx5c1FtR19qSnZ4UGFRY09CY0N4ZDBxb1FRc1hNUUkzWkF0b3QzUHBjRjVwTmhaV051VjFBMDlQc182c3VXRDFXN3B2NGlPZ3lSeXAwRW0zZ2tPZFV1dDQwRlZTWEt3TlVRbGhuSmlTSU52bmlqZWVhZ1NsejhXZGZ0a2lVcVFqNDdrWThzc0NSY0pENWR6YkhCQ0tO?oc=5"
+        }
+      ],
+      "rbiOfficialReleases": [
+        {
+          "title": "RBI to conduct 28-day Variable Rate Repo (VRR) auction under LAF on December 21, 2026",
+          "category": "LAF Liquidity Operation",
+          "pubDate": "18 Dec 2026, 19:05 IST",
+          "summary": "Fine-tuning Variable Rate Repo operation under LAF to align interbank Call Money (4.80% - 6.30%) with the 6.00% Repo Rate.",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64224"
+        },
+        {
+          "title": "Auction of State Government Securities",
+          "category": "RBI Monetary Release",
+          "pubDate": "18 Dec 2026, 18:30 IST",
+          "summary": "Official Reserve Bank of India monetary and financial market regulatory communication.",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64223"
+        },
+        {
+          "title": "Auction of 91-Day, 182-Day and 364-Day Treasury Bills",
+          "category": "T-Bill Tender",
+          "pubDate": "18 Dec 2026, 17:30 IST",
+          "summary": "Primary auction of 91-Day (6.134%), 182-Day (6.640%), and 364-Day (6.730%) Government of India Treasury Bills.",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64222"
+        },
+        {
+          "title": "Reserve Bank of India – Bulletin Weekly Statistical Supplement – Extract",
+          "category": "FX Reserves & WSS",
+          "pubDate": "18 Dec 2026, 17:00 IST",
+          "summary": "Total Foreign Exchange Reserves at US$ 717.06B (FCA US$ 591.12B, Gold US$ 102.59B, SDRs US$ 18.56B).",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64221"
+        },
+        {
+          "title": "Minutes of the Monetary Policy Committee Meeting, December 2 to 4, 2026",
+          "category": "RBI Monetary Release",
+          "pubDate": "18 Dec 2026, 17:00 IST",
+          "summary": "Official Reserve Bank of India monetary and financial market regulatory communication.",
+          "url": "https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64220"
+        }
+      ],
+      "aiGenerated": true,
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT"
+    },
+    "bonds": {
+      "quotationDate": "18 Dec 2026",
+      "curveSource": "RBI / CCIL / FBIL Official Quotes & CNBC Refinitiv",
+      "gsecCurve": [
+        {
+          "tenor": "1Y G-Sec",
+          "code": "IN1YT=RR",
+          "series": "6.99% GS 2027",
+          "yield": 6.788,
+          "changeBps": -5.8,
+          "coupon": 6.99
+        },
+        {
+          "tenor": "2Y G-Sec",
+          "code": "IN2YT=RR",
+          "series": "7.06% GS 2028",
+          "yield": 6.835,
+          "changeBps": 2.8,
+          "coupon": 7.06
+        },
+        {
+          "tenor": "3Y G-Sec (Benchmark)",
+          "code": "IN3YT=RR",
+          "series": "6.20% GS 2029 (RBI)",
+          "yield": 6.854,
+          "changeBps": 0.6,
+          "coupon": 6.2,
+          "rbiBenchmarkYield": 6.8542
+        },
+        {
+          "tenor": "5Y G-Sec (Benchmark)",
+          "code": "IN5YT=RR",
+          "series": "6.53% GS 2031 (RBI)",
+          "yield": 7.092,
+          "changeBps": 0.6,
+          "coupon": 6.53,
+          "rbiBenchmarkYield": 7.0919
+        },
+        {
+          "tenor": "7Y G-Sec",
+          "code": "IN7YT=RR",
+          "series": "7.10% GS 2033",
+          "yield": 7.198,
+          "changeBps": 0.5,
+          "coupon": 7.1
+        },
+        {
+          "tenor": "10Y G-Sec (Benchmark)",
+          "code": "IN10YT=RR",
+          "series": "6.94% GS 2036 (RBI)",
+          "yield": 7.236,
+          "changeBps": -1.8,
+          "coupon": 6.94,
+          "rbiBenchmarkYield": 7.2358
+        },
+        {
+          "tenor": "15Y G-Sec (Benchmark)",
+          "code": "IN15YT=RR",
+          "series": "7.06% GS 2041 (RBI)",
+          "yield": 7.398,
+          "changeBps": -1.0,
+          "coupon": 7.06,
+          "rbiBenchmarkYield": 7.3983
+        },
+        {
+          "tenor": "30Y G-Sec (Benchmark)",
+          "code": "IN30YT=RR",
+          "series": "7.63% GS 2056 (RBI)",
+          "yield": 7.649,
+          "changeBps": 0.9,
+          "coupon": 7.63,
+          "rbiBenchmarkYield": 7.6485
+        }
+      ],
+      "rbiAndMoneyRates": [
+        {
+          "instrument": "RBI Policy Repo Rate",
+          "code": "INREPO=ECIX",
+          "rate": 6.0,
+          "changeBps": 0.0,
+          "description": "Reserve Bank of India MPC Primary Policy Anchor"
+        },
+        {
+          "instrument": "Standing Deposit Facility (SDF)",
+          "code": "RBI-SDF",
+          "rate": 5.75,
+          "changeBps": 0.0,
+          "description": "RBI LAF Uncollateralized Overnight Liquidity Floor"
+        },
+        {
+          "instrument": "Marginal Standing Facility (MSF)",
+          "code": "RBI-MSF",
+          "rate": 6.25,
+          "changeBps": 0.0,
+          "description": "RBI LAF Penal Overnight Liquidity Ceiling & Bank Rate"
+        },
+        {
+          "instrument": "91-Day Treasury Bill (RBI)",
+          "code": "IN3MT=RR",
+          "rate": 6.134,
+          "changeBps": 0.0,
+          "description": "Government of India 91D T-Bill Primary Cut-Off Yield"
+        },
+        {
+          "instrument": "182-Day Treasury Bill (RBI)",
+          "code": "IN6MT=RR",
+          "rate": 6.64,
+          "changeBps": 0.0,
+          "description": "Government of India 182D T-Bill Secondary/Cut-Off Yield"
+        },
+        {
+          "instrument": "364-Day Treasury Bill (RBI)",
+          "code": "RBI-TB364D",
+          "rate": 6.73,
+          "changeBps": -2.0,
+          "description": "Government of India 364D T-Bill Primary Cut-Off Yield"
+        }
+      ],
+      "rbiRepoRate": 6.0,
+      "sdfRate": 5.75,
+      "msfRate": 6.25,
+      "crrRate": 3.0,
+      "slrRate": 18.0,
+      "callRateRange": "4.80% - 6.30%",
+      "tbill91dRate": 6.134,
+      "tbill182dRate": 6.64,
+      "tbill364dRate": 6.73,
+      "cpiInflationYoY": 4.85,
+      "sovereignSpread10Y": 225,
+      "latestGsecAuctionSummary": "06 Nov 2026 (PR #63936): 7.06% GS 2041 (₹23,000 Cr) cut-off at ₹97.07 / 7.3881%; 7.43% GS 2076 (₹13,000 Cr) cut-off at ₹95.70 / 7.7708% · PD Devolvement: NIL."
+    },
+    "fxAndEquities": {
+      "inrSpot": 92.2951,
+      "inrChange": 0.1999,
+      "inrChangePct": 0.22,
+      "rbiReferenceUsd": 92.3659,
+      "rbiReferenceEur": 99.2022,
+      "rbiReferenceGbp": 118.3457,
+      "rbiReferenceJpy": 57.41,
+      "forexReservesUsdBn": 717.06,
+      "forexReservesWeeklyChgUsdBn": -2.69,
+      "forexReservesDate": "30 Oct 2026 (WSS)",
+      "nifty50Index": {
+        "level": 25660.25,
+        "change": -6.45,
+        "changePct": -0.03
+      },
+      "sensexIndex": {
+        "level": 83586.55,
+        "change": 49.23,
+        "changePct": 0.06
+      },
+      "farIndexInflows": "+US$ 18.4 Billion YTD (JPM GBI-EM / FAR G-Secs)"
+    },
+    "argonCommentary": {
+      "modelLabel": "GEMINI 4 HYDROGEN",
+      "title": "INDIA SOVEREIGN (RBI / CCIL G-SEC), LAF & INR SYNTHESIS",
+      "regimeBadge": "HAWKISH RBI & VRR LIQUIDITY | 10Y G-SEC 7.236% | USD/INR 92.295",
+      "dominantRegime": "Hawkish Minutes Meet Active LAF Support",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "Accumulate 10Y G-Secs near 7.25% on FAR inflows while hedging USD/INR above 92.30",
+      "synthesis": "RBI minutes flagging deeper inflation concerns beyond the 6.1% print after 75 bps of rate hikes kept front-end G-Secs cautious, even as the 10Y benchmark rallied 1.8 bps to 7.236% on +US$ 18.4B YTD FAR index inflows. To manage year-end frictional liquidity, the RBI announced a 28-day Variable Rate Repo (VRR) auction under LAF for December 21 alongside a new bond framework and KYC/AML norms. Meanwhile, rising crude prices weighed on equities, leaving the Nifty 50 flat at 25660.25 (-0.03%) and Sensex at 83586.55 (+0.06%), while USD/INR edged up 0.22% to 92.2951.",
+      "positioningTakeaway": "Buy 10Y G-Sec (6.94% GS 2036) on dips toward 7.26% targeting 7.18%, supported by zero PD devolvement in recent long-end auctions. Maintain long USD/INR hedges above 92.20 as FX reserves dipped US$ 2.69B to US$ 717.06B.",
+      "criticalLevels": [
+        {
+          "asset": "10Y G-Sec (6.94% GS 2036)",
+          "current": "7.236% (+225 bps)",
+          "support": "7.116%",
+          "resistance": "7.376%",
+          "implication": "Yields near 7.38% attract PSU bank SLR & foreign FAR inflows; sub-7.12% requires softer food CPI."
+        },
+        {
+          "asset": "RBI LAF Corridor & 91D T-Bill",
+          "current": "Repo 6.00% · 91D 6.134%",
+          "support": "5.75% (SDF Floor)",
+          "resistance": "6.25% (MSF Ceiling)",
+          "implication": "Active RBI VRR/VRRR liquidity auctions prevent overnight call/TREPS rates from breaching the 5.25%–5.75% LAF band."
+        },
+        {
+          "asset": "USD/INR Spot & FBIL Ref",
+          "current": "₹92.30 (Ref ₹92.37)",
+          "support": "₹91.65",
+          "resistance": "₹92.95",
+          "implication": "RBI two-way FX intervention backed by US$717.1B reserves caps rupee volatility near ₹92.95."
+        },
+        {
+          "asset": "NIFTY 50 & BSE SENSEX",
+          "current": "25,660 (-0.03%)",
+          "support": "25,019",
+          "resistance": "26,302",
+          "implication": "Domestic SIP inflows and banking earnings offset foreign equity rotation and support INR capital account stability."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "RBI 28-Day Variable Rate Repo (VRR) Auction under LAF",
+          "timing": "Mon, 21 Dec 2026",
+          "category": "Monetary Policy",
+          "impact": "High",
+          "watchFor": "Bid-to-cover ratio and cut-off rate signaling year-end banking system liquidity tightness.",
+          "source": "RBI Official RSS",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true,
+          "isoDate": "2026-12-21"
+        },
+        {
+          "event": "India MoSPI Consumer Price Index (CPI · Dec 2026 Data)",
+          "timing": "Tue, 12 Jan 2027 · 16:00 IST (18:30 SGT)",
+          "isoDate": "2027-01-12",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Whether headline inflation moderates below 6.1% following RBI's hawkish minutes.",
+          "source": "India MoSPI Official Advance Release Calendar (mospi.gov.in)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        },
+        {
+          "event": "RBI Monetary Policy Committee (MPC) Repo Rate Decision (3–5 Feb 2027)",
+          "timing": "Fri, 05 Feb 2027 · 10:00 IST (12:30 SGT)",
+          "isoDate": "2027-02-05",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "MPC stance on the 6.00% Repo Rate after flagging deeper inflation risks.",
+          "source": "Reserve Bank of India Official MPC Schedule (rbi.org.in)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT",
+          "aiSelected": true
+        }
+      ],
+      "aiGenerated": true
+    }
+  },
+  "equities": {
+    "asOfDate": "19 Dec 2026, 08:35 AM SGT",
+    "dataSource": "Yahoo Finance v8 Live Prices + S&P 500 Consensus/TTM Screen",
+    "indexSummary": {
+      "spxLevel": 7301.33,
+      "spxChange": 104.73,
+      "spxChangePct": 1.46,
+      "spxForwardPe": 21.6,
+      "spxEarningsYieldPct": 4.63,
+      "us10YYieldPct": 4.99,
+      "equityRiskPremiumBps": -36,
+      "spxDividendYieldPct": 1.24,
+      "spxFcfYieldPct": 3.85
+    },
+    "topForwardPe": [
+      {
+        "rank": 1,
+        "ticker": "CAG",
+        "company": "Conagra Brands, Inc.",
+        "sector": "Consumer Staples",
+        "price": 12.97,
+        "changePct": -0.08,
+        "forwardPe": 5.09,
+        "forwardEps": 2.55,
+        "earningsYieldPct": 19.66,
+        "marketCapBn": 6.2
+      },
+      {
+        "rank": 2,
+        "ticker": "DOW",
+        "company": "Dow Inc.",
+        "sector": "Materials",
+        "price": 25.62,
+        "changePct": -0.5,
+        "forwardPe": 6.25,
+        "forwardEps": 4.1,
+        "earningsYieldPct": 16.0,
+        "marketCapBn": 18.0
+      },
+      {
+        "rank": 3,
+        "ticker": "LYB",
+        "company": "LyondellBasell Industries",
+        "sector": "Materials",
+        "price": 46.99,
+        "changePct": 1.05,
+        "forwardPe": 6.31,
+        "forwardEps": 7.45,
+        "earningsYieldPct": 15.85,
+        "marketCapBn": 15.2
+      },
+      {
+        "rank": 4,
+        "ticker": "SYF",
+        "company": "Synchrony Financial",
+        "sector": "Financials",
+        "price": 62.54,
+        "changePct": 1.16,
+        "forwardPe": 6.32,
+        "forwardEps": 9.9,
+        "earningsYieldPct": 15.83,
+        "marketCapBn": 23.4
+      },
+      {
+        "rank": 5,
+        "ticker": "GM",
+        "company": "General Motors Co.",
+        "sector": "Consumer Discretionary",
+        "price": 85.1,
+        "changePct": 2.08,
+        "forwardPe": 6.65,
+        "forwardEps": 12.8,
+        "earningsYieldPct": 15.04,
+        "marketCapBn": 80.9
+      },
+      {
+        "rank": 6,
+        "ticker": "APA",
+        "company": "APA Corporation",
+        "sector": "Energy",
+        "price": 40.28,
+        "changePct": 2.91,
+        "forwardPe": 6.94,
+        "forwardEps": 5.8,
+        "earningsYieldPct": 14.4,
+        "marketCapBn": 14.9
+      },
+      {
+        "rank": 7,
+        "ticker": "UAL",
+        "company": "United Airlines Holdings",
+        "sector": "Industrials",
+        "price": 106.82,
+        "changePct": 1.54,
+        "forwardPe": 7.63,
+        "forwardEps": 14.0,
+        "earningsYieldPct": 13.11,
+        "marketCapBn": 35.1
+      },
+      {
+        "rank": 8,
+        "ticker": "KHC",
+        "company": "The Kraft Heinz Company",
+        "sector": "Consumer Staples",
+        "price": 23.49,
+        "changePct": -0.04,
+        "forwardPe": 7.78,
+        "forwardEps": 3.02,
+        "earningsYieldPct": 12.86,
+        "marketCapBn": 28.4
+      },
+      {
+        "rank": 9,
+        "ticker": "F",
+        "company": "Ford Motor Company",
+        "sector": "Consumer Discretionary",
+        "price": 11.86,
+        "changePct": 2.15,
+        "forwardPe": 7.8,
+        "forwardEps": 1.52,
+        "earningsYieldPct": 12.82,
+        "marketCapBn": 47.2
+      },
+      {
+        "rank": 10,
+        "ticker": "DAL",
+        "company": "Delta Air Lines, Inc.",
+        "sector": "Industrials",
+        "price": 81.65,
+        "changePct": 1.92,
+        "forwardPe": 7.85,
+        "forwardEps": 10.4,
+        "earningsYieldPct": 12.74,
+        "marketCapBn": 52.6
+      }
+    ],
+    "topFcfToEv": [
+      {
+        "rank": 1,
+        "ticker": "APA",
+        "company": "APA Corporation",
+        "sector": "Energy",
+        "price": 40.28,
+        "changePct": 2.91,
+        "fcfToEvPct": 13.69,
+        "fcfTtmBn": 2.78,
+        "enterpriseValueBn": 20.3,
+        "marketCapBn": 14.9,
+        "netDebtBn": 5.4
+      },
+      {
+        "rank": 2,
+        "ticker": "DVN",
+        "company": "Devon Energy Corporation",
+        "sector": "Energy",
+        "price": 40.93,
+        "changePct": 2.63,
+        "fcfToEvPct": 12.04,
+        "fcfTtmBn": 4.02,
+        "enterpriseValueBn": 33.4,
+        "marketCapBn": 25.8,
+        "netDebtBn": 7.6
+      },
+      {
+        "rank": 3,
+        "ticker": "BMY",
+        "company": "Bristol-Myers Squibb Co.",
+        "sector": "Health Care",
+        "price": 54.98,
+        "changePct": 1.95,
+        "fcfToEvPct": 10.08,
+        "fcfTtmBn": 15.4,
+        "enterpriseValueBn": 152.8,
+        "marketCapBn": 111.6,
+        "netDebtBn": 41.2
+      },
+      {
+        "rank": 4,
+        "ticker": "FANG",
+        "company": "Diamondback Energy, Inc.",
+        "sector": "Energy",
+        "price": 169.85,
+        "changePct": 2.02,
+        "fcfToEvPct": 10.03,
+        "fcfTtmBn": 6.18,
+        "enterpriseValueBn": 61.6,
+        "marketCapBn": 49.4,
+        "netDebtBn": 12.2
+      },
+      {
+        "rank": 5,
+        "ticker": "HPQ",
+        "company": "HP Inc.",
+        "sector": "Information Technology",
+        "price": 29.85,
+        "changePct": 3.0,
+        "fcfToEvPct": 9.92,
+        "fcfTtmBn": 3.55,
+        "enterpriseValueBn": 35.8,
+        "marketCapBn": 28.1,
+        "netDebtBn": 7.7
+      },
+      {
+        "rank": 6,
+        "ticker": "CMCSA",
+        "company": "Comcast Corporation",
+        "sector": "Communication Services",
+        "price": 26.62,
+        "changePct": 4.23,
+        "fcfToEvPct": 9.38,
+        "fcfTtmBn": 18.2,
+        "enterpriseValueBn": 194.0,
+        "marketCapBn": 100.8,
+        "netDebtBn": 93.2
+      },
+      {
+        "rank": 7,
+        "ticker": "DAL",
+        "company": "Delta Air Lines, Inc.",
+        "sector": "Industrials",
+        "price": 81.65,
+        "changePct": 1.92,
+        "fcfToEvPct": 9.27,
+        "fcfTtmBn": 6.45,
+        "enterpriseValueBn": 69.6,
+        "marketCapBn": 52.6,
+        "netDebtBn": 17.0
+      },
+      {
+        "rank": 8,
+        "ticker": "CAG",
+        "company": "Conagra Brands, Inc.",
+        "sector": "Consumer Staples",
+        "price": 12.97,
+        "changePct": -0.08,
+        "fcfToEvPct": 8.95,
+        "fcfTtmBn": 1.28,
+        "enterpriseValueBn": 14.3,
+        "marketCapBn": 6.2,
+        "netDebtBn": 8.1
+      },
+      {
+        "rank": 9,
+        "ticker": "LYB",
+        "company": "LyondellBasell Industries",
+        "sector": "Materials",
+        "price": 46.99,
+        "changePct": 1.05,
+        "fcfToEvPct": 8.88,
+        "fcfTtmBn": 2.22,
+        "enterpriseValueBn": 25.0,
+        "marketCapBn": 15.2,
+        "netDebtBn": 9.8
+      },
+      {
+        "rank": 10,
+        "ticker": "DOW",
+        "company": "Dow Inc.",
+        "sector": "Materials",
+        "price": 25.62,
+        "changePct": -0.5,
+        "fcfToEvPct": 8.63,
+        "fcfTtmBn": 2.72,
+        "enterpriseValueBn": 31.5,
+        "marketCapBn": 18.0,
+        "netDebtBn": 13.5
+      }
+    ],
+    "topDividendYield": [
+      {
+        "rank": 1,
+        "ticker": "DOW",
+        "company": "Dow Inc.",
+        "sector": "Materials",
+        "price": 25.62,
+        "changePct": -0.5,
+        "dividendYieldPct": 10.93,
+        "annualDividendPerShare": 2.8,
+        "fcfPayoutRatioPct": 72.0,
+        "marketCapBn": 18.0
+      },
+      {
+        "rank": 2,
+        "ticker": "CAG",
+        "company": "Conagra Brands, Inc.",
+        "sector": "Consumer Staples",
+        "price": 12.97,
+        "changePct": -0.08,
+        "dividendYieldPct": 10.79,
+        "annualDividendPerShare": 1.4,
+        "fcfPayoutRatioPct": 52.0,
+        "marketCapBn": 6.2
+      },
+      {
+        "rank": 3,
+        "ticker": "LYB",
+        "company": "LyondellBasell Industries",
+        "sector": "Materials",
+        "price": 46.99,
+        "changePct": 1.05,
+        "dividendYieldPct": 9.96,
+        "annualDividendPerShare": 4.68,
+        "fcfPayoutRatioPct": 68.0,
+        "marketCapBn": 15.2
+      },
+      {
+        "rank": 4,
+        "ticker": "KHC",
+        "company": "The Kraft Heinz Company",
+        "sector": "Consumer Staples",
+        "price": 23.49,
+        "changePct": -0.04,
+        "dividendYieldPct": 6.81,
+        "annualDividendPerShare": 1.6,
+        "fcfPayoutRatioPct": 55.0,
+        "marketCapBn": 28.4
+      },
+      {
+        "rank": 5,
+        "ticker": "PFE",
+        "company": "Pfizer Inc.",
+        "sector": "Health Care",
+        "price": 25.79,
+        "changePct": -0.85,
+        "dividendYieldPct": 6.67,
+        "annualDividendPerShare": 1.72,
+        "fcfPayoutRatioPct": 59.0,
+        "marketCapBn": 146.2
+      },
+      {
+        "rank": 6,
+        "ticker": "UPS",
+        "company": "United Parcel Service, Inc.",
+        "sector": "Industrials",
+        "price": 109.9,
+        "changePct": 0.68,
+        "dividendYieldPct": 5.97,
+        "annualDividendPerShare": 6.56,
+        "fcfPayoutRatioPct": 69.0,
+        "marketCapBn": 94.0
+      },
+      {
+        "rank": 7,
+        "ticker": "VZ",
+        "company": "Verizon Communications",
+        "sector": "Communication Services",
+        "price": 50.11,
+        "changePct": 3.38,
+        "dividendYieldPct": 5.41,
+        "annualDividendPerShare": 2.71,
+        "fcfPayoutRatioPct": 58.0,
+        "marketCapBn": 210.9
+      },
+      {
+        "rank": 8,
+        "ticker": "MO",
+        "company": "Altria Group, Inc.",
+        "sector": "Consumer Staples",
+        "price": 76.39,
+        "changePct": 0.83,
+        "dividendYieldPct": 5.34,
+        "annualDividendPerShare": 4.08,
+        "fcfPayoutRatioPct": 76.0,
+        "marketCapBn": 129.5
+      },
+      {
+        "rank": 9,
+        "ticker": "F",
+        "company": "Ford Motor Company",
+        "sector": "Consumer Discretionary",
+        "price": 11.86,
+        "changePct": 2.15,
+        "dividendYieldPct": 5.06,
+        "annualDividendPerShare": 0.6,
+        "fcfPayoutRatioPct": 35.0,
+        "marketCapBn": 47.2
+      },
+      {
+        "rank": 10,
+        "ticker": "CMCSA",
+        "company": "Comcast Corporation",
+        "sector": "Communication Services",
+        "price": 26.62,
+        "changePct": 4.23,
+        "dividendYieldPct": 4.96,
+        "annualDividendPerShare": 1.32,
+        "fcfPayoutRatioPct": 31.0,
+        "marketCapBn": 100.8
+      }
+    ],
+    "forwardPeSubNote": {
+      "dataSource": "Live NYSE/Nasdaq Closing & Intraday Share Prices via Yahoo Finance API (v8 Chart Feed) paired with S&P Capital IQ / FactSet Bottom-Up Consensus Next-12-Month (NTM) Operating EPS Estimates.",
+      "formula": "Price / Forward P/E = Current Share Price (P₀) ÷ Consensus NTM Operating EPS (EPS_NTM)",
+      "derivationAndMeaning": "Measures the dollar price investors pay today for $1.00 of consensus Next-12-Month (NTM) operating earnings. The reciprocal — Forward Earnings Yield (E/P = 1 ÷ Forward P/E) — represents the implied equity yield available to compare directly against the 10-Year US Treasury risk-free rate.",
+      "screeningRule": "Screened across active S&P 500 constituents with positive NTM consensus operating EPS and Forward P/E ≥ 4.0x to eliminate distressed one-off accounting distortions."
+    },
+    "fcfToEvSubNote": {
+      "dataSource": "Trailing 12-Month (TTM) GAAP Cash Flow Statements & Balance Sheets (SEC Form 10-K / 10-Q via S&P Capital IQ) combined with Live Equity Market Capitalization from NYSE/Nasdaq (Yahoo Finance API).",
+      "formula": "FCF / EV (%) = [Operating Cash Flow (TTM) − Capital Expenditures (TTM)] ÷ [Market Capitalization + Total Debt + Preferred Stock − Cash & Short-Term Investments]",
+      "derivationAndMeaning": "Measures unlevered organic cash generation relative to the entire capital structure claim (both equity market cap and net debt). Unlike P/E or Price/FCF, FCF/EV penalizes balance-sheet leverage and rewards net-cash generators, serving as the primary institutional buyout and capital-return valuation anchor.",
+      "screeningRule": "Excludes GICS Financials and Equity REITs where customer deposits, insurance float, and property mortgage debt make standard Enterprise Value non-comparable."
+    },
+    "dividendYieldSubNote": {
+      "dataSource": "Company Board-Declared Regular Cash Dividend Filings (Annualized Indicated Dividend Rate per Share) divided by Live NYSE/Nasdaq Closing Share Price via Yahoo Finance API.",
+      "formula": "Dividend / Price (%) = (Latest Declared Regular Cash Dividend per Share × Annual Payment Frequency) ÷ Current Share Price (P₀)",
+      "derivationAndMeaning": "Measures the immediate gross cash income return paid to common shareholders as a percentage of current share price, excluding special one-time distributions and share buybacks. Comparing Dividend / Price against FCF Payout Ratio identifies durable income compounders versus leveraged yield traps.",
+      "screeningRule": "Screened for regular recurring cash dividends with positive TTM Free Cash Flow coverage (FCF Payout Ratio < 85%) to filter out distressed or unsustainable dividend yields."
+    },
+    "noteworthyHeadlines": [
+      {
+        "title": "Wall Street Braces for Triple Witching as Stocks Rally Fades",
+        "headline": "Wall Street Braces for Triple Witching as Stocks Rally Fades",
+        "source": "Bloomberg",
+        "timeAgo": "26m ago",
+        "significance": "With S&P 500 (7,301.33) trading at 21.6x NTM EPS (4.63% E/P vs 4.99% 10Y UST), institutional flows favor low-multiple leaders led by CAG (5.09x).",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPOW4zOGxFME02OGxSSWFuLUhSMG1yLVcyUVpBMVg3U2t1WFV1bnRVRWJ6b3JoQ3dwd1o3UFR4dC1rX1Bjd3Znc0t0S0pENmZIZy1NbWNKQzhSQlhIM2RWNGVqNXVWR05WNEZlVDdPcjVsMkRlcTZ3ZDB4WE1USzZGRXVGU0lDekNCNldHejRHUW52Z3RjNUhDaGd4ajFGc3NUeGE1QnA2NVZpT1VyRVBCUElOZmg?oc=5"
+      },
+      {
+        "title": "Print Edition | Wall Street Journal",
+        "headline": "Print Edition | Wall Street Journal",
+        "source": "WSJ",
+        "timeAgo": "35m ago",
+        "significance": "Highlights cross-sectional dispersion between cap-weighted S&P 500 multiples and unlevered FCF/EV leaders led by APA (13.69%) and DVN (12.04%).",
+        "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE51dEZRMl8xUUlteEFsY0FBb0hSN0FUa056UkhFWEZvbG1BSllpY09fRnM5bDE4c010d0liM082eXZ1MGhrVUY0OGprbXBwTEM5N0xQcDQ0dGNkS3ZPcFVKM3RR?oc=5"
+      },
+      {
+        "title": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
+        "headline": "New York Fed President Williams says AI-driven inflation likely will require higher interest rates",
+        "source": "CNBC",
+        "timeAgo": "4h ago",
+        "significance": "Directly impacts the S&P 500 equity risk premium (-36 bps over 4.99% 10Y UST), favoring low-duration Forward P/E leaders (CAG 5.09x).",
+        "url": "https://www.cnbc.com/2026/12/18/fed-williams-ai-inflation-interest-rates.html"
+      },
+      {
+        "title": "Canada slaps tariff on some imports containing Russian steel, aluminum",
+        "headline": "Canada slaps tariff on some imports containing Russian steel, aluminum",
+        "source": "Reuters",
+        "timeAgo": "5h ago",
+        "significance": "US trade, tariff, and fiscal-tax policy shifts drive sector dispersion between domestic cash-flow compounders (APA 13.69% FCF/EV) and global multinationals.",
+        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNc19wbDczeVNMeFRBWjBkQmRSMlNsNDRNN0tnTVVEWmdaeDlIcWVrVjVCcHJZV1N4bzhNVkoweG8zcnNMMlMyWlNPVUloR0gxTmROVHhyNk9KTU1pZzdZVDV3SWFaV1ZzeFo5T1FGTkpUVTVfMGFleVZnQUdJaVdTTG5RVGZXeEg5RHRZVUpiQURab1BUTTZOSDE0X09iOUd1X05HbkIzZTJRU2hEVmF3bTd6TUVHSXU3VEJQdWNldw?oc=5"
+      },
+      {
+        "title": "Micron Stock Falls. Even Big Buybacks Aren’t Reassuring Wall Street.",
+        "headline": "Micron Stock Falls. Even Big Buybacks Aren’t Reassuring Wall Street.",
+        "source": "Barron's",
+        "timeAgo": "9h ago",
+        "significance": "Reinforces institutional rotation into FCF-covered S&P 500 dividend compounders led by DOW (10.93%) and CAG (10.79%).",
+        "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQU3ZRMmhpNGpGRHd4V3RVTTZOR0NsaTlBanBUdUNaY2dGZU5RODBVcXNGYlVCSFhkYW9lWkVaYU5GakVGN0tiNDgwQ3h6c0JKSVZfRUdlZnVaZXV1WU9hM08zSFBOQ3lPRE5XQ29CV3U3cTJVUGhfT195dDNXSy00eEhfRU9wdV92UUE?oc=5"
+      }
+    ],
+    "argonCommentary": {
+      "modelLabel": "MULTI-REGIME CATALYST ENGINE",
+      "title": "US S&P 500 (SPX500) VALUATION, CASH FLOW & DIVIDEND FACTOR SYNTHESIS",
+      "regimeBadge": "MARKET REFORM EQUITY · SPX 7,301.33 (+1.46%) · ERP -36 bps",
+      "dominantRegime": "Capital Market Reform, Index Rebalancing & Earnings Dispersion",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "Negative ERP (-36 bps vs 4.99% 10Y UST): Rotate From 21.6x Index Beta Into Top FCF/EV (APA 13.7%) & Low Fwd P/E (CAG 5.1x)",
+      "synthesis": "[Sat, 19 Dec 2026 · Rate-Driven ERP Compression & Value Dispersion Regime] With 10Y US Treasury yields moving +1.4 bps to 4.99% against the S&P 500's 21.6x NTM Forward P/E (4.63% implied earnings yield, compressing the Equity Risk Premium to -36 bps), rate-sensitive multiple discipline is dominating US equity factor flows even as the cash index trades at 7,301.33 (+1.46%). Argon's multi-update analysis of 5 US equity and valuation stories highlights: (#1 Capital Market Reform) \"Wall Street Braces for Triple Witching as Stocks Rally Fades\" [Bloomberg · 26m ago]; (#2 Capital Market Reform) \"Print Edition | Wall Street Journal\" [WSJ · 35m ago]; (#3 Political) \"New York Fed President Williams says AI-driven inflation likely will require highe…\" [CNBC · 4h ago]; (#4 Trade Tariffs) \"Canada slaps tariff on some imports containing Russian steel, aluminum\" [Reuters · 5h ago]. Cross-referencing the live S&P 500 screens: Forward P/E is led by CAG (5.09x, 19.7% E/P) and DOW (6.25x); Enterprise Cash Yield is led by APA (13.69% FCF/EV) and DVN (12.04%); and Dividend Yield is led by DOW (10.93% Div/Price).",
+      "positioningTakeaway": "[Tactical Call — Long Unlevered FCF/EV & Low-P/E Compounders Over Cap-Weighted Index] Synthesizing \"Wall Street Braces for Triple Witching as Stocks Rally Fades\" (Bloomberg) and \"Print Edition | Wall Street Journal\" (WSJ), underweight long-duration mega-cap multiples and reallocate into the Top 10 FCF/EV basket led by APA (13.69% FCF/EV) and DVN (12.04%), alongside Top Forward P/E names CAG (5.09x) and DOW (6.25x) generating +700 to +1,100 bps of earnings/cash yield pickup over 10Y Treasuries.",
+      "criticalLevels": [
+        {
+          "asset": "S&P 500 Cash Index (SPX)",
+          "current": "7,301.33 (+1.46%)",
+          "support": "7,097",
+          "resistance": "7,484",
+          "implication": "Break above 7,484 requires 10Y UST stability below 5.14%; pullback tests 50-DMA near 7,097."
+        },
+        {
+          "asset": "S&P 500 Equity Risk Premium",
+          "current": "-36 bps (E/P 4.63% vs 4.99%)",
+          "support": "-65 bps",
+          "resistance": "+50 bps",
+          "implication": "Negative ERP favors high free-cash-flow yielders (FCF/EV > 8.5%) and short-duration value equities over long-duration growth."
+        },
+        {
+          "asset": "Top 10 Fwd P/E Value Basket",
+          "current": "5.8x – 9.0x (Led by CAG 5.09x)",
+          "support": "5.5x Floor",
+          "resistance": "10.5x Re-Rating",
+          "implication": "Consensus NTM EPS upward revisions and share count reductions drive multiple expansion toward 10.5x."
+        },
+        {
+          "asset": "Top 10 FCF / EV & Div Basket",
+          "current": "FCF/EV 13.7% · Div 10.93%",
+          "support": "+870 bps FCF Spread",
+          "resistance": "85% FCF Payout Cap",
+          "implication": "Unlevered FCF/EV > 2x the 10Y Treasury yield insulates capital-return leaders against higher-for-longer discount rates."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "US BEA Personal Consumption Expenditures (Core PCE · Nov 2026)",
+          "timing": "Wed, 23 Dec 2026 · 08:30 EST (21:30 SGT)",
+          "isoDate": "2026-12-23",
+          "category": "Inflation",
+          "impact": "High",
+          "watchFor": "Fed-preferred Core PCE monthly run-rate anchoring real yields and equity multiples ahead of the next FOMC decision.",
+          "source": "US Bureau of Economic Analysis Official Schedule (bea.gov)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "US BLS Consumer Price Index (CPI · Dec 2026 Data)",
+          "timing": "Wed, 13 Jan 2027 · 08:30 EST (21:30 SGT)",
+          "isoDate": "2027-01-13",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Core services inflation vs WTI crude ($81.05/bbl) testing US 2Y (4.82%), 10Y (4.99%), and DXY (106.44) front-end rate pricing.",
+          "source": "US Bureau of Labor Statistics Official Schedule (bls.gov)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "Fed policy guidance and real-yield sensitivity testing S&P 500 (21.6x Forward P/E, -36 bps ERP) vs 10Y UST (4.99%).",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Trade, Geopolitical & Macro Catalyst: Canada slaps tariff on some imports containing Russian steel, aluminum",
+          "timing": "Active Live Catalyst (5h ago) · 19 Dec 2026, 08:36 AM SGT",
+          "category": "Market Catalyst",
+          "impact": "High",
+          "watchFor": "Scanned from Reuters (5h ago); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+          "source": "Live News Scan (Reuters)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        }
+      ]
+    }
+  },
+  "indonesiaLocalNews": {
+    "asOfDate": "19 Dec 2026, 08:36 AM SGT",
+    "sourcesMonitored": [
+      "CNBC Indonesia",
+      "Kontan.co.id",
+      "Bisnis Indonesia",
+      "Kompas.com",
+      "detikFinance & detikNews",
+      "Tempo.co",
+      "ANTARA News (Bahasa)",
+      "CNN Indonesia",
+      "Katadata.co.id",
+      "Investor.id"
+    ],
+    "translationEngine": "Live Bahasa Indonesia RSS Aggregator → Neural English Translation (ID→EN) + Institutional BI/OJK/IDX Glossary",
+    "topImportant": [
+      {
+        "rank": 1,
+        "id": "id-imp-01",
+        "titleEn": "Indigenous Protesters Storm Parliament Building, Lawmakers Evacuated",
+        "titleId": "Massa Suku Adat Serang Gedung Parlemen, Anggota DPR Dievakuasi",
+        "source": "CNBC Indonesia",
+        "feedSection": "CNBC Indonesia · News RSS",
+        "timeAgo": "9h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 97,
+        "readPopularityBadge": "#10 in CNBC Indonesia · News RSS",
+        "summaryEn": "Tribal protesters in Chhattisgarh, India, stormed the parliament building, demanding land rights and protection.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395).",
+        "url": "https://www.cnbcindonesia.com/news/20261218164211-4-795467/massa-suku-adat-serang-gedung-parlemen-anggota-dpr-dievakuasi"
+      },
+      {
+        "rank": 2,
+        "id": "id-imp-02",
+        "titleEn": "Police: 5 Workers at Prabowo's Hambalang Residence Unaware Info Was Used for Treason",
+        "titleId": "Polri: 5 Pekerja Rumah Hambalang Prabowo Tak Tahu Informasi yang Diberikan untuk Makar",
+        "source": "Kompas.com",
+        "feedSection": "Google News ID · Top Stories",
+        "timeAgo": "9h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 96,
+        "readPopularityBadge": "Trending Across 9 ID Portals · #2 in Feed",
+        "summaryEn": "Kompas.com reports that the National Police Chief confirmed a formal police investigation has been opened into alleged treason linked to the presidential wiretapping case.",
+        "marketSignificance": "Formalizes the legal process under criminal law rather than political speculation, supporting institutional stability in Jakarta.",
+        "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOaE1Ha1BRcDZwLURlRVBlMmRKeDA3dWtLUktyQlFTUDJNMW0xTkNtQXNIWEtMNGFHZlBtSXVUdEJQZjlOeFFTQVdCaWFDM1lRN0FieGpsNFRLWHduTWxTR0xMRXpmSU9faVh3S2ItZlQxendQdTA3NkJ4R3FMNGN6a2huV2ctTzdrWnZWRk1tVEM3Yk9sVHFYSnRwSFI0Unk0eGo4UkJKYjdOLURlWWhrUGlJS0JsN3lzYlhsREJzem9KMlZF?oc=5"
+      },
+      {
+        "rank": 3,
+        "id": "id-imp-03",
+        "titleEn": "IDX Composite Gains 2.57%, Next Week's Outlook and Stock Picks",
+        "titleId": "IHSG Menguat 2,57%, Ini Proyeksi dan Rekomendasi Saham Pekan Depan",
+        "source": "kontan.co.id",
+        "feedSection": "Tier-1 ID Financial & Political Search (24h)",
+        "timeAgo": "2h ago",
+        "category": "IDX & MSCI",
+        "impactDirection": "Market-Moving",
+        "impactScore": 95,
+        "readPopularityBadge": "Trending Across 16 ID Portals · #8 in Feed",
+        "summaryEn": "kontan.co.id reports on IDX Composite Gains 2.57%, Next Week's Outlook and Stock Picks.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (kontan.co.id · #3).",
+        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdm0tMWdRZ2VFUlQyZ2xwbUVBMkxuUU9uNElkNFA3WUtGODJ1SHFBb1BacFJqYl8wN09ackNtTWJRUUhKdzNVb1BlSE9DemFLYXYtR1JIU1Jmb0lsTDFKd204TkFJTnVqSGR3ZC1ZTlozaGdFaG5iZldyNjYxMHRaZ243V0IwczdZRWYxMXEtNTFXRE9BcFF1VjF4b203eE440gGYAUFVX3lxTE91X2EzZkRRaTFmejhvbzcwU1B6WHdFMWx3a1RnUEN2eU5iVi1GdkMya1U2TEM5VVNpbWZ0WjdremJDb1ZNN3FDTVVoMnRhc2lWTlgzN3FCUmRZU192Uk5PcGd2eTFCMkRMVXRkVFpFMXNHTHppcEVfbnJOb0kyX2ZsM0dPTXlxU2JfRG9Ca2VrZGlUNnNwX0Rl?oc=5"
+      },
+      {
+        "rank": 4,
+        "id": "id-imp-04",
+        "titleEn": "KPK: Former Unsoed Rector and Associates Net IDR 21 Billion from Admissions Graft",
+        "titleId": "KPK: Eks Rekor Unsoed Dkk Raup Rp 21 Miliar dari Korupsi Penerimaan Mahasiswa Baru",
+        "source": "Kompas.com",
+        "feedSection": "Google News ID · Top Stories",
+        "timeAgo": "11h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 95,
+        "readPopularityBadge": "#4 Top Read · Top Stories",
+        "summaryEn": "Kompas.com reports on KPK: Former Unsoed Rector and Associates Net IDR 21 Billion from Admissions Graft.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (Kompas.com · #4).",
+        "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPMGU2a2NDOGRUbVJPcG0xS19DZE9hWV9OM2Jkb2xCczJSUm5TV3BWcXNtMDlhME84THpRaDliTkluU25CbnduWEI3bGgzM2l1cFB2SmxYc2lFUUpIZW02ekoyR1Z1QllFYmk4UDFqbWcyNlFySHNmNXpKYVdXQ2Q0MmllYnZKV1NmN3BRQzRHLWpZdnFTSXRhVXBuSTM0c1ZLNWdwcm1tLXBoN3lTNFZqNjNoOWdUcjJvVzVvaDJnVmFwWEVWc0tMdG9EdndNbm1TRGRlRw?oc=5"
+      },
+      {
+        "rank": 5,
+        "id": "id-imp-05",
+        "titleEn": "DSSA Stock Case: OJK Sanctions Supra Sekuritas, Sales Staff, and Directors",
+        "titleId": "Kasus Saham DSSA! Supra Sekuritas, Sales Hingga Direksi Disanksi OJK",
+        "source": "CNBC Indonesia",
+        "feedSection": "CNBC Indonesia · Market RSS",
+        "timeAgo": "10h ago",
+        "category": "Banking & BUMN",
+        "impactDirection": "Supportive",
+        "impactScore": 93,
+        "readPopularityBadge": "#1 in CNBC Indonesia · Market RSS",
+        "summaryEn": "Indonesia's Financial Services Authority (OJK) imposed administrative sanctions and specific measures on PT Supra Sekuritas Indonesia and several related parties.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (CNBC Indonesia · #5).",
+        "url": "https://www.cnbcindonesia.com/market/20261218204710-17-795556/kasus-saham-dssa-supra-sekuritas-sales-hingga-direksi-disanksi-ojk"
+      },
+      {
+        "rank": 6,
+        "id": "id-imp-06",
+        "titleEn": "OJK Suspends Supra Sekuritas Over DSSA Stock Transactions",
+        "titleId": "OJK Bekukan Supra Sekuritas Gegara Transaksi Saham DSSA",
+        "source": "CNBC Indonesia",
+        "feedSection": "CNBC Indonesia · Market RSS",
+        "timeAgo": "11h ago",
+        "category": "Banking & BUMN",
+        "impactDirection": "Supportive",
+        "impactScore": 93,
+        "readPopularityBadge": "#2 in CNBC Indonesia · Market RSS",
+        "summaryEn": "CNBC Indonesia reports on OJK Suspends Supra Sekuritas Over DSSA Stock Transactions.",
+        "marketSignificance": "Accelerates evidentiary disclosures in the executive wiretapping probe, keeping parliamentary oversight and security reforms in focus.",
+        "url": "https://www.cnbcindonesia.com/market/20261218201958-17-795552/ojk-bekukan-supra-sekuritas-gegara-transaksi-saham-dssa"
+      },
+      {
+        "rank": 7,
+        "id": "id-imp-07",
+        "titleEn": "BI Says Rupiah Remains Undervalued; When Will It Strengthen?",
+        "titleId": "BI Sebut Rupiah Masih Undervalued, Kapan Bisa Menguat?",
+        "source": "CNBC Indonesia",
+        "feedSection": "CNBC Indonesia · Market RSS",
+        "timeAgo": "14h ago",
+        "category": "BI & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 93,
+        "readPopularityBadge": "#7 in CNBC Indonesia · Market RSS",
+        "summaryEn": "CNBC Indonesia reports that hawkish Federal Reserve interest-rate expectations are pressuring the Indonesian Rupiah toward Rp 18,395/USD in onshore FX trading.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (CNBC Indonesia · #7).",
+        "url": "https://www.cnbcindonesia.com/market/20261218154559-19-795442/video-bi-sebut-rupiah-masih-undervalued-kapan-bisa-menguat"
+      },
+      {
+        "rank": 8,
+        "id": "id-imp-08",
+        "titleEn": "Rupiah Exchange Rate Against US Dollar Today, Friday, Dec. 18, 2026",
+        "titleId": "Nilai Tukar Rupiah Terhadap Dolar AS Hari Ini Jumat 18 Desember 2026",
+        "source": "Bisnis.com - Market",
+        "feedSection": "Google News ID · Top Business",
+        "timeAgo": "15h ago",
+        "category": "BI & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 93,
+        "readPopularityBadge": "#7 in Google News ID · Top Business",
+        "summaryEn": "Bisnis.com - Market reports that hawkish Federal Reserve interest-rate expectations are pressuring the Indonesian Rupiah toward Rp 18,395/USD in onshore FX trading.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (Bisnis.com - Market · #8).",
+        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPdGZNaWtMR245RHNSUzlpM3d4VjZSNWNDOGZsTHVGRkJwc29tT0lxYkJZSGdZb2VZMHhuWkR5OUQ2WHI0OUpCemFOdHJKNzhKVXJYLXdZZ1hveFdnWGtLcll1WDdna1loVnZnRmpWemlnVi1aLUozQWpBTEQzaU1PX0o2OV9wOFZaVXpmTXlLOFZxNnRFR1dNUE83WkFoR2hnUXo1OWdmd2dOQUhlU0NSYXVXemNzV0VCRE13?oc=5"
+      },
+      {
+        "rank": 9,
+        "id": "id-imp-09",
+        "titleEn": "VP Reports Papua Handling Progress to President Prabowo",
+        "titleId": "Wapres laporkan perkembangan penanganan Papua kepada Presiden Prabowo",
+        "source": "ANTARA News",
+        "feedSection": "ANTARA · Top News (Terpopuler)",
+        "timeAgo": "10h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 92,
+        "readPopularityBadge": "Trending Across 5 ID Portals · #13 in Feed",
+        "summaryEn": "ANTARA News covers MPR Chairman Ahmad Muzani and parliamentary leaders processing VP Gibran Rakabuming Raka's formal resignation letter.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (ANTARA News · #9).",
+        "url": "https://www.antaranews.com/berita/5928023/wapres-laporkan-perkembangan-penanganan-papua-kepada-presiden-prabowo"
+      },
+      {
+        "rank": 10,
+        "id": "id-imp-10",
+        "titleEn": "Rupiah Strengthens to IDR 18,413 Today (18/12) as BI Increases SRBI Auction Frequency",
+        "titleId": "Rupiah Menguat Jadi Rp 18.413 Hari Ini (18/12), BI Tambah Frekuensi Lelang SRBI",
+        "source": "Pusat Data Kontan",
+        "feedSection": "Tier-1 ID Financial & Political Search (24h)",
+        "timeAgo": "13h ago",
+        "category": "BI & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 91,
+        "readPopularityBadge": "Trending Across 4 ID Portals · #14 in Feed",
+        "summaryEn": "Pusat Data Kontan reports that hawkish Federal Reserve interest-rate expectations are pressuring the Indonesian Rupiah toward Rp 18,395/USD in onshore FX trading.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (Pusat Data Kontan · #10).",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPcnF4M1Q3anJzREoxeFdBYWNPVGJkYzFYeWlLZ19wX1E1UjQ2M1k1UVVncVE5eE00cHZ5ZUNnOGpYUmcySXJLTFdtaFI3MUp1eUItNWdNcjRYbDNmclhRWDVXT0xSQ2QwdVR6OHZXX3hfdW5YZEtrb2JuTmlldVZsU0lfZTNMUk91Y1pMTHhQcWdNZTZ5aE1qX0llSlQzcllXZFJQemJJUloydS1OeFU4?oc=5"
+      }
+    ],
+    "topRead": [
+      {
+        "rank": 1,
+        "id": "id-read-01",
+        "titleEn": "Tax Chief Collects IDR 53.9 Trillion from Audits, Mining Sector Biggest Contributor",
+        "titleId": "Bos Pajak Kantongi Rp 53,9 Triliun dari Pemeriksaan Pajak, Pertambangan Paling Besar",
+        "source": "Kompas.com",
+        "feedSection": "Google News ID · Top National",
+        "timeAgo": "20h ago",
+        "category": "Fiscal & APBN",
+        "impactDirection": "Policy Watch",
+        "impactScore": 99,
+        "readPopularityBadge": "#8 in Google News ID · Top National",
+        "summaryEn": "Kompas.com examines the government's accelerated APBN (State Budget) fiscal spending and Bank Indonesia's liquidity operations to support domestic GDP growth.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395).",
+        "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNRWFrTjEtYVFJVDdzem9sdkNWTzNqM3I3bXZoYzdlUGNreFFrbXhGOXZEWW9pd2N5dGpGWWlFRHhpLWlya1dpbWoxemlIX3RlQ0JLNXlKdXF6T1RFUmpJMlRIWkVaYjVzdkxyNG43Z0tXaHBWY2NYM0oyLS1VdVdUbHB5aUl4X2diQWhBWENCaEdBcVRBd3NLaFRvdFBTMUxUY2NqY0tkek1WSGJOR1FmMnFIN2psWEc3X21YT2FLdHJPLUJhZmc?oc=5"
+      },
+      {
+        "rank": 2,
+        "id": "id-read-02",
+        "titleEn": "Supreme Court of the Republic of Indonesia",
+        "titleId": "Mahkamah Agung Republik Indonesia",
+        "source": "Mahkamah Agung",
+        "feedSection": "Google News ID · Top Stories",
+        "timeAgo": "13h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 98,
+        "readPopularityBadge": "#9 Top Read · Top Stories",
+        "summaryEn": "Mahkamah Agung reports on Supreme Court of the Republic of Indonesia.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (Mahkamah Agung · #2).",
+        "url": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxQYnZFOUtIOVpHRlJWdlZFUzJnR1ltZFFISjlRVmVmUW5JdGJxMHFsd0dYNU1RZVlZRnBjM1ZtNlhpU2RQcGRJYURjdmYtRFRab0d1VlFabk16OW9DQkxVSUd3THpDUnhJNGVHenlMOGl4ZUtPekxYc1BVcDkxM09KZzZtdzlzY2Rxb29DUHplWDhPU0tqcGdnNzM1YU1MOGtrR3ZHdXg5WjBoVUQwLUNYaGZaSklsa21yMVgxUHVOOVNneU1YQXJvUURzTGJjZ0s1RG1ZTmRPZ0poZjdEVEJHc19oQTl1MFVk?oc=5"
+      },
+      {
+        "rank": 3,
+        "id": "id-read-03",
+        "titleEn": "Nickel, Fertilizer, and Indonesia's Place in the Doral Text",
+        "titleId": "Nikel, pupuk, dan tempat Indonesia di teks Doral",
+        "source": "ANTARA News",
+        "feedSection": "ANTARA · Top News (Terpopuler)",
+        "timeAgo": "2h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 99,
+        "readPopularityBadge": "#5 Top Read · Top News (Terpopuler)",
+        "summaryEn": "ANTARA News reports on Nickel, Fertilizer, and Indonesia's Place in the Doral Text.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (ANTARA News · #3).",
+        "url": "https://www.antaranews.com/berita/5928371/nikel-pupuk-dan-tempat-indonesia-di-teks-doral"
+      },
+      {
+        "rank": 4,
+        "id": "id-read-04",
+        "titleEn": "Central Java Prosecutors Detain Ex-Acting Salatiga Mayor Yasip Khasani in IDR 19.96 Billion Smart Classroom Graft",
+        "titleId": "Korupsi Smart Classroom Rp19,96 Miliar, Kejati Jateng Tahan Eks Pj Wali Kota Salatiga Yasip Khasani",
+        "source": "Suara Merdeka",
+        "feedSection": "Google News ID · Top Stories",
+        "timeAgo": "11h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 99,
+        "readPopularityBadge": "#5 Top Read · Top Stories",
+        "summaryEn": "Suara Merdeka reports on Central Java Prosecutors Detain Ex-Acting Salatiga Mayor Yasip Khasani in IDR 19.96 Billion Smart Classroom Graft.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (Suara Merdeka · #4).",
+        "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOVlk0ZXZCaVRqWG9Xbi1sUTRHS2VSMkhDSGxTOXB3MkZZeXhPc1dCSWVNbFo0aUs2RVcwQ0JQMmFYTGdpYWhCazZFb1pBQVpPekQ1NnVHN2syNDZwc1M2UmhBQkVxMGZYV1NBOWdlZVphb3hUNkRiNWJYSG1seWVPb0t1UlZaQ3JVYm5MdEZDQjJ2VVNnVWY4UGN0NGFkbVRaUWJkMlNZd2FVU3llcWpXSjUzYXpjMVhXcWNDODBfUGlfMnZ6ZVhTVzZjSHhMdlNsZ2pBRW5wcDF4Q0dBazBTdlBFNNIB6AFBVV95cUxOTDVxX3QtYUVTSm1OVFRVRXFHTjY2T0JwWGxuU0RRVnBNOUd5LXNQZWFmVDQtV3ZsNVFGWXZ4R2F6RmdKVnE3SDhETERvN19uYXRrVWhKdmdnd21jYkpMbnJneHlRN0MwaXlnc1lzU0xibTQ4X2hGQ3A3bW5QTmVYQkI3NmUzWDBINDhHZk1yV1pVUGRiX0ZwS2Y2elZKQUFEa21XRG12NHJ5cWtrQmRYdkRmRGZOZnZzeDV5NkR3dDlBSU1MajVHV29vWEtybDBwSy1LWnRNdS1FblFnSldwTy1zMkZLcEtQ?oc=5"
+      },
+      {
+        "rank": 5,
+        "id": "id-read-05",
+        "titleEn": "Andy Royan Sweeps Three Golds and Three Silvers at Track Asia Cup II",
+        "titleId": "Andy Royan borong tiga emas dan tiga perak di Track Asia Cup II",
+        "source": "ANTARA News",
+        "feedSection": "ANTARA · Top News (Terpopuler)",
+        "timeAgo": "6h ago",
+        "category": "Commodities & Energy",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "#8 Top Read · Top News (Terpopuler)",
+        "summaryEn": "ANTARA News reports a nearly 3% pullback in gold prices as higher US real yields and stronger dollar dynamics trigger profit-taking.",
+        "marketSignificance": "Pressures short-term domestic Antam gold retail prices and precious-metal mining equities (ANTM, BRMS, MDKA) on the IDX.",
+        "url": "https://www.antaranews.com/berita/5928326/andy-royan-borong-tiga-emas-dan-tiga-perak-di-track-asia-cup-ii"
+      },
+      {
+        "rank": 6,
+        "id": "id-read-06",
+        "titleEn": "Coordinating Minister Airlangga: Indonesia Secures 18% Cap on Additional US Tariffs",
+        "titleId": "Menko Airlangga: RI amankan batas atas tarif tambahan AS 18 persen",
+        "source": "ANTARA News",
+        "feedSection": "ANTARA · Top News (Terpopuler)",
+        "timeAgo": "7h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 99,
+        "readPopularityBadge": "#9 Top Read · Top News (Terpopuler)",
+        "summaryEn": "ANTARA News reports on Coordinating Minister Airlangga: Indonesia Secures 18% Cap on Additional US Tariffs.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (ANTARA News · #6).",
+        "url": "https://www.antaranews.com/berita/5928317/menko-airlangga-ri-amankan-batas-atas-tarif-tambahan-as-18-persen"
+      },
+      {
+        "rank": 7,
+        "id": "id-read-07",
+        "titleEn": "Avoid Leaving Jakarta for Holidays on These Dates",
+        "titleId": "Liburan Keluar Jakarta Mending Jangan Tanggal Segini, Pokoknya Jangan!",
+        "source": "detikOto",
+        "feedSection": "Google News ID · Top National",
+        "timeAgo": "18h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 97,
+        "readPopularityBadge": "#9 in Google News ID · Top National",
+        "summaryEn": "detikOto reports on Avoid Leaving Jakarta for Holidays on These Dates.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (detikOto · #7).",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxObWhzTGk2am5BSlRFaWJPcVZfZ3RoTVRpUVVualdfWmNya2FRM1hWdVFrbGdBQmZsUDA1U0J3OE1JQ0ttclNoRXhWSkI2VlpUVVFmUkdFWThOTk1ORlZCcmo2RE9RUFotVzNhMDctWnRmV1ZOOWVrNUM0bVVEVmJaTFMwUzNDdlVzc19nSEozWGowSUcwQzIyd3dIRG4zZkZkRDRmeEFuTzNfdknSAbABQVVfeXFMTlByMUJqR0dXYjktQzJqY2pMWkFuMWkzdUVuMDFiQ0ZZQW9uakpnd0JnZnM5MlprVzdpRzNxZmRMQnY0YUtNMkZ3VF9heHRqOWprUF9GY19sUU9SbDhwRm9WMzl0YkNNZmpkdUFMUVN5dHlhakJzRWgyZXJjS3N3dW9NVnRfY1VhWVBQQUJGWXc4ZEtBZUp6QzFxdTRpWDc0di1nemhxYTZ3TW1uamlRcFI?oc=5"
+      },
+      {
+        "rank": 8,
+        "id": "id-read-08",
+        "titleEn": "Public Works Ministry: Two Toll Road Sections Opened Functionally for Year-End Holidays in East Java",
+        "titleId": "Kementerian PU: Dua ruas tol difungsionalkan mendukung Nataru di Jatim",
+        "source": "ANTARA News",
+        "feedSection": "ANTARA · Top News (Terpopuler)",
+        "timeAgo": "8h ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 98,
+        "readPopularityBadge": "#10 Top Read · Top News (Terpopuler)",
+        "summaryEn": "ANTARA News reports on Public Works Ministry: Two Toll Road Sections Opened Functionally for Year-End Holidays in East Java.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (ANTARA News · #8).",
+        "url": "https://www.antaranews.com/berita/5928284/kementerian-pu-dua-ruas-tol-difungsionalkan-mendukung-nataru-di-jatim"
+      },
+      {
+        "rank": 9,
+        "id": "id-read-09",
+        "titleEn": "Kiai Cholil Says MUI and PBNU Maintain Dam Slaughter Must Take Place in Haram Land",
+        "titleId": "Kiai Cholil Sebut MUI dan PBNU Tetap Berpendapat Penyembelihan Dam Wajib di Tanah Haram",
+        "source": "MUI - Majelis Ulama Indonesia",
+        "feedSection": "Google News ID · Top National",
+        "timeAgo": "1d ago",
+        "category": "Executive & Politics",
+        "impactDirection": "Policy Watch",
+        "impactScore": 95,
+        "readPopularityBadge": "#10 in Google News ID · Top National",
+        "summaryEn": "MUI - Majelis Ulama Indonesia reports that the Ministry of Health (Kemenkes) responded to the Indonesian Ulema Council (MUI) fatwa declaring vaping haram due to public health risks.",
+        "marketSignificance": "Potential regulatory tightening on e-cigarettes could weigh on alternative tobacco and retail distribution segments.",
+        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNM013WTR1amJjbTNwNmlETU1Fb0kxbWhfYnlGV1ZyTkZfQnVndzQwWTJtYnVfYmd5cm50MzU5TTN4cmJPQ1VreEVhOXk3OWlYOXpldHJ3bGRaMU5LN2p5NnFraHpicUFIQlV3aVpfb2pubWRXZE5Lemw4MDlEemZjeTZXNUd0VENUangzTzZwV2VMWGpaQ01PWmxyX0ZKTmN5ZW9qV2R5amE3VnhOcEZic0dkUXF4SkJ5?oc=5"
+      },
+      {
+        "rank": 10,
+        "id": "id-read-10",
+        "titleEn": "KAI Elevates Tracks Up to 1 Meter to Anticipate Year-End Holiday Floods",
+        "titleId": "Antisipasi Banjir saat Nataru, KAI Tinggikan Rel hingga 1 Meter",
+        "source": "detikFinance",
+        "feedSection": "Google News ID · Top National",
+        "timeAgo": "1d ago",
+        "category": "Investment & Trade",
+        "impactDirection": "Supportive",
+        "impactScore": 93,
+        "readPopularityBadge": "#14 in Google News ID · Top National",
+        "summaryEn": "detikFinance reports on KAI Elevates Tracks Up to 1 Meter to Anticipate Year-End Holiday Floods.",
+        "marketSignificance": "Shapes domestic institutional sentiment across the Jakarta Composite Index (IHSG 5,061.28) and onshore Rupiah liquidity (Rp 18,395) (detikFinance · #10).",
+        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOcTYzWkhRYi11WnAya2Z2dHdsSEl5dlpkbDN6T0RuM1l0ZjhMQlFoVGstcFNuck5UbmVlNUl3ZmtXOUhvRVdTUkZJbnBtclI2UXpTRnV4X1JGdVpKUTg3N2ZCdEdPT0c5cjhaUmNQQXZ5Tk9HSmczUXZ5UWIyV05DZ3RxTjZuVEhjdEhISVE0cm9Wei1CdjlNdk1tM3VkZU1VYVVPbjd4aThhVV9SVm9HNmZR0gG3AUFVX3lxTFBFenJZSlVoanR6Y2dJVFctSUU2ZmJCZU53VHB2RkZmaTdyQTlVWUMxY0xnbUEzVnhqSFFRc3VEYkZ2SlJQbGgwYmkwaHh4MGVoT1kyZ1A3dXZRQzF0X3NVcVoweko3R2J3clN0WWpONVE5bW1jS2J2bWVGRUtEYVc4dmRvemtBS0piM2hJb0NNSXBXd1IwS002M3ZLenJjdlA5dXF6MzZQWFlHeTg5WHEwcG1vdUU0RQ?oc=5"
+      }
+    ],
+    "argonCommentary": {
+      "modelLabel": "MULTI-REGIME CATALYST ENGINE",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "title": "INDONESIA LOCAL-LANGUAGE MEDIA (ID→EN) & POLITICAL-ECONOMIC SYNTHESIS",
+      "regimeBadge": "POLITICAL GOVERNANCE · 10 BAHASA PORTALS · USD/IDR 18,395 · IHSG 5,061.28",
+      "dominantRegime": "Political, Constitutional & Governance Risk",
+      "conviction": "Fade Domestic Political Virality (5 DPR/MPR Stories) · Stay Overweight Liquid LQ45 Banks & 5Y–10Y FR0108 (8.10%)",
+      "synthesis": "[Sat, 19 Dec 2026 · Political, Constitutional & Governance Risk Media Regime] Neural ID→EN synthesis across 20 top stories from 10 Bahasa Indonesia portals (CNBC Indonesia, Kontan, Bisnis, Kompas, Detik, Tempo, ANTARA) identifies political, constitutional & governance risk as today's primary onshore narrative. On the Top 10 Most Important macro-policy board, coverage is led by #1 \"Indigenous Protesters Storm Parliament Building, Lawmakers Evacuated\" (CNBC Indonesia, 9h ago, Score 97/100) · #2 \"Police: 5 Workers at Prabowo's Hambalang Residence Unaware Info Was Used for Treason\" (Kompas.com, 9h ago, Score 96/100) · #3 \"IDX Composite Gains 2.57%, Next Week's Outlook and Stock Picks\" (kontan.co.id, 2h ago, Score 95/100). Simultaneously, the Top 10 Most Read (Terpopuler) national board is dominated by #1 \"Tax Chief Collects IDR 53.9 Trillion from Audits, Mining Sector Biggest Contributor\" (Kompas.com, 20h ago) · #2 \"Supreme Court of the Republic of Indonesia\" (Mahkamah Agung, 13h ago) — while onshore USD/IDR trades at Rp 18,395 (JISDOR Rp 18,423), 10Y FR0108 yields 8.10%, and IHSG prints 5,061.28 (-0.29%).",
+      "positioningTakeaway": "[Tactical Call — Separate Political Virality from Sovereign & LQ45 Fundamentals] Across the 20 translated Bahasa stories, 5 headlines focus on parliamentary/executive politics (Kompas.com: \"Tax Chief Collects IDR 53.9 Trillion from Audits, Mining Sector Bigg\"), yet onshore USD/IDR (Rp 18,395) and JISDOR (Rp 18,423) remain orderly. Do not chase political-noise sell-offs; accumulate liquid LQ45 banks (BBCA, BMRI, BBRI) and 5Y–10Y IndoGBs (8.01%–8.10%) while keeping 1M NDF hedges (18,435) in place.",
+      "criticalLevels": [
+        {
+          "asset": "IHSG (JCI) & LQ45 Free-Float",
+          "current": "5,061.28",
+          "support": "5,000.00",
+          "resistance": "5,165.00",
+          "implication": "Removal of 300 HSC stocks reduces speculative index distortion and improves MSCI investability weight."
+        },
+        {
+          "asset": "BI KLM Liquidity & 12M SRBI",
+          "current": "Rp149.3T KLM · 7.348% WAR",
+          "support": "6.25% BI-Rate",
+          "resistance": "7.50% SRBI Cap",
+          "implication": "Targeted Rp149.3T KLM incentives support bank loan growth while 12M SRBI at 7.348% defends Rupiah carry."
+        },
+        {
+          "asset": "USD/IDR Spot & JISDOR",
+          "current": "Rp 18,395 (JISDOR 18,423)",
+          "support": "Rp 18,275",
+          "resistance": "Rp 18,545",
+          "implication": "Orderly onshore FX trading despite high-readership DPR/MK political headlines confirms KSSK and BI credibility."
+        },
+        {
+          "asset": "10Y IndoGB (FR0108)",
+          "current": "8.10%",
+          "support": "7.45%",
+          "resistance": "7.85%",
+          "implication": "Domestic bank and pension demand absorbs APBN fiscal issuance whenever 10Y FR0108 approaches 7.75%–7.85%."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "Indonesia BPS Consumer Price Index (CPI · Dec 2026 Data)",
+          "timing": "Mon, 04 Jan 2027 · 11:00 WIB (12:00 SGT)",
+          "isoDate": "2027-01-04",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Headline & core CPI vs BI's 2.5% ±1% target (latest 3.01% YoY) shaping 10Y FR0108 (8.10%) real-yield carry.",
+          "source": "BPS-Statistics Indonesia Release Calendar (bps.go.id)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Bank Indonesia Board of Governors (RDG) BI-Rate Decision",
+          "timing": "Wed, 20 Jan 2027 · 14:20 WIB (15:20 SGT)",
+          "isoDate": "2027-01-20",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "BI-Rate decision (6.25%), 12M SRBI liquidity calibration, and USD/IDR defense around spot Rp 18,395 / JISDOR Rp 18,423.",
+          "source": "Bank Indonesia Official RDG Calendar (bi.go.id)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "High",
+          "watchFor": "US rate-differential spillover into local sovereign 10Y yields vs US 10Y (4.99%), DXY (106.44), and Asian FX capital flows.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Fiscal & Sovereign Supply Catalyst: Indigenous Protesters Storm Parliament Building, Lawmakers Evacuated",
+          "timing": "Active Live Catalyst (9h ago) · 19 Dec 2026, 08:36 AM SGT",
+          "category": "Sovereign Supply",
+          "impact": "High",
+          "watchFor": "Scanned from CNBC Indonesia (9h ago); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+          "source": "Live News Scan (CNBC Indonesia)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        }
+      ]
+    }
+  },
+  "thailand": {
+    "commentary": {
+      "title": "Thailand Sovereign Fixed Income, BOT MPC & THB FX Outlook",
+      "date": "19 Dec 2026",
+      "botPolicyPosture": "Accommodative Anchor (BOT Policy Rate 1.00% · 28 Oct 2026 (MPC Hold) · THOR 0.9951%)",
+      "executiveSummary": "Bank of Thailand (BOT) maintains its 1-Day Bilateral Repurchase Policy Rate at 1.00% (28 Oct 2026 (MPC Hold); live THOR overnight 0.9951% as of 18 Dec 2026). 10Y ThaiGB (LB366A) trades at 1.91% (-308 bps vs US 10Y 4.99%), while USD/THB spot prints 34.03 against the official BOT weighted-average interbank reference rate of 34.1310 (18 Dec 2026) and SET Index at 1,441.21 (+0.10%).",
+      "macroPillars": [
+        {
+          "heading": "PDMO / BOT Benchmark Loan Bond Curve & Sovereign Supply",
+          "analysis": "Live 10Y ThaiGB (LB366A) trades at 1.91% (-308 bps vs US 10Y) alongside official BOT FM_RT_001_S4 yields (2Y 1.21%, 5Y 1.60%, 15Y 2.45%, 20Y 2.94%), underpinned by domestic commercial bank, insurer, and GPF duration demand."
+        },
+        {
+          "heading": "Bank of Thailand MPC Rate Path, THOR & Short-End Curve",
+          "analysis": "Official BOT Policy Rate stands at 1.00% (28 Oct 2026 (MPC Hold)) with daily THOR overnight at 0.9951% (18 Dec 2026). Official BOT short-end 3M/6M/1Y yields clear at 0.88%, 0.90%, and 0.95%."
+        },
+        {
+          "heading": "USD/THB Spot, Official BOT Reference Rate & SET Positioning",
+          "analysis": "USD/THB spot trades at 34.03 (+0.18%) alongside official BOT Weighted-Avg Interbank Reference 34.1310 (18 Dec 2026); implied 1M forward sits at 33.93 (-10.0 pts), while the SET Index prints 1,441.21 (+0.10%)."
+        }
+      ],
+      "noteworthyHeadlines": [
+        {
+          "title": "Thai Baht Hits Weakest Since April 2025 on Foreign Outflows",
+          "headline": "Thai Baht Hits Weakest Since April 2025 on Foreign Outflows",
+          "source": "Bloomberg",
+          "timeAgo": "18h ago",
+          "significance": "Monitors direct transmission into BOT 1.00% rate pricing, 10Y ThaiGB (1.91%), and USD/THB (34.03).",
+          "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQMldhQTE2WjQxVmxxRjhTNnhibGgwWXNyN3YyaC1MQWxWUXpZbEhYaDM1cXZ6clp1WlJJeUtqSE1iUW1DRmlhNnNlNjNLbkhicUFwYlJEMW1PaTAyMXFLQTdGNk1OX1lIUkdOX2tlNVFGUzduSHAyY21RamZWQXJRaWhCNmtZWmZHZDJpNmNIajgzLXM1WkVvUjlqaUE1Yl9kVzZfekFLQnRDV2VpYm1PQ3NQNUFsRHdGU2dXR2Fobkc?oc=5"
+        },
+        {
+          "title": "Thai Baht - Japanese Yen (THB - JPY) Exchange Rate",
+          "headline": "Thai Baht - Japanese Yen (THB - JPY) Exchange Rate",
+          "source": "Business Insider",
+          "timeAgo": "7h ago",
+          "significance": "Monitors direct transmission into BOT 1.00% rate pricing, 10Y ThaiGB (1.91%), and USD/THB (34.03).",
+          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5XVW9vaUxpcFVXU2xhME5ELUhjRFFyVVRRSjFSM1QtblZVb2sxcVB2RlVfQm9nTjBDbXQtZWFLZzlRZ004M0Z1LWpfZE5fd2I1WUZEenV1UnhTb242cXVJUjJ6VkJHcHFEX0E?oc=5"
+        },
+        {
+          "title": "Thai Baht Plunges to 20-Month Low at 34.20 per Dollar as Foreigners Pull Over 17 Billion Baht from Thai Stocks and Bonds",
+          "headline": "Thai Baht Plunges to 20-Month Low at 34.20 per Dollar as Foreigners Pull Over 17 Billion Baht from Thai Stocks and Bonds",
+          "source": "BigGo Finance",
+          "timeAgo": "1h ago",
+          "significance": "Monitors direct transmission into BOT 1.00% rate pricing, 10Y ThaiGB (1.91%), and USD/THB (34.03).",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE44ZjN2aVltMER5cXdTd3VhUW1ORXZkZ2d0NjVaQkx2bVF4dWRmeXNXZTlFc0xVMGs2ak1mQlRneF8tU3BlSHZpSm96S0dFd1Q4TWlJdTNTbUF3S214a2dmV1Zja1phLTZqNFJWNGVZekJYT1VfX0E?oc=5"
+        },
+        {
+          "title": "Thai Baht Falls to Lowest Against U.S. Dollar Since April 2025",
+          "headline": "Thai Baht Falls to Lowest Against U.S. Dollar Since April 2025",
+          "source": "TradingView",
+          "timeAgo": "19h ago",
+          "significance": "Monitors direct transmission into BOT 1.00% rate pricing, 10Y ThaiGB (1.91%), and USD/THB (34.03).",
+          "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOc1ZkOXM1V3lERmo5aWx3OThBSjV2MUhkaVdwcHBrRWVkSnk0amZfdzd4OVAzZ2otYXNUV2lZYTVsNllyb3JCNnFEMzlVek5NTDB5Q1JiNjFKRlBZQXkxbnhXbUsxN2VQRC1WU0Y4UkRJRkdWdnJfbVRkWWZIb1JWa3hwRWVaYzhwSE1qdGk1STB5b3pDMVh1TFZwcFl3UmtnRV9TNEczUG1ZS0NrWW1UOWJCSHB3dFIyNldxQmZTRkFWUQ?oc=5"
+        },
+        {
+          "title": "Bank of Thailand has no current plans to license more foreign banks",
+          "headline": "Bank of Thailand has no current plans to license more foreign banks",
+          "source": "Nation Thailand",
+          "timeAgo": "16h ago",
+          "significance": "Monitors direct transmission into BOT 1.00% rate pricing, 10Y ThaiGB (1.91%), and USD/THB (34.03).",
+          "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9EQXFuUlR1MmNvdnBmd2dUWG1BbFVRYVlFNWFzYUdXZEVYS095a3RORzhMcThVZ2U2Q2RLekNRVkdVNm5wQ1NOSmE0c2Ytbl91eVBPSF9tem1meFdmck56aTZmMDNBX3UzMU9laF9VdEVPdw?oc=5"
+        }
+      ]
+    },
+    "bonds": {
+      "botPolicyRate": 1.0,
+      "botPolicyDate": "28 Oct 2026 (MPC Hold)",
+      "thorOvernightRate": 0.9951,
+      "thorDate": "18 Dec 2026",
+      "cpiInflationYoY": 0.85,
+      "sovereignSpread10Y": -308,
+      "valuationDate": "18 Dec 2026 (10Y Live) · Nov 2026 (BOT Curve)",
+      "yieldSource": "CNBC Live 10Y (TH10YT=RR) + Official Bank of Thailand (FM_RT_001_S4)",
+      "thaiGB": [
+        {
+          "tenor": "2Y Benchmark",
+          "code": "LB286A",
+          "maturity": "17 Jun 2028",
+          "yield": 1.21,
+          "changeBps": -12.0,
+          "coupon": 2.15
+        },
+        {
+          "tenor": "5Y Benchmark",
+          "code": "LB31DA",
+          "maturity": "17 Dec 2031",
+          "yield": 1.6,
+          "changeBps": -16.0,
+          "coupon": 2.4
+        },
+        {
+          "tenor": "10Y Benchmark",
+          "code": "LB366A",
+          "maturity": "17 Jun 2036",
+          "yield": 1.91,
+          "changeBps": -0.5,
+          "coupon": 2.65
+        },
+        {
+          "tenor": "15Y Benchmark",
+          "code": "LB406A",
+          "maturity": "17 Jun 2040",
+          "yield": 2.45,
+          "changeBps": -28.0,
+          "coupon": 2.875
+        },
+        {
+          "tenor": "20Y Benchmark",
+          "code": "LB456A",
+          "maturity": "17 Jun 2045",
+          "yield": 2.94,
+          "changeBps": -20.0,
+          "coupon": 3.125
+        }
+      ],
+      "botBonds": [
+        {
+          "tenor": "3M",
+          "tenorDays": 91,
+          "series": "TB/CB 3M",
+          "auctionDate": "Nov 2026 (BOT)",
+          "weightedAvgYield": 0.88,
+          "cutOffYield": 0.96,
+          "bidToCover": "BOT Official",
+          "nominalBidsTHB": "BOT FM_RT_001",
+          "awardedVolumeTHB": "Short-End Curve",
+          "sourceUrl": "https://app.bot.or.th/BTWS_STAT/statistics/BOTWEBSTAT.aspx?reportID=1033&language=ENG"
+        },
+        {
+          "tenor": "6M",
+          "tenorDays": 182,
+          "series": "TB/CB 6M",
+          "auctionDate": "Nov 2026 (BOT)",
+          "weightedAvgYield": 0.9,
+          "cutOffYield": 0.97,
+          "bidToCover": "BOT Official",
+          "nominalBidsTHB": "BOT FM_RT_001",
+          "awardedVolumeTHB": "Short-End Curve",
+          "sourceUrl": "https://app.bot.or.th/BTWS_STAT/statistics/BOTWEBSTAT.aspx?reportID=1033&language=ENG"
+        },
+        {
+          "tenor": "1Y",
+          "tenorDays": 364,
+          "series": "TB/CB 1Y",
+          "auctionDate": "Nov 2026 (BOT)",
+          "weightedAvgYield": 0.95,
+          "cutOffYield": 0.99,
+          "bidToCover": "BOT Official",
+          "nominalBidsTHB": "BOT FM_RT_001",
+          "awardedVolumeTHB": "Short-End Curve",
+          "sourceUrl": "https://app.bot.or.th/BTWS_STAT/statistics/BOTWEBSTAT.aspx?reportID=1033&language=ENG"
+        }
+      ]
+    },
+    "fxAndFwd": {
+      "spotRate": 34.03,
+      "spotChange": 0.06,
+      "spotChangePct": 0.18,
+      "botRefRate": 34.131,
+      "botRefChange": 0.07,
+      "botRefHistory": [
+        {
+          "date": "18 Dec 2026",
+          "rate": 34.131
+        },
+        {
+          "date": "17 Dec 2026",
+          "rate": 34.061
+        },
+        {
+          "date": "15 Dec 2026",
+          "rate": 33.973
+        },
+        {
+          "date": "14 Dec 2026",
+          "rate": 34.068
+        },
+        {
+          "date": "11 Dec 2026",
+          "rate": 34.014
+        }
+      ],
+      "fwd1M": 33.93,
+      "fwd3M": 33.74,
+      "fwdPoints1M": -10.0,
+      "annualizedBasis1M": -3.53,
+      "setIndex": {
+        "level": 1441.21,
+        "change": 1.41,
+        "changePct": 0.1
+      },
+      "foreignFlowsDaily": "BOT Ref 34.1310 (18 Dec 2026)",
+      "foreignFlowsYTD": "SET 1,441.21 (+0.10% 1D)"
+    },
+    "argonCommentary": {
+      "modelLabel": "MULTI-REGIME CATALYST ENGINE",
+      "title": "Thailand Macro, BOT Rates & THB FX Synthesis",
+      "aiGenerated": false,
+      "regimeBadge": "THAILAND · BOT 1.00% · 10Y 1.91% · THB 34.03",
+      "dominantRegime": "Accommodative BOT 1.00% & Low-Beta ThaiGB Anchor",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "Overweight 5Y–10Y ThaiGB (LB366A at 1.91%) anchored by BOT 1.00% policy rate & real rate (+0.15%)",
+      "synthesis": "Thai sovereign rates trade with live 10Y ThaiGB (LB366A) at 1.91% (-0.5 bps, -308 bps vs 10Y UST 4.99%), anchored by the official Bank of Thailand Policy Rate at 1.00% (THOR 0.9951%) and benign headline CPI (0.85% YoY). USD/THB spot trades at 34.03 (+0.18%) vs official BOT Weighted-Avg Reference 34.1310, while the SET Index sits at 1,441.21 (+0.10%). Active Bangkok macro drivers include: Thai Baht Hits Weakest Since April 2025 on Foreign Outflows; Thai Baht - Japanese Yen (THB - JPY) Exchange Rate.",
+      "positioningTakeaway": "Maintain core 5Y–10Y ThaiGB duration (LB366A 1.91%, accumulating on backups toward 2.05%) against official short-end 1Y BOT/T-Bill yields (0.95%). Monitor USD/THB around 33.48–34.68 for gold/tourism flow impulses and BOT FX smoothing.",
+      "criticalLevels": [
+        {
+          "asset": "USD/THB Spot / BOT Ref",
+          "current": "34.03 (+0.18%) · Ref 34.1310",
+          "support": "33.48",
+          "resistance": "34.68",
+          "implication": "Tourism current-account surplus and gold exports anchor THB rallies toward support; US yield spikes test BOT FX smoothing above resistance."
+        },
+        {
+          "asset": "10Y ThaiGB (LB366A)",
+          "current": "1.91% (-0.5 bps)",
+          "support": "1.77%",
+          "resistance": "2.07%",
+          "implication": "-308 bps spread vs UST 10Y reflects domestic bank/insurer structural bid and accommodative BOT 1.00% anchor."
+        },
+        {
+          "asset": "BOT Policy Rate & THOR O/N",
+          "current": "1.00% / 0.9951%",
+          "support": "0.75%",
+          "resistance": "1.25%",
+          "implication": "Official BOT 1Y short-end yield (0.95%) and daily THOR (0.9951%) confirm smooth onshore Baht interbank liquidity."
+        },
+        {
+          "asset": "SET Composite Index",
+          "current": "1,441.21 (+0.10%)",
+          "support": "1,391",
+          "resistance": "1,492",
+          "implication": "Sustained break above resistance requires foreign equity inflow reversal, ThaiESG institutional bids, and stronger domestic GDP momentum."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "Bank of Thailand (BOT) Monetary Policy Committee (MPC) Rate Decision",
+          "timing": "Wed, 23 Dec 2026 · 14:00 ICT (15:00 SGT)",
+          "isoDate": "2026-12-23",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "MPC vote split on the 1.00% Policy Rate, household-debt guidance, and USD/THB (34.03) + ThaiGB belly pricing.",
+          "source": "Bank of Thailand Official MPC Schedule (bot.or.th)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Thailand MOC Headline & Core CPI Release (Dec 2026 Data)",
+          "timing": "Thu, 07 Jan 2027 · 10:30 ICT (11:30 SGT)",
+          "isoDate": "2027-01-07",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Headline & core inflation vs BOT's 1.0%–3.0% target range steering 10Y ThaiGB (1.91%) real yields and SET domestic demand.",
+          "source": "Thailand Ministry of Commerce / TPSO (tpso.moc.go.th)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "High",
+          "watchFor": "US rate-differential spillover into local sovereign 10Y yields vs US 10Y (4.99%), DXY (106.44), and Asian FX capital flows.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FX, Gold & Central Bank Liquidity Catalyst: Thai Baht Hits Weakest Since April 2025 on Foreign Outflows",
+          "timing": "Active Live Catalyst (18h ago) · 19 Dec 2026, 08:36 AM SGT",
+          "category": "Market Catalyst",
+          "impact": "High",
+          "watchFor": "Scanned from Bloomberg (18h ago); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+          "source": "Live News Scan (Bloomberg)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        }
+      ]
+    }
+  },
+  "thailandLocalNews": {
+    "asOfDate": "19 Dec 2026, 08:36 AM SGT",
+    "sourcesMonitored": [
+      "Facebook",
+      "LINE TODAY",
+      "Thaipost.net",
+      "Thairath.co.th",
+      "The Standard",
+      "bangkokbiznews",
+      "kasikornbank.com",
+      "www.topnews.co.th",
+      "ข่าวหุ้นธุรกิจออนไลน์",
+      "ประชาชาติธุรกิจ",
+      "สำนักข่าวอินโฟเควสท์",
+      "อมรินทร์ทีวี ช่อง 34"
+    ],
+    "translationEngine": "Live Thai RSS Aggregator → Neural English Translation (TH→EN) + Institutional BOT/PDMO/SET Glossary",
+    "topImportant": [
+      {
+        "rank": 1,
+        "id": "th-imp-1",
+        "titleEn": "Thai THB and Stock Market (Week of Dec 14-18, 2026)",
+        "titleTh": "ค่าเงินบาท และตลาดหุ้นไทย (สัปดาห์ที่ 14 - 18 ธ.ค. 69)",
+        "summaryEn": "Reported by kasikornbank.com (12h ago): Thai THB and Stock Market (Week of Dec 14-18, 2026).",
+        "source": "kasikornbank.com",
+        "feedSection": "Economy & Markets",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #1",
+        "timeAgo": "12h ago",
+        "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPYXZIUmVJMzRyejVVNUFKTWNsaW5YZVpTTC10eVdPTGZFOXZ1TzJoMjU1X1N4M1hRWDBVOEhBMGFEdGl5TmF4T2dOczNpS0VGYWdHTjdQd0VPLTEyOEVibloyV1U5MGdCcF83RDd2X05vOVBveFdkZmVlU21MelQ5MG1ZWFBzbG4wMkZ6VDJOaWh5NWsy?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 2,
+        "id": "th-imp-2",
+        "titleEn": "TPSO, BOT Partner to Revamp Inflation Index to Reflect Current Economy",
+        "titleTh": "‘สนค.’ผนึกกำลัง‘ธปท.’ พัฒนาดัชนีเงินเฟ้อสะท้อน ศก.ปัจจุบัน",
+        "summaryEn": "Reported by แนวหน้า (1h ago): TPSO, BOT Partner to Revamp Inflation Index to Reflect Current Economy.",
+        "source": "แนวหน้า",
+        "feedSection": "Economy & Markets",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #2",
+        "timeAgo": "1h ago",
+        "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE56WEIxVjNSWEpDSFdHZ2Nlc2FGV195QVZud2Qwa1FSMzBtRW9OS0NwbmExZkxYTHcyZkRWXzFaM2JXcXVkTE5LaTE3cVdPRmpTY1NCNkhXX0g4QVk?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 3,
+        "id": "th-imp-3",
+        "titleEn": "Commerce Ministry, BOT Upgrade Inflation Gauge; New Base-Year Index Due Feb 2029",
+        "titleTh": "“พาณิชย์” ผนึก “ธปท.” ยกระดับวัดเงินเฟ้อ เตรียมเผยดัชนีปีฐานใหม่ ก.พ. 72",
+        "summaryEn": "Reported by ข่าวหุ้นธุรกิจออนไลน์ (13h ago): Commerce Ministry, BOT Upgrade Inflation Gauge; New Base-Year Index Due Feb 2029.",
+        "source": "ข่าวหุ้นธุรกิจออนไลน์",
+        "feedSection": "Economy & Markets",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #3",
+        "timeAgo": "13h ago",
+        "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9tTVlSRDQySzhzVExqM3NmLVlzT0F6UlNGQWdwMll3NnY3V0h4UFUxUjZhSkdvU3g1ZEpLVXphcDRVaXVwTXpGakt6eFI5RDFWWXhV?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 4,
+        "id": "th-imp-4",
+        "titleEn": "Thai Banks Face Corporate Lending Battle as BOT Mulls New Licenses; Brokers Say Foreign Lenders Shun Retail",
+        "titleTh": "จับตา‘แบงก์’เปิดศึกชิงรายใหญ่ หลัง ธปท.จ่อศึกษาเพิ่มไลเซนส์ โบรกชี้ทุนนอกไม่สนรายย่อย\n.\nกรณี “แบงก์ชาติ” จ่อศึกษาเพิ่มไลเซนส์แบงก์ใหม่ พร้อมทบทวนหลักเกณฑ์ประกอบธุรกิจธนาคารพาณิชย์ต่างชาติ เปิดโอกาสให้ผู้เล่นในระบบสถาบันการเงินสามารถขยายบทบาทและให้บริการได้มากขึ้น “บล.กสิกรไทย-บล.พาย-บล.เอเซียพลัส” ประสานเสียง ยัน “กลุ่มแบงก์” ไม่ได้รับผลกระทบ “กำไร-ราคาหุ้น” จับตา “แบงก์ต่างชาติ” จ้องรุกสินเชื่อรายใหญ่-FDI ไม่สนรายย่อย-เอสเอ็มอี ด้าน “หอการค้า-สมาพันธ์เอสเอ็มอี” ออกโรงหนุนชี้เพิ่มทางเลือกผู้ประกอบการ \n.\nหลังจากที่ “กรุงเทพธุรกิจ” เปิดประเด็นนำเสนอข่าวธนาคารแห่งประเทศไทย (ธปท.) มีแผนศึกษาการเพิ่มใบอนุญาตประกอบธุรกิจธนาคารพาณิชย์ (ไลเซนส์) ทั้งผ่อนคลายหลักเกณฑ์ให้ธนาคารต่างชาติที่ดำเนินธุรกิจในไทยอยู่แล้วขยายขอบเขตให้บริการได้มากขึ้น รวมทั้งพิจารณาเปิดไลเซนส์ใหม่ในอนาคต เพื่อเพิ่มการแข่งขันในระบบธนาคารพาณิชย์ไทย\n.\nประเด็นดังกล่าวได้รับความสนใจจากแวดวงตลาดทุน เนื่องจากเป็นความเคลื่อนไหวครั้งสำคัญของอุตสาหกรรมธนาคารไทย โดยมีคำถามสำคัญว่า การเข้ามาของธนาคารต่างชาติจะเปลี่ยนโครงสร้างแข่งขันใ",
+        "summaryEn": "Reported by Facebook (23h ago): Thai Banks Face Corporate Lending Battle as BOT Mulls New Licenses; Brokers Say Foreign Lenders Shun Retail.",
+        "source": "Facebook",
+        "feedSection": "Economy & Markets",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #4",
+        "timeAgo": "23h ago",
+        "url": "https://news.google.com/rss/articles/CBMikghBVV95cUxQVEs1Und2eDRsNVhfdW5MX3JvejA3cG5mWk9GeG5MVUtVWnBQZUNfZUNlOG5DV1hVX243emcydHd2N3VrdXptWWR0WWF2UzN2OEFnWXVzbDJseFhRc3FvWjJJcklwZFJUQmdSMnQ1cWZaenhvc0J5OW9LSzhXNFp3WjJpSHNSUEhlWGdJR3BRODBvOG1WMFRXNzZnRUVHMUhaSFB4OGRpbWR1ZDh4M1pqVUU3X2otM0d2U25mZGpJM0I1ZmlscmN1RExJUkhoRm5tQVlVeXZLdDFpY0JEM2NrWURiWlpxY3AxRDcwZDhHRlItTDVldzZWWUl3ZHlpd1A4a0ZkeU1CMWZHODZpbk90U3pTN3RsdTQ1TTdlRFpwMlJYMTFvcjRCM1Y4dTF5b0FlM040VW1SVkZldHEzdExVdXRuUzEwandmOEVRMkl0cHFUOUd4dk1TWUJPb0hsakZ4OHI0T1JuclFZUER1bENXTU85c2wxNjhxSXNLZDRYaUdMekdXUG9lSElNQWxmQ3F1Mi1pSVg0QThYemhaYWR6cFVfVmNiY3R6RWdWV1BaeTV3R0pVU3ZyMFo2NmRuWkQtQTlBRHh5NkVRV01tTFl6anRUMFdvUm1ETzc1Q3ZYVC04dVoxT3BUd3ZnWlJLTVhkYmpiUmctQ0swVzBUUno4ek9qYVJZczJ3QXBrdGlwMVBmNlNsVnpOdkFRelgtZ2VmVWd3eW9TSF9BazNVZThMN1ZwTThtN3hyQzAyR0lRT3BOcW5ZOUVkRmp3blBqbzVjdHdreW9KempLMEJQajZMcEI4bm9iS0tvU2U4SHhpaUpjZHpwbWl1X2xvMUFZN1RUdDFTVW9nblplem5lUnJqbHk5VXBxcEVMSFhkajhQN01WVlZDWVc0ZVBXMUF5UTVJeHBTRkp5amFqVzkwMzFuTFpjSGI1Q1dIWVhrZl9EUWZmYXpjejBsMTVkQjZCVjJOemMwajJMOTNSU2o3Zm42bk56Y3VyZnJ1VW92elNrX2FoYlFIRzZYbEJvc0k3MnRBMEZuNnRpZTU3RTdhOTllV29Ha2h0d0pjRmtXRm9rNlBNRTRybzltaXhaU1NpaU5LaFV1MjFBNFFnUHlxNFkyN3Rza2J4djRibGI4ZUoxTm1VMmdkY1VKZTFKcjFwMUNfRDAzQXZSQnlxc1ZHLUN4ZFI1bzJtWGI4VWwtakFydTQ4WmFlbDluY0g2Z0VFQWp4dXFWNm5LbW1tUklwTGhwMVBPOHlKTFh6WHNxUnBqdlFVZmpqZnFPaXlxdzFzeG5HV2c2SEtMZjlQbHI5cEIzTFRiMTJHMDI3TEY0dl95RFZTSzhwZnV5RGQ3REkxZ1pYdGN5VF9rT0E2Qy15UDgwOVBR?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 5,
+        "id": "th-imp-5",
+        "titleEn": "BOT Reports International Reserves at US$ 264.2 Billion as of Dec 11",
+        "titleTh": "ธปท. แจงทุนสำรองระหว่างประเทศ 11 ธ.ค. อยู่ที่ US$ 264.2 พันล้าน",
+        "summaryEn": "Reported by สำนักข่าวอินโฟเควสท์ (16h ago): BOT Reports International Reserves at US$ 264.2 Billion as of Dec 11.",
+        "source": "สำนักข่าวอินโฟเควสท์",
+        "feedSection": "Economy & Markets",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #5",
+        "timeAgo": "16h ago",
+        "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE10NWdpXzh2dkxyQW55SzF4RW5RQnlGLXhUb3I3bzY4M3FHUnJhRHRHeGZvekg3c1ZHQnRDaFpCUVdTRXh3eXh4NWJncE5kYkFP?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 6,
+        "id": "th-imp-6",
+        "titleEn": "AI Investment Surge Risks Global Financial Stability as Rising 2027 Rates Compound Debt Costs",
+        "titleTh": "“AI จะเขย่าระบบการเงินโลก ยิ่งเร่งลงทุน ยิ่งก่อหนี้” จับตาดอกเบี้ยขาขึ้น ปี 2027 ซ้ำเติมต้นทุน",
+        "summaryEn": "Reported by LINE TODAY (13h ago): AI Investment Surge Risks Global Financial Stability as Rising 2027 Rates Compound Debt Costs.",
+        "source": "LINE TODAY",
+        "feedSection": "Economy & Markets",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #6",
+        "timeAgo": "13h ago",
+        "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1uMy1iTnFhZlJjWk11SEZLODdaRGctOFA1MnNpaHhvVFY0dEUyd1VOM1RnQjIwbVhCR3NONVRPY2xRaHVqVDdKcXh2WUpCdE5aM1RQM3F3?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 7,
+        "id": "th-imp-7",
+        "titleEn": "Kasikornbank Expects BOT MPC to Hold Policy Rate at 1% Through 2027",
+        "titleTh": "กสิกรไทย คาด‘กนง.’ คงดอกเบี้ยนโยบาย 1% ถึงปี’70",
+        "summaryEn": "Reported by แนวหน้า (1h ago): Kasikornbank Expects BOT MPC to Hold Policy Rate at 1% Through 2027.",
+        "source": "แนวหน้า",
+        "feedSection": "Monetary & Fiscal",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #7",
+        "timeAgo": "1h ago",
+        "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5CWVdHN3NWdm1uZjU2VGJkeGFldlFtVC05emVwbWE3bkwwdFBuWGcybmpoYzlOSTZzWmJ1VlYtdm1JY2RvaTB4a0hWYVpxMUtJZzM0eURBNE55LXc?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 8,
+        "id": "th-imp-8",
+        "titleEn": "Thai THB Morning Update: December 2026",
+        "titleTh": "ค่าเงินบาทเช้านี้ ประจำเดือนธันวาคม 2569",
+        "summaryEn": "Reported by อมรินทร์ทีวี ช่อง 34 (7h ago): Thai THB Morning Update: December 2026.",
+        "source": "อมรินทร์ทีวี ช่อง 34",
+        "feedSection": "Monetary & Fiscal",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #8",
+        "timeAgo": "7h ago",
+        "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE9ySERuYXF2bzJlOTRQMFU5N2RDZWxYU2ZYQ0RBcnRTdC03TUVwSXdhLVAxR0pFU1N2ZEJRbGZZTUpyYk05Ulk2RkFxOGFlOWREdjVLTllaV3NBQ19TX0E?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 9,
+        "id": "th-imp-9",
+        "titleEn": "BOT MPC Seen Holding Rate at 1.00% on Dec 23, 2026, Likely Steady Through 2027",
+        "titleTh": "การประชุม กนง. 23 ธ.ค. 2569 คาดคงดอกเบี้ยที่ 1.00% และมีแนวโน้มคงต่อเนื่องตลอดปี 2570",
+        "summaryEn": "Reported by kasikornbank.com (22h ago): BOT MPC Seen Holding Rate at 1.00% on Dec 23, 2026, Likely Steady Through 2027.",
+        "source": "kasikornbank.com",
+        "feedSection": "Monetary & Fiscal",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #9",
+        "timeAgo": "22h ago",
+        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOMFJ0MG5SeUl0WGVicjl6dzdReV9XR0Y4ZVRCcVlETG1BT3B2RTRPcm53M2JZSlhUallTUVV0bnFHcDhDOW5pWUtMOTBVWE04T2hpRU11Y2xBZWticXphMWxNbzE3TC1NclEyeVpxcmJrbzdhR3hQSTlidnRqWFpHZ1pYYzFaNEdWdzJGSnRMUy00RUtWNEVIYVRIbHVneXNnRXpVa1Npcw?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      },
+      {
+        "rank": 10,
+        "id": "th-imp-10",
+        "titleEn": "MOF Plans THB 100 Billion Annual Revenue Boost via Outbound Travel, Carbon, Online Asset Taxes",
+        "titleTh": "ส่องแผน ‘คลัง’ เพิ่มรายได้ปีละ ‘แสนล้าน’ ล็อกเป้าภาษีเที่ยวนอก-คาร์บอน- ขายสินทรัพย์ออนไลน์",
+        "summaryEn": "Reported by bangkokbiznews (6m ago): MOF Plans THB 100 Billion Annual Revenue Boost via Outbound Travel, Carbon, Online Asset Taxes.",
+        "source": "bangkokbiznews",
+        "feedSection": "Monetary & Fiscal",
+        "category": "BOT & Monetary",
+        "impactDirection": "Market-Moving",
+        "impactScore": 99,
+        "readPopularityBadge": "Top Macro #10",
+        "timeAgo": "6m ago",
+        "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1HQml0ZmtzUjdhZWZkU0dSbHRkcHFGcGJiWnZJbmFxdTBoYy10ejlNSzRFVktIVXMxclF2bVhWaGpsRVFkY3ZiMm9PT0ljam9aWTA4SEI2bXBDejA1?oc=5",
+        "marketSignificance": "High-priority BOT & Monetary signal for ThaiGB yields, USD/THB, and SET positioning."
+      }
+    ],
+    "topRead": [
+      {
+        "rank": 1,
+        "id": "th-read-1",
+        "titleEn": "Cold Snap Arrives: Met Dept Forecasts 2-4°C Drop in Northeast, Bangkok Next",
+        "titleTh": "ลมหนาวมาแล้ว! กรมอุตุฯ เผยอีสานเย็นลงก่อน 2-4 องศา คนกรุงเตรียมรับไม้ต่อ",
+        "summaryEn": "Reported by Thaipost.net (1h ago): Cold Snap Arrives: Met Dept Forecasts 2-4°C Drop in Northeast, Bangkok Next.",
+        "source": "Thaipost.net",
+        "feedSection": "Top National Headlines",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 99,
+        "readPopularityBadge": "Most Read #1",
+        "timeAgo": "1h ago",
+        "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFA1U3pVd0NyNG1fbWR0UlVlaVYyRldNVkkzV1pEY0RpOG5aaHdld1ZzeGx2Mjh2clE2aGl2aUczUXozeUdubjNGRlowSDU4blZpUkFzdw?oc=5",
+        "marketSignificance": "Top-trending Thai press story (#1) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 2,
+        "id": "th-read-2",
+        "titleEn": "Chun Seng Farm Partners with TrueBusiness, CPF to Transition to AI-Era Layer Farm [PR NEWS]",
+        "titleTh": "ถอดบทเรียนครึ่งศตวรรษ ‘ชุนเซ้งฟาร์ม’ เมื่อความร่วมมือกับ TrueBusiness และ ซีพีเอฟ เปลี่ยนโจทย์พลังงานสู่ ‘ฟาร์มไก่ไข่ยุค AI’ [PR NEWS]",
+        "summaryEn": "Reported by The Standard (13h ago): Chun Seng Farm Partners with TrueBusiness, CPF to Transition to AI-Era Layer Farm [PR NEWS].",
+        "source": "The Standard",
+        "feedSection": "The Standard News",
+        "category": "Energy & Commodities",
+        "impactDirection": "Market-Moving",
+        "impactScore": 95,
+        "readPopularityBadge": "Most Read #2",
+        "timeAgo": "13h ago",
+        "url": "https://thestandard.co/chunseng-farm-truebusiness-cpf-ai/",
+        "marketSignificance": "Top-trending Thai press story (#2) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 3,
+        "id": "th-read-3",
+        "titleEn": "King, Queen Attend Royal Merit-Making Ceremony for Queen Mother's Relics",
+        "titleTh": "\"ในหลวง-พระราชินี\" เสด็จฯ ทรงบำเพ็ญพระราชกุศลพระบรมอัฐิ \"สมเด็จพระพันปีหลวง\"",
+        "summaryEn": "Reported by Thairath.co.th (12h ago): King, Queen Attend Royal Merit-Making Ceremony for Queen Mother's Relics.",
+        "source": "Thairath.co.th",
+        "feedSection": "Top National Headlines",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 93,
+        "readPopularityBadge": "Most Read #3",
+        "timeAgo": "12h ago",
+        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFAzT0NtLU5FbTJaamJyZDVyMVBYbjBhbS11M3hZMEFQeFd1QkpvaXJ4bUlKN1NFekl2dkxVTi1Ud0J4YU81Y1MxQWlwbnNGQng3R2FBdVREMmY?oc=5",
+        "marketSignificance": "Top-trending Thai press story (#3) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 4,
+        "id": "th-read-4",
+        "titleEn": "True Upgrades 5G with 3CC Tech Across 22 MRT Blue Line Stations [Advertorial]",
+        "titleTh": "ทรู ยกระดับ 5G ด้วยเทคโนโลยี 3CC แบนด์วิดท์กว้างสุดในไทย ครบ 22 สถานี MRT สายสีน้ำเงิน รายแรกในไทย [Advertorial]",
+        "summaryEn": "Reported by The Standard (14h ago): True Upgrades 5G with 3CC Tech Across 22 MRT Blue Line Stations [Advertorial].",
+        "source": "The Standard",
+        "feedSection": "The Standard News",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 93,
+        "readPopularityBadge": "Most Read #4",
+        "timeAgo": "14h ago",
+        "url": "https://thestandard.co/true-5g-3cc-mrt-blue-line/",
+        "marketSignificance": "Top-trending Thai press story (#4) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 5,
+        "id": "th-read-5",
+        "titleEn": "G20: US Shifts Trade Strategy with Short-Term Truce Ahead of Potential 2027 Clash",
+        "titleTh": "G20 สหรัฐปรับกลยุทธ์การค้า พักรบระยะสั้น-ลุ้นระทึกศึกใหม่ 2027",
+        "summaryEn": "Reported by ประชาชาติธุรกิจ (35m ago): G20: US Shifts Trade Strategy with Short-Term Truce Ahead of Potential 2027 Clash.",
+        "source": "ประชาชาติธุรกิจ",
+        "feedSection": "Top National Headlines",
+        "category": "Trade & Exports",
+        "impactDirection": "Policy Watch",
+        "impactScore": 92,
+        "readPopularityBadge": "Most Read #5",
+        "timeAgo": "35m ago",
+        "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE11N2xZQnNPR2otY3Vlc0pPVGJERFg2Y3E1cEhNX1RoNlZQeV80UVN2WUk2Q2tHQ3Y0VmR5STQ2Mnl1V2VLRWZwNjZrOXRQMzRpR2V1cXNB?oc=5",
+        "marketSignificance": "Top-trending Thai press story (#5) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 6,
+        "id": "th-read-6",
+        "titleEn": "Kan Jompalang Submits Additional Documents to DSI, Claims Border Construction Exists",
+        "titleTh": "'กัน จอมพลัง' ยื่นเอกสารเพิ่มดีเอสไอ โวของสร้างชายแดนมีอยู่จริง",
+        "summaryEn": "Reported by Thaipost.net (13h ago): Kan Jompalang Submits Additional Documents to DSI, Claims Border Construction Exists.",
+        "source": "Thaipost.net",
+        "feedSection": "Top National Headlines",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 91,
+        "readPopularityBadge": "Most Read #6",
+        "timeAgo": "13h ago",
+        "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBUY1RoNmRJSUZCQnlUdml4eG5IX2cyZjBfSXMzSHlfNk1EdnlMS254Unk2Um5yLXh0RExNSWRTMnZmRDdPc09sYWlkSXBJal8yWTRFakVBSjZnTldlOThv?oc=5",
+        "marketSignificance": "Top-trending Thai press story (#6) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 7,
+        "id": "th-read-7",
+        "titleEn": "The Remarried Empress Launches Special Edition Reimagined by GMMTV Fandom Characters",
+        "titleTh": "The Remarried Empress ส่งเวอร์ชันพิเศษที่ตีความใหม่โดย GMMTV Fandom Characters",
+        "summaryEn": "Reported by The Standard (14h ago): The Remarried Empress Launches Special Edition Reimagined by GMMTV Fandom Characters.",
+        "source": "The Standard",
+        "feedSection": "The Standard News",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 91,
+        "readPopularityBadge": "Most Read #7",
+        "timeAgo": "14h ago",
+        "url": "https://thestandard.co/the-remarried-empress-gmmtv-fandom-characters/",
+        "marketSignificance": "Top-trending Thai press story (#7) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 8,
+        "id": "th-read-8",
+        "titleEn": "Deputy Army Chief Inspects 5 Training Units in Korat to Upgrade Standards",
+        "titleTh": "บิ๊กโอม ลงพื้นที่โคราช ตรวจเยี่ยม 5 หน่วยฝึก ยกระดับมาตรฐานการฝึกและการดูแล สานต่อความห่วงใยจาก ผบ.ทบ.",
+        "summaryEn": "Reported by www.topnews.co.th (10h ago): Deputy Army Chief Inspects 5 Training Units in Korat to Upgrade Standards.",
+        "source": "www.topnews.co.th",
+        "feedSection": "Top National Headlines",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 89,
+        "readPopularityBadge": "Most Read #8",
+        "timeAgo": "10h ago",
+        "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE4wS2EtU2NHVngtWHE1UnppQ09wNlZ2WjRIeDFJR2xZb0toNG04d3Q4RTZIaVk1NG5CYWlfUHpHSVp0T1R4Uk9Na1M2bjJjZzQ?oc=5",
+        "marketSignificance": "Top-trending Thai press story (#8) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 9,
+        "id": "th-read-9",
+        "titleEn": "Thai PM Meets US Assistant Secretary of State, Advances ART Talks to Expand Bilateral Trade, Investment",
+        "titleTh": "นายกฯ หารือผู้ช่วยรัฐมนตรีต่างประเทศสหรัฐฯ เดินหน้าเจรจา ART เปิดทางขยายการค้า-การลงทุนไทย-สหรัฐฯ",
+        "summaryEn": "Reported by The Standard (14h ago): Thai PM Meets US Assistant Secretary of State, Advances ART Talks to Expand Bilateral Trade, Investment.",
+        "source": "The Standard",
+        "feedSection": "The Standard News",
+        "category": "SET & Capital Markets",
+        "impactDirection": "Market-Moving",
+        "impactScore": 89,
+        "readPopularityBadge": "Most Read #9",
+        "timeAgo": "14h ago",
+        "url": "https://thestandard.co/thailand-us-discuss-art-trade/",
+        "marketSignificance": "Top-trending Thai press story (#9) monitored for domestic sentiment and sector flows."
+      },
+      {
+        "rank": 10,
+        "id": "th-read-10",
+        "titleEn": "Profile: 28-Year Battle Against Saraburi Landfill Leaves Village Headman Sim Financially Drained",
+        "titleTh": "จากวัย 47 ถึง 75 ปี เปิดชีวิต ‘ผู้ใหญ่ซิ้ม’ ผู้ใช้เวลา 28 ปีต่อสู้กับบ่อขยะสระบุรี จนเงินเก็บหมด ที่ดินหาย แต่ยังหยุดไม่ได้",
+        "summaryEn": "Reported by The Standard (14h ago): Profile: 28-Year Battle Against Saraburi Landfill Leaves Village Headman Sim Financially Drained.",
+        "source": "The Standard",
+        "feedSection": "The Standard News",
+        "category": "General & Society",
+        "impactDirection": "Policy Watch",
+        "impactScore": 87,
+        "readPopularityBadge": "Most Read #10",
+        "timeAgo": "14h ago",
+        "url": "https://thestandard.co/interview-phu-yai-sim-saraburi-landfill/",
+        "marketSignificance": "Top-trending Thai press story (#10) monitored for domestic sentiment and sector flows."
+      }
+    ],
+    "argonCommentary": {
+      "modelLabel": "MULTI-REGIME CATALYST ENGINE",
+      "title": "Thailand Local Media (TH→EN) Signal Synthesis",
+      "aiGenerated": false,
+      "regimeBadge": "TH LOCAL MEDIA PULSE · THB 34.03 · SET 1,441",
+      "dominantRegime": "Bangkok Domestic Policy & Market Pulse",
+      "updatedAtSGT": "19 Dec 2026, 08:36 AM SGT",
+      "conviction": "Cross-check Thai domestic news flow against THB (34.03) and SET (1,441) before adding local beta",
+      "synthesis": "Today's translated Thai-language press across 12 live Bangkok feeds highlights Thai THB and Stock Market (Week of Dec 14-18, 2026) alongside TPSO, BOT Partner to Revamp Inflation Index to Reflect Current Economy. Local market pricing shows USD/THB at 34.03 (+0.18%), SET Index at 1,441.21 (+0.10%), and 10Y ThaiGB at 1.91%, providing an immediate check on whether domestic fiscal and BOT headlines are moving institutional flows.",
+      "positioningTakeaway": "Fade retail-driven intraday SET volatility when domestic political headlines do not alter PDMO bond supply or BOT policy trajectory; use THB dips near 34.58 to scale into high-carry ThaiGBs and tourism/banking leaders.",
+      "criticalLevels": [
+        {
+          "asset": "SET Index (Domestic Risk Barometer)",
+          "current": "1,441.21 (+0.10%)",
+          "support": "1,391",
+          "resistance": "1,492",
+          "implication": "Tracks domestic fiscal stimulus execution, ThaiESG inflows, and foreign net equity positioning."
+        },
+        {
+          "asset": "USD/THB Spot (Capital Flow Gauge)",
+          "current": "34.03 (+0.18%)",
+          "support": "33.48",
+          "resistance": "34.68",
+          "implication": "Sensitive to BOT rate commentary, gold trade flows, and tourism FX conversion."
+        },
+        {
+          "asset": "10Y ThaiGB (LB366A)",
+          "current": "1.91%",
+          "support": "1.77%",
+          "resistance": "2.07%",
+          "implication": "Anchors domestic bank funding costs and sovereign fiscal deficit pricing."
+        }
+      ],
+      "eventsToWatch": [
+        {
+          "event": "Bank of Thailand (BOT) Monetary Policy Committee (MPC) Rate Decision",
+          "timing": "Wed, 23 Dec 2026 · 14:00 ICT (15:00 SGT)",
+          "isoDate": "2026-12-23",
+          "category": "Monetary Policy",
+          "impact": "Critical",
+          "watchFor": "MPC vote split on the 1.00% Policy Rate, household-debt guidance, and USD/THB (34.03) + ThaiGB belly pricing.",
+          "source": "Bank of Thailand Official MPC Schedule (bot.or.th)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Thailand MOC Headline & Core CPI Release (Dec 2026 Data)",
+          "timing": "Thu, 07 Jan 2027 · 10:30 ICT (11:30 SGT)",
+          "isoDate": "2027-01-07",
+          "category": "Inflation",
+          "impact": "Critical",
+          "watchFor": "Headline & core inflation vs BOT's 1.0%–3.0% target range steering 10Y ThaiGB (1.91%) real yields and SET domestic demand.",
+          "source": "Thailand Ministry of Commerce / TPSO (tpso.moc.go.th)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "FOMC Monetary Policy Rate Decision & Chair Press Conference",
+          "timing": "Wed, 27 Jan 2027 · 14:00 EST (Thu 03:00 SGT)",
+          "isoDate": "2027-01-27",
+          "category": "Monetary Policy",
+          "impact": "High",
+          "watchFor": "US rate-differential spillover into local sovereign 10Y yields vs US 10Y (4.99%), DXY (106.44), and Asian FX capital flows.",
+          "source": "Federal Reserve Board Official Calendar (federalreserve.gov · Live Sync)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        },
+        {
+          "event": "Equity Flow & Index Catalyst: Thai THB and Stock Market (Week of Dec 14-18, 2026)",
+          "timing": "Active Live Catalyst (12h ago) · 19 Dec 2026, 08:36 AM SGT",
+          "category": "Market Catalyst",
+          "impact": "High",
+          "watchFor": "Scanned from kasikornbank.com (12h ago); assess cross-asset follow-through across sovereign yields, FX basis, and domestic equity leadership.",
+          "source": "Live News Scan (kasikornbank.com)",
+          "sourceAsOf": "19 Dec 2026, 08:36 AM SGT"
+        }
+      ]
+    }
+  },
+  "dataProvenance": {
+    "usYieldCurve": {
+      "source": "US Treasury Par Curve (12/18/2026) + CNBC Live Overlay",
+      "asOf": "19 Dec 2026, 08:33 AM SGT",
+      "status": "live"
+    },
+    "usFutures": {
+      "source": "Yahoo Finance v8 (CME/ICE Futures)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "globalFx": {
+      "source": "Yahoo Finance v8 (Interbank FX Spot)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "commodities": {
+      "source": "Yahoo Finance v8 (NYMEX/COMEX/ICE)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "globalNews": {
+      "source": "Reuters, Bloomberg, CNBC & Google News RSS",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "macroRegime": {
+      "source": "Live 5-Asset Vector (US10Y, Gold, WTI, DXY, S&P 500)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "derived"
+    },
+    "indoGB": {
+      "source": "PHEI (IBPA) Official Evaluated Yield",
+      "asOf": "19 Dec 2026",
+      "status": "official"
+    },
+    "biSrbi": {
+      "source": "Bank Indonesia Official SRBI Auction Results (bi.go.id)",
+      "asOf": "18 Dec 2026",
+      "status": "official"
+    },
+    "biJisdor": {
+      "source": "Bank Indonesia JISDOR Official Fixing (bi.go.id) & Yahoo Finance v8",
+      "asOf": "JISDOR 18 December 2026 · Spot 19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "indoNews": {
+      "source": "Google News ID/EN, Reuters & Bisnis/Kontan RSS",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "indoLocalNews": {
+      "source": "10 Live Bahasa Portals (ID→EN Neural MT)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "chinaCcdc": {
+      "source": "CCDC ChinaBond Official (yield.chinabond.com.cn)",
+      "asOf": "2026-12-18",
+      "status": "official"
+    },
+    "chinaFxEq": {
+      "source": "Yahoo Finance v8 (CNY/CNH, SSEC, CSI 300)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "chinaNews": {
+      "source": "Google News China Macro/Rates RSS",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "koreaKofia": {
+      "source": "KOFIA / SOFIA Official Bond Mall (kofiabond.or.kr)",
+      "asOf": "18 Dec 2026",
+      "status": "official"
+    },
+    "koreaFxEq": {
+      "source": "Yahoo Finance v8 (USD/KRW, KOSPI, KOSDAQ)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "koreaNews": {
+      "source": "Google News Korea Macro/BOK RSS",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "indiaRbi": {
+      "source": "RBI / CCIL / FBIL Official Quotes & CNBC Refinitiv",
+      "asOf": "18 Dec 2026",
+      "status": "official"
+    },
+    "indiaFxEq": {
+      "source": "FBIL Official Ref & Yahoo Finance v8 (USD/INR, Nifty 50, Sensex)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "indiaNews": {
+      "source": "Official RBI Press Releases RSS & India Macro RSS",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "usEquities": {
+      "source": "Yahoo Finance v8 Live Prices + S&P 500 Consensus/TTM Screen",
+      "asOf": "19 Dec 2026, 08:35 AM SGT",
+      "status": "live"
+    },
+    "thaiCurve": {
+      "source": "CNBC Live 10Y (TH10YT=RR) + Official Bank of Thailand (FM_RT_001_S4)",
+      "asOf": "18 Dec 2026 (10Y Live) · Nov 2026 (BOT Curve)",
+      "status": "official"
+    },
+    "thaiBotRate": {
+      "source": "Official Bank of Thailand MPC & THOR (bot.or.th / RID 945)",
+      "asOf": "MPC 28 Oct 2026 (MPC Hold) · THOR 18 Dec 2026",
+      "status": "official"
+    },
+    "thaiFxSet": {
+      "source": "Official BOT Interbank Ref (RID 123) & Yahoo Finance v8 (THB=X, ^SET.BK)",
+      "asOf": "BOT Ref 18 Dec 2026 · Spot/SET 19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "thaiNews": {
+      "source": "Google News Thailand Macro/BOT EN RSS",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "thaiLocalNews": {
+      "source": "12 Live Thai Press Feeds (TH→EN Neural MT)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "live"
+    },
+    "synthesis": {
+      "source": "MULTI-REGIME CATALYST ENGINE",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "derived"
+    },
+    "tradeIdeas": {
+      "source": "CROSS-ASSET QUANT ENGINE (10-Tab Quant Trade Synthesis)",
+      "asOf": "19 Dec 2026, 08:36 AM SGT",
+      "status": "derived"
+    }
+  },
+  "tradeIdeas": {
+    "asOfSGT": "19 Dec 2026, 08:36 AM SGT",
+    "activeRegimeName": "Stagflation / Supply-Shock Inflation",
+    "activeRegimeFitPct": 82,
+    "aiGenerated": false,
+    "modelLabel": "CROSS-ASSET QUANT ENGINE",
+    "deskSummary": "Synthesized across all 10 live tabs under the active Stagflation / Supply-Shock Inflation regime (82% fit). Today's Top 3 setups (LONG GC=F · LONG USD/THB · LONG APA) span Global Commodities, Asia FX/Rates, and S&P 500 Cash-Flow Value—each anchored to live quotes with an exact 2.00:1 PnL-to-Stop-Loss payoff ratio.",
+    "trades": [
+      {
+        "rank": 1,
+        "id": "trade-gold-macro",
+        "title": "Long Gold Futures on Sticky Real-Yield Risk & Geopolitical Hedge Bid",
+        "instrument": "COMEX Gold Futures",
+        "ticker": "GC=F",
+        "assetClass": "Commodities",
+        "direction": "LONG",
+        "directionLabel": "LONG (BUY)",
+        "quoteUnit": "price",
+        "currencyPrefix": "$",
+        "decimals": 1,
+        "entryPrice": 3675.1,
+        "exitPrice": 3785.3,
+        "stopLossPrice": 3620.0,
+        "rewardRiskRatio": 2.0,
+        "riskPctOrBps": 1.5,
+        "rewardPctOrBps": 3.0,
+        "rewardMoveLabel": "+3.00% (+2R)",
+        "riskMoveLabel": "-1.50% (-1R)",
+        "horizon": "3–10 Trading Days",
+        "conviction": "High",
+        "regimeAlignment": "Stagflation / Supply-Shock Inflation (82% match)",
+        "thesis": "With 10Y US Treasuries elevated at 4.99% (+1.4 bps) and WTI Crude at $81.05/bbl under the active Stagflation / Supply-Shock Inflation regime, Gold ($3,675.1/oz) provides convex protection against fiscal term-premium expansion and energy-driven inflation risk.",
+        "catalysts": [
+          "Active Macro Regime (Tab 10): Stagflation / Supply-Shock Inflation (82% match).",
+          "Global Rates & FX (Tab 1): UST 10Y 4.99%, DXY 106.44, WTI $81.05/bbl.",
+          "Top Global Headline (Tab 1): Reuters — \"Trump says he wants Fed's Cook out, as Hassett prepares report\"."
+        ],
+        "invalidationTrigger": "Daily close beyond $3,620.0 (-1.50%) invalidating hedge momentum.",
+        "sourceTabs": [
+          {
+            "tabId": "global",
+            "label": "Tab 1: Global Macro"
+          },
+          {
+            "tabId": "regimes",
+            "label": "Tab 10: Macro Regimes"
+          }
+        ],
+        "priceSource": "Yahoo Finance v8 (NYMEX/COMEX/ICE)",
+        "priceAsOf": "19 Dec 2026, 08:36 AM SGT"
+      },
+      {
+        "rank": 2,
+        "id": "trade-usdthb-carry",
+        "title": "Long USD/THB on Deep BOT-UST Rate Divergence & Soft SET Flows",
+        "instrument": "USD/THB Interbank Spot (1M Fwd Proxy)",
+        "ticker": "USD/THB",
+        "assetClass": "FX",
+        "direction": "LONG",
+        "directionLabel": "LONG USD / SHORT THB",
+        "quoteUnit": "price",
+        "currencyPrefix": "฿",
+        "decimals": 2,
+        "entryPrice": 34.03,
+        "exitPrice": 34.71,
+        "stopLossPrice": 33.69,
+        "rewardRiskRatio": 2.0,
+        "riskPctOrBps": 1.0,
+        "rewardPctOrBps": 2.0,
+        "rewardMoveLabel": "+2.00% (+2R)",
+        "riskMoveLabel": "-1.00% (-1R)",
+        "horizon": "5–15 Trading Days",
+        "conviction": "High",
+        "regimeAlignment": "Stagflation / Supply-Shock Inflation (82% match)",
+        "thesis": "Official BOT Policy Rate at 1.00% (THOR 0.9951%) and 10Y ThaiGB at 1.91% keep Thailand at a -308 bps yield discount vs 10Y US Treasuries (4.99%). With SET Index under pressure (0.10%), USD/THB (฿34.03) offers a clean 2:1 upside asymmetric trade.",
+        "catalysts": [
+          "BOT Policy Anchor (Tab 8): Official BOT Rate 1.00%, 10Y ThaiGB 1.91% (-308 bps vs UST 10Y).",
+          "Thailand FX & SET (Tab 8): USD/THB ฿34.03, SET 1441.21.",
+          "Thailand Local Press (Tab 9): kasikornbank.com — \"Thai THB and Stock Market (Week of Dec 14-18, 2026)\"."
+        ],
+        "invalidationTrigger": "Daily close below ฿33.69 (-1.00%) on aggressive BOT FX intervention or USD reversal.",
+        "sourceTabs": [
+          {
+            "tabId": "thailand",
+            "label": "Tab 8: Thailand"
+          },
+          {
+            "tabId": "thailandNews",
+            "label": "Tab 9: TH Local News"
+          },
+          {
+            "tabId": "global",
+            "label": "Tab 1: Global Macro"
+          }
+        ],
+        "priceSource": "Official BOT Interbank Ref (RID 123) & Yahoo Finance v8 (THB=X, ^SET.BK)",
+        "priceAsOf": "BOT Ref 18 Dec 2026 · Spot/SET 19 Dec 2026, 08:36 AM SGT"
+      },
+      {
+        "rank": 3,
+        "id": "trade-spx-fcf-apa",
+        "title": "Long APA (APA Corporation) — #1 S&P 500 FCF/EV Cash-Yield Leader",
+        "instrument": "APA Corporation (Energy)",
+        "ticker": "APA",
+        "assetClass": "Equities",
+        "direction": "LONG",
+        "directionLabel": "LONG EQUITY",
+        "quoteUnit": "price",
+        "currencyPrefix": "$",
+        "decimals": 2,
+        "entryPrice": 40.28,
+        "exitPrice": 43.5,
+        "stopLossPrice": 38.67,
+        "rewardRiskRatio": 2.0,
+        "riskPctOrBps": 4.0,
+        "rewardPctOrBps": 8.0,
+        "rewardMoveLabel": "+8.00% (+2R)",
+        "riskMoveLabel": "-4.00% (-1R)",
+        "horizon": "2–4 Weeks (Factor Swing)",
+        "conviction": "High",
+        "regimeAlignment": "Stagflation / Supply-Shock Inflation (82% match)",
+        "thesis": "With headline S&P 500 Equity Risk Premium compressed at -36 bps vs 10Y UST (4.99%), APA ranks #1 in our live S&P 500 FCF/EV screen at 13.69% (+8.70% spread over risk-free Treasuries), providing durable cash-flow defense alongside a clean 2:1 swing payoff.",
+        "catalysts": [
+          "S&P 500 Factor Screen (Tab 7): #1 FCF/EV 13.69% (TTM FCF $2.78B, EV $20.3B).",
+          "Index Valuation (Tab 7): S&P 500 7,301.33 · Fwd P/E 21.6x · ERP -36 bps.",
+          "Macro Cross-Check (Tab 1 & 10): WTI $81.05/bbl & Stagflation / Supply-Shock Inflation favor short-duration cash-flow leaders."
+        ],
+        "invalidationTrigger": "Close below $38.67 (-4.00%) breaking near-term technical support.",
+        "sourceTabs": [
+          {
+            "tabId": "equities",
+            "label": "Tab 7: US Equities (S&P 500)"
+          },
+          {
+            "tabId": "global",
+            "label": "Tab 1: Global Macro"
+          },
+          {
+            "tabId": "regimes",
+            "label": "Tab 10: Macro Regimes"
+          }
+        ],
+        "priceSource": "Yahoo Finance v8 Live Prices + S&P 500 Consensus/TTM Screen",
+        "priceAsOf": "19 Dec 2026, 08:35 AM SGT"
+      }
+    ]
+  }
+}
