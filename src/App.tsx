@@ -2184,7 +2184,11 @@ function normalizeSnapshot(snap: DailyMacroSnapshot): DailyMacroSnapshot {
       argonCommentary: buildThailandLocalNewsArgonCommentary(withNormalizedBondsAndHeadlines),
     },
     tradeIdeas:
-      snap.tradeIdeas && Array.isArray(snap.tradeIdeas.trades) && snap.tradeIdeas.trades.length === 3
+      snap.tradeIdeas &&
+      Array.isArray(snap.tradeIdeas.trades) &&
+      snap.tradeIdeas.trades.length === 3 &&
+      (snap.tradeIdeas.aiGenerated === true ||
+        snap.tradeIdeas.modelLabel !== 'CROSS-ASSET QUANT ENGINE')
         ? {
             ...snap.tradeIdeas,
             trades: snap.tradeIdeas.trades.map((t, idx) => ({

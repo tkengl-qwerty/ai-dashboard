@@ -847,6 +847,25 @@ async function callGeminiTradeIdeas(
   ];
   const fullTelemetry = buildCompactTabTelemetry(snapshot, allTabs);
   (fullTelemetry as any).dataProvenance = snapshot?.dataProvenance || {};
+  const previousTickers = Array.isArray(snapshot?.tradeIdeas?.trades)
+    ? snapshot.tradeIdeas.trades.map((t: any) => String(t?.ticker || '').trim()).filter(Boolean)
+    : [];
+  const commsSorted = [...(snapshot?.globalMacro?.commodities || [])]
+    .filter((c: any) => c?.price)
+    .sort((a: any, b: any) => Math.abs(Number(b?.changePct || 0)) - Math.abs(Number(a?.changePct || 0)));
+  const fxSorted = [...(snapshot?.globalMacro?.fxRates || [])]
+    .filter((f: any) => f?.rate)
+    .sort((a: any, b: any) => Math.abs(Number(b?.changePct || 0)) - Math.abs(Number(a?.changePct || 0)));
+  const spxFcfMovers = [...(snapshot?.equities?.topFcfToEv || []).slice(0, 10)]
+    .filter((s: any) => s?.price)
+    .sort((a: any, b: any) => Math.abs(Number(b?.changePct || 0)) - Math.abs(Number(a?.changePct || 0)))
+    .slice(0, 6);
+  (fullTelemetry as any).topDailyMovers = {
+    commodities: commsSorted,
+    fx: fxSorted,
+    spxFactorMovers: spxFcfMovers,
+    previousSnapshotTickers: previousTickers,
+  };
 
   const tradeIdeasSchema = {
     type: Type.OBJECT,
@@ -895,10 +914,11 @@ async function callGeminiTradeIdeas(
 
   const systemInstruction =
     'You are the Chief Cross-Asset Proprietary Macro Strategist generating the Top 3 Daily Trade Ideas across all 10 tabs of our Global Macro & Asia Market Terminal (Global Macro, Indonesia BI/IndoGB, ID Local News, China CCDC, Korea KOFIA, India RBI/CCIL, US Equities S&P 500 Value/FCF, Thailand BOT/ThaiGB, TH Local News, and Macro Regimes). ' +
-    'CRITICAL RULES: (1) Produce EXACTLY 3 diversified high-conviction trade ideas across distinct asset classes (e.g., 1 Commodity/FX Global Macro trade, 1 EM Asia Sovereign Bond or Asia FX trade, 1 US Equity/Index trade). ' +
-    '(2) Every trade entryPrice MUST be an EXACT live price or yield from the provided JSON — NEVER invent or hallucinate an entry quote. ' +
-    '(3) Every trade MUST satisfy an exact 2:1 PnL-to-Stop-Loss ratio: |exitPrice - entryPrice| = 2 * |entryPrice - stopLossPrice|. For yield_pct bonds: LONG bond profits when yield FALLS (exitPrice < entryPrice < stopLossPrice); SHORT bond profits when yield RISES (exitPrice > entryPrice > stopLossPrice). For price assets: LONG profits when price rises (stopLossPrice < entryPrice < exitPrice); SHORT profits when price falls (exitPrice < entryPrice < stopLossPrice). ' +
-    '(4) Cite exact live figures, spreads, and headlines from the JSON inside thesis and catalysts. Plain text only (no markdown asterisks).';
+    'CRITICAL RULES: (1) Produce EXACTLY 3 diversified high-conviction trade ideas across distinct asset classes (1 Global Macro/Commodity/G10 FX trade, 1 EM Asia Sovereign Bond/FX/Index trade, 1 US Equity/Index trade). ' +
+    '(2) ROTATION & FRESHNESS: Prioritize TODAY\'S sharpest 24-hour market dislocations from topDailyMovers and breaking news catalysts. Do NOT simply repeat previousSnapshotTickers unless that specific asset experienced a major fresh 1D move or breaking catalyst today. ' +
+    '(3) Every trade entryPrice MUST be an EXACT live price or yield from the provided JSON — NEVER invent or hallucinate an entry quote. ' +
+    '(4) Every trade MUST satisfy an exact 2:1 PnL-to-Stop-Loss ratio: |exitPrice - entryPrice| = 2 * |entryPrice - stopLossPrice|. For yield_pct bonds: LONG bond profits when yield FALLS (exitPrice < entryPrice < stopLossPrice); SHORT bond profits when yield RISES (exitPrice > entryPrice > stopLossPrice). For price assets: LONG profits when price rises (stopLossPrice < entryPrice < exitPrice); SHORT profits when price falls (exitPrice < entryPrice < stopLossPrice). ' +
+    '(5) Cite exact live figures, 1D moves, spreads, and headlines from the JSON inside thesis and catalysts. Plain text only (no markdown asterisks).';
 
   const response = await ai.models.generateContent({
     model: ACTIVE_GEMINI_MODEL,

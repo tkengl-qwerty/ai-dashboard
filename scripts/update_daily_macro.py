@@ -8117,246 +8117,958 @@ def _exact_two_to_one_levels(
 
 def build_daily_trade_ideas(data: dict) -> None:
     """Synthesize Top 3 Daily Trade Ideas across all 10 live tabs with exact 2.00:1 PnL:Stop-Loss ratios.
-    Builds a live deterministic 10-tab baseline first, then optionally upgrades via Gemini 4 Hydrogen
-    while strictly snapping every trade's entry/exit/stop to an exact 2.00:1 payoff ratio.
+    Dynamically scores ~18+ live cross-asset setups across Global Macro/FX/Commodities, Asia Rates/FX/Indices,
+    and US Equities/S&P 500 Factor Leaders using 24-hour price/yield dislocations, breaking news catalysts,
+    macro regime alignment, and anti-staleness rotation vs prior snapshot, then optionally upgrades via Gemini.
     """
     ts_sgt = data.get("metadata", {}).get("lastUpdatedSGT", "")
     prov = data.get("dataProvenance", {})
+    prev_tickers = {
+        str(t.get("ticker", "")).strip().upper()
+        for t in (data.get("tradeIdeas") or {}).get("trades", [])
+        if isinstance(t, dict) and t.get("ticker")
+    }
+
     gm = data.get("globalMacro", {})
     tenors = gm.get("yieldCurve", {}).get("tenors", [])
     ust10_obj = next((t for t in tenors if t.get("label") == "10Y"), {})
+    ust2_obj = next((t for t in tenors if t.get("label") == "2Y"), {})
     ust10 = float(ust10_obj.get("yield") or 4.89)
     ust10_chg = float(ust10_obj.get("changeBps") or 0.0)
+    ust2 = float(ust2_obj.get("yield") or 4.70)
 
     futs = gm.get("futures", [])
     comms = gm.get("commodities", [])
+    fx_list = gm.get("fxRates", [])
     dxy = next((f for f in futs if f.get("symbol") == "DX=F"), {})
     es_fut = next((f for f in futs if f.get("symbol") == "ES=F"), {})
+    nq_fut = next((f for f in futs if f.get("symbol") == "NQ=F"), {})
+    rty_fut = next((f for f in futs if f.get("symbol") == "RTY=F"), {})
     gold = next((c for c in comms if c.get("symbol") == "GC=F"), {})
+    silver = next((c for c in comms if c.get("symbol") == "SI=F"), {})
     wti = next((c for c in comms if c.get("symbol") == "CL=F"), {})
-    top_gnews = (gm.get("topNews") or [{}])[0]
+    brent = next((c for c in comms if c.get("symbol") == "BZ=F"), {})
+    copper = next((c for c in comms if c.get("symbol") == "HG=F"), {})
+    eurusd = next((x for x in fx_list if x.get("pair") == "EUR/USD"), {})
+    usdjpy = next((x for x in fx_list if x.get("pair") == "USD/JPY"), {})
+    gbpusd = next((x for x in fx_list if x.get("pair") == "GBP/USD"), {})
+    audusd = next((x for x in fx_list if x.get("pair") == "AUD/USD"), {})
+    global_news = gm.get("topNews") or []
+    top_gnews = global_news[0] if global_news else {}
 
     indo = data.get("indonesia", {})
     indo_bonds = indo.get("bonds", {})
     indo_fx = indo.get("fxAndNdf", {})
     indo10 = next((b for b in indo_bonds.get("indoGB", []) if str(b.get("tenor", "")).startswith("10Y")), {})
-    id_news0 = (data.get("indonesiaLocalNews", {}).get("topImportant") or [{}])[0]
+    id_news = data.get("indonesiaLocalNews", {}).get("topImportant") or []
+    id_news0 = id_news[0] if id_news else {}
+
+    china = data.get("china", {})
+    cn_bonds = china.get("bonds", {})
+    cn_fx = china.get("fxAndEquities", {})
+    cn10 = next((b for b in cn_bonds.get("ccdcCgb", []) if str(b.get("tenor", "")).startswith("10Y")), {})
+    cn_news = (china.get("commentary") or {}).get("noteworthyHeadlines") or []
+
+    korea = data.get("korea", {})
+    kr_bonds = korea.get("bonds", {})
+    kr_fx = korea.get("fxAndEquities", {})
+    kr10 = next((b for b in kr_bonds.get("kofiaKtb", []) if str(b.get("tenor", "")).startswith("10Y")), {})
+    kr_news = (korea.get("commentary") or {}).get("noteworthyHeadlines") or []
+
+    india = data.get("india", {})
+    in_bonds = india.get("bonds", {})
+    in_fx = india.get("fxAndEquities", {})
+    in10 = next((b for b in in_bonds.get("gsecCurve", []) if str(b.get("tenor", "")).startswith("10Y")), {})
+    in_news = (india.get("commentary") or {}).get("noteworthyHeadlines") or []
 
     th = data.get("thailand", {})
     th_bonds = th.get("bonds", {})
     th_fx = th.get("fxAndFwd", {})
     th10 = next((b for b in th_bonds.get("thaiGB", []) if str(b.get("tenor", "")).startswith("10Y")), {})
-    th_news0 = (data.get("thailandLocalNews", {}).get("topImportant") or [{}])[0]
+    th_news = data.get("thailandLocalNews", {}).get("topImportant") or []
+    th_news0 = th_news[0] if th_news else {}
 
     eq = data.get("equities", {})
     spx_sum = eq.get("indexSummary", {})
-    top_fcf = (eq.get("topFcfToEv") or [{}])[0]
+    fcf_list = eq.get("topFcfToEv") or []
+    pe_list = eq.get("topForwardPe") or []
+    eq_news = eq.get("noteworthyHeadlines") or []
 
-    # Simple 5-asset active regime heuristic matching Tab 10
+    # 5-asset active regime heuristic matching Tab 10
     dxy_px = float(dxy.get("price") or 105.0)
-    gold_px = float(gold.get("price") or 3740.0)
+    dxy_chg = float(dxy.get("changePct") or 0.0)
+    gold_px = float(gold.get("price") or 3700.0)
+    gold_chg = float(gold.get("changePct") or 0.0)
     wti_px = float(wti.get("price") or 77.0)
+    wti_chg = float(wti.get("changePct") or 0.0)
+    es_px = float(es_fut.get("price") or 7000.0)
+    es_chg = float(es_fut.get("changePct") or 0.0)
+
     if ust10 >= 4.6 and wti_px >= 74 and gold_px >= 3200:
-        regime_name, regime_fit = "Stagflation / Supply-Shock Inflation", 82
+        regime_name, regime_id, regime_fit = "Stagflation / Supply-Shock Inflation", "stagflation", 82
     elif ust10 >= 4.5 and dxy_px >= 103:
-        regime_name, regime_fit = "Overheating / Hawkish Tightening", 78
+        regime_name, regime_id, regime_fit = "Overheating / Hawkish Tightening", "overheating", 78
+    elif ust10 < 4.2 and es_chg > 0:
+        regime_name, regime_id, regime_fit = "Goldilocks / Disinflationary Expansion", "goldilocks", 80
     else:
-        regime_name, regime_fit = "Reflation / Nominal Growth Boom", 76
+        regime_name, regime_id, regime_fit = "Reflation / Nominal Growth Boom", "reflation", 76
 
-    # Deterministic 3-sleeve live baseline (exact 2.00:1 math)
-    gold_dir = "LONG" if (gold_px >= 3000 and ust10 >= 4.4) else "SHORT"
-    gold_lv = _exact_two_to_one_levels(gold_px, gold_dir, "price", 1, gold_px * 0.015)
+    # Headline keyword scanner for breaking-news catalyst bonus
+    all_global_hl_text = " ".join(str(n.get("headline") or "") for n in global_news[:8]).lower()
+    all_eq_hl_text = " ".join(str(n.get("headline") or "") for n in eq_news[:8]).lower()
+    all_id_hl_text = " ".join(str(n.get("titleEn") or "") for n in id_news[:6]).lower()
+    all_th_hl_text = " ".join(str(n.get("titleEn") or "") for n in th_news[:6]).lower()
+    all_cn_hl_text = " ".join(str(n.get("headline") or "") for n in cn_news[:6]).lower()
+    all_kr_hl_text = " ".join(str(n.get("headline") or "") for n in kr_news[:6]).lower()
+    all_in_hl_text = " ".join(str(n.get("headline") or "") for n in in_news[:6]).lower()
 
-    th_spot = float(th_fx.get("spotRate") or 34.07)
-    bot_rate = float(th_bonds.get("botPolicyRate") or 1.00)
-    th_spread = int(th_bonds.get("sovereignSpread10Y") or -302)
-    indo10_y = float(indo10.get("yield") or 7.99)
-    indo_spread = int(indo_bonds.get("sovereignSpread10Y") or 310)
+    def _news_hits(text: str, keywords: list) -> int:
+        return sum(1 for kw in keywords if kw in text)
 
-    # Choose stronger Asia setup between USD/THB rate divergence and IndoGB 10Y carry
-    if th_spread <= -250 and dxy_px >= 102:
-        asia_lv = _exact_two_to_one_levels(th_spot, "LONG", "price", 2, th_spot * 0.01)
-        asia_trade = {
-            "rank": 2,
-            "id": "trade-usdthb-carry",
-            "title": "Long USD/THB on Deep BOT-UST Rate Divergence & Soft SET Flows",
-            "instrument": "USD/THB Interbank Spot (1M Fwd Proxy)",
-            "ticker": "USD/THB",
-            "assetClass": "FX",
-            "direction": "LONG",
-            "directionLabel": "LONG USD / SHORT THB",
-            "quoteUnit": "price",
-            "currencyPrefix": "฿",
-            "decimals": 2,
-            **asia_lv,
-            "horizon": "5–15 Trading Days",
-            "conviction": "High",
-            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
-            "thesis": (
-                f"Official BOT Policy Rate at {bot_rate:.2f}% (THOR {float(th_bonds.get('thorOvernightRate') or 0.9944):.4f}%) "
-                f"and 10Y ThaiGB at {float(th10.get('yield') or 1.87):.2f}% keep Thailand at a {th_spread} bps yield discount vs "
-                f"10Y US Treasuries ({ust10:.2f}%). With SET Index under pressure ({float((th_fx.get('setIndex') or {}).get('changePct') or 0):.2f}%), "
-                f"USD/THB (฿{th_spot:.2f}) offers a clean 2:1 upside asymmetric trade."
-            ),
-            "catalysts": [
-                f"BOT Policy Anchor (Tab 8): Official BOT Rate {bot_rate:.2f}%, 10Y ThaiGB {float(th10.get('yield') or 1.87):.2f}% ({th_spread} bps vs UST 10Y).",
-                f"Thailand FX & SET (Tab 8): USD/THB ฿{th_spot:.2f}, SET {(th_fx.get('setIndex') or {}).get('level', 1436)}.",
-                (
-                    f"Thailand Local Press (Tab 9): {th_news0.get('source', 'Thai Press')} — \"{th_news0.get('titleEn', '')}\"."
-                    if th_news0.get("titleEn")
-                    else f"Global USD Driver (Tab 1): DXY at {dxy_px:.2f}."
-                ),
-            ],
-            "invalidationTrigger": f"Daily close below ฿{asia_lv['stopLossPrice']:.2f} (-{asia_lv['riskPctOrBps']:.2f}%) on aggressive BOT FX intervention or USD reversal.",
-            "sourceTabs": [
-                {"tabId": "thailand", "label": "Tab 8: Thailand"},
-                {"tabId": "thailandNews", "label": "Tab 9: TH Local News"},
-                {"tabId": "global", "label": "Tab 1: Global Macro"},
-            ],
-            "priceSource": (prov.get("thaiFxSet") or {}).get("source", "Yahoo Finance v8 (THB=X) & Official BOT Ref"),
-            "priceAsOf": (prov.get("thaiFxSet") or {}).get("asOf", ts_sgt),
-        }
-    else:
-        asia_lv = _exact_two_to_one_levels(indo10_y, "LONG", "yield_pct", 2, 0.14)
-        asia_trade = {
-            "rank": 2,
-            "id": "trade-indogb-10y",
-            "title": f"Long 10Y IndoGB ({indo10.get('code', 'FR0108')}) on +{indo_spread} bps UST Spread & High Real Carry",
-            "instrument": f"10Y Indonesia Government Bond ({indo10.get('code', 'FR0108')})",
-            "ticker": f"{indo10.get('code', 'FR0108')} (10Y)",
-            "assetClass": "EM Asia Rates",
-            "direction": "LONG",
-            "directionLabel": "LONG BOND (YIELD DOWN)",
-            "quoteUnit": "yield_pct",
-            "currencyPrefix": "",
-            "decimals": 2,
-            **asia_lv,
-            "horizon": "1–3 Weeks (Carry + Roll)",
-            "conviction": "High",
-            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
-            "thesis": (
-                f"10Y IndoGB ({indo10_y:.2f}%) offers +{indo_spread} bps over 10Y US Treasuries and ~{indo10_y - float(indo_bonds.get('cpiInflationYoY') or 3.0):.2f}% real yield, "
-                f"anchored by BI-Rate at {float(indo_bonds.get('biRate') or 6.0):.2f}%."
-            ),
-            "catalysts": [
-                f"PHEI / BI Curve (Tab 2): 10Y {indo10.get('code', 'FR0108')} at {indo10_y:.2f}%, BI-Rate {float(indo_bonds.get('biRate') or 6.0):.2f}%.",
-                f"USD/IDR Spot (Tab 2): Rp {int(indo_fx.get('spotRate') or 18400):,}, JISDOR Rp {int(indo_fx.get('jisdorRate') or 18400):,}.",
-                (
-                    f"Indonesia Local Press (Tab 3): {id_news0.get('source', 'ID Press')} — \"{id_news0.get('titleEn', '')}\"."
-                    if id_news0.get("titleEn")
-                    else f"US Rates Benchmark (Tab 1): UST 10Y {ust10:.2f}%."
-                ),
-            ],
-            "invalidationTrigger": f"10Y IndoGB closing above {asia_lv['stopLossPrice']:.2f}% (+{asia_lv['riskPctOrBps']:.0f} bps) on further Rupiah stress.",
-            "sourceTabs": [
-                {"tabId": "indonesia", "label": "Tab 2: Indonesia"},
-                {"tabId": "indonesiaNews", "label": "Tab 3: ID Local News"},
-                {"tabId": "global", "label": "Tab 1: Global Macro"},
-            ],
-            "priceSource": (prov.get("indoGB") or {}).get("source", "PHEI Official Evaluated Yield"),
-            "priceAsOf": (prov.get("indoGB") or {}).get("asOf", ts_sgt),
-        }
+    def _match_headline(news_items: list, keywords: list, key_name: str = "headline", src_key: str = "source") -> str:
+        for item in news_items[:8]:
+            txt = str(item.get(key_name) or "")
+            if any(kw in txt.lower() for kw in keywords):
+                return f"{item.get(src_key, 'Wire')} — \"{txt}\""
+        if news_items:
+            first = news_items[0]
+            txt = str(first.get(key_name) or "")
+            if txt:
+                return f"{first.get(src_key, 'Wire')} — \"{txt}\""
+        return ""
 
-    fcf_px = float(top_fcf.get("price") or 44.0)
-    fcf_ticker = str(top_fcf.get("ticker") or "APA")
-    fcf_company = str(top_fcf.get("company") or "APA Corporation")
-    fcf_sector = str(top_fcf.get("sector") or "Energy")
-    fcf_yield = float(top_fcf.get("fcfToEvPct") or 12.0)
-    erp_bps = int(spx_sum.get("equityRiskPremiumBps") or -30)
-    eq_lv = _exact_two_to_one_levels(fcf_px, "LONG", "price", 2, fcf_px * 0.04)
+    def _repeat_penalty(ticker: str, move_norm: float) -> float:
+        """Apply repeat-fatigue penalty if this exact ticker was in yesterday's Top 3 without a strong fresh move."""
+        if ticker.upper() in prev_tickers and move_norm < 1.15:
+            return -10.0
+        return 0.0
 
-    baseline_trades = [
-        {
-            "rank": 1,
+    # Candidate pool: (sleeve, score, trade_dict)
+    candidates: list = []
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # SLEEVE 1: GLOBAL MACRO / COMMODITIES / G10 FX / US RATES
+    # ═══════════════════════════════════════════════════════════════════════
+    # 1A. COMEX Gold (GC=F)
+    if gold_px > 0:
+        move_norm = abs(gold_chg) / 1.1
+        # If Gold dipped sharply while structural stagflation/fiscal bid intact -> buy-the-dip or tactical short if DXY surging
+        if gold_chg <= -1.2 and dxy_chg >= 0.35:
+            g_dir = "SHORT"
+            g_title = f"Tactical Short Gold Futures on {gold_chg:+.2f}% Real-Yield Washout & DXY Firming"
+            g_thesis = (
+                f"Gold ({gold_px:,.1f}/oz) dropped {gold_chg:+.2f}% in the latest session as DXY strengthened to {dxy_px:.2f} ({dxy_chg:+.2f}%) "
+                f"and 10Y US Treasuries held elevated at {ust10:.2f}%. Near-term positioning unwind favors a disciplined 2:1 tactical short targeting mean-reversion support."
+            )
+        else:
+            g_dir = "LONG" if (regime_id in ("stagflation", "reflation") or gold_chg >= 0.4) else "SHORT"
+            g_title = (
+                f"Long Gold Futures on {regime_name.split('/')[0].strip()} Hedge Bid ({gold_chg:+.2f}% 1D)"
+                if g_dir == "LONG"
+                else f"Tactical Short Gold Futures on Hawkish Real-Yield Repricing ({gold_chg:+.2f}% 1D)"
+            )
+            g_thesis = (
+                f"With 10Y US Treasuries at {ust10:.2f}% ({ust10_chg:+.1f} bps) and WTI Crude at ${wti_px:.2f}/bbl under {regime_name}, "
+                f"Gold (${gold_px:,.1f}/oz, {gold_chg:+.2f}% 1D) offers convex 2:1 macro hedge asymmetry."
+                if g_dir == "LONG"
+                else f"Firm US Dollar (DXY {dxy_px:.2f}, {dxy_chg:+.2f}%) and sticky 10Y yields ({ust10:.2f}%) pressure bullion (${gold_px:,.1f}/oz, {gold_chg:+.2f}% 1D)."
+            )
+        g_lv = _exact_two_to_one_levels(gold_px, g_dir, "price", 1, gold_px * 0.015)
+        g_hl = _match_headline(global_news, ["gold", "bullion", "fed", "inflation", "tariff", "war", "geopolit"])
+        g_score = 54.0 + min(26.0, move_norm * 13.0) + (6.0 if regime_id == "stagflation" else 2.0) + min(8.0, _news_hits(all_global_hl_text, ["gold", "bullion", "inflation", "fed"]) * 4.0) + _repeat_penalty("GC=F", move_norm)
+        candidates.append(("macro", g_score, {
             "id": "trade-gold-macro",
-            "title": (
-                "Long Gold Futures on Sticky Real-Yield Risk & Geopolitical Hedge Bid"
-                if gold_dir == "LONG"
-                else "Tactical Short Gold Futures on Hawkish Real-Yield Repricing"
-            ),
+            "title": g_title,
             "instrument": "COMEX Gold Futures",
             "ticker": "GC=F",
             "assetClass": "Commodities",
-            "direction": gold_dir,
-            "directionLabel": "LONG (BUY)" if gold_dir == "LONG" else "SHORT (SELL)",
+            "direction": g_dir,
+            "directionLabel": "LONG (BUY)" if g_dir == "LONG" else "SHORT (SELL)",
             "quoteUnit": "price",
             "currencyPrefix": "$",
             "decimals": 1,
-            **gold_lv,
-            "horizon": "3–10 Trading Days",
-            "conviction": "High",
+            **g_lv,
+            "horizon": "3–8 Trading Days",
+            "conviction": "High" if g_score >= 76 else "Medium-High",
             "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
-            "thesis": (
-                f"With 10Y US Treasuries elevated at {ust10:.2f}% ({ust10_chg:+.1f} bps) and WTI Crude at ${wti_px:.2f}/bbl under "
-                f"the active {regime_name} regime, Gold (${gold_px:,.1f}/oz) provides convex protection against fiscal term-premium expansion "
-                f"and energy-driven inflation risk."
-            ),
+            "thesis": g_thesis,
             "catalysts": [
-                f"Active Macro Regime (Tab 10): {regime_name} ({regime_fit}% match).",
-                f"Global Rates & FX (Tab 1): UST 10Y {ust10:.2f}%, DXY {dxy_px:.2f}, WTI ${wti_px:.2f}/bbl.",
-                f"Top Global Headline (Tab 1): {top_gnews.get('source', 'Reuters')} — \"{top_gnews.get('headline', '')}\".",
+                f"24H Price Action (Tab 1): GC=F at ${gold_px:,.1f}/oz ({gold_chg:+.2f}% 1D) vs DXY {dxy_px:.2f} ({dxy_chg:+.2f}%).",
+                f"Rates & Energy Cross-Check (Tab 1 & 10): UST 10Y {ust10:.2f}% ({ust10_chg:+.1f} bps), WTI ${wti_px:.2f}/bbl.",
+                f"Macro News (Tab 1): {g_hl}" if g_hl else f"Active Regime (Tab 10): {regime_name} ({regime_fit}% match).",
             ],
-            "invalidationTrigger": f"Daily close beyond ${gold_lv['stopLossPrice']:,.1f} (-{gold_lv['riskPctOrBps']:.2f}%) invalidating hedge momentum.",
-            "sourceTabs": [
-                {"tabId": "global", "label": "Tab 1: Global Macro"},
-                {"tabId": "regimes", "label": "Tab 10: Macro Regimes"},
-            ],
+            "invalidationTrigger": f"Daily close {'below' if g_dir == 'LONG' else 'above'} ${g_lv['stopLossPrice']:,.1f} ({g_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "regimes", "label": "Tab 10: Macro Regimes"}],
             "priceSource": (prov.get("commodities") or {}).get("source", "Yahoo Finance v8 (COMEX GC=F)"),
             "priceAsOf": (prov.get("commodities") or {}).get("asOf", ts_sgt),
-        },
-        asia_trade,
-        {
-            "rank": 3,
-            "id": f"trade-spx-fcf-{fcf_ticker.lower()}",
-            "title": f"Long {fcf_ticker} ({fcf_company}) — #1 S&P 500 FCF/EV Cash-Yield Leader",
-            "instrument": f"{fcf_company} ({fcf_sector})",
-            "ticker": fcf_ticker,
+        }))
+
+    # 1B. COMEX Silver (SI=F) — high-beta precious/industrial dislocation
+    si_px = float(silver.get("price") or 0.0)
+    si_chg = float(silver.get("changePct") or 0.0)
+    if si_px > 0:
+        move_norm = abs(si_chg) / 1.5
+        si_dir = "SHORT" if si_chg <= -1.2 else ("LONG" if si_chg >= 1.0 or regime_id in ("stagflation", "reflation") else "SHORT")
+        si_lv = _exact_two_to_one_levels(si_px, si_dir, "price", 2, si_px * 0.022)
+        si_hl = _match_headline(global_news, ["silver", "gold", "metals", "china", "dollar", "fed", "tariff"])
+        si_score = 52.0 + min(30.0, move_norm * 14.5) + (4.0 if abs(si_chg) >= 2.0 else 0.0) + min(8.0, _news_hits(all_global_hl_text, ["silver", "metals", "dollar", "fed"]) * 4.0) + _repeat_penalty("SI=F", move_norm)
+        candidates.append(("macro", si_score, {
+            "id": "trade-silver-beta",
+            "title": (
+                f"Short COMEX Silver Futures Following {si_chg:+.2f}% High-Beta Metals Breakdown"
+                if si_dir == "SHORT"
+                else f"Long COMEX Silver Futures on {si_chg:+.2f}% Industrial & Precious Breakout"
+            ),
+            "instrument": "COMEX Silver Futures",
+            "ticker": "SI=F",
+            "assetClass": "Commodities",
+            "direction": si_dir,
+            "directionLabel": "LONG (BUY)" if si_dir == "LONG" else "SHORT (SELL)",
+            "quoteUnit": "price",
+            "currencyPrefix": "$",
+            "decimals": 2,
+            **si_lv,
+            "horizon": "2–6 Trading Days",
+            "conviction": "High" if si_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"Silver (${si_px:.2f}/oz) led global commodity volatility with a {si_chg:+.2f}% 1D drop alongside Copper ({float(copper.get('changePct') or 0):+.2f}%) "
+                f"and firmer DXY ({dxy_px:.2f}, {dxy_chg:+.2f}%). Follow-through de-leveraging in high-beta metals sets up an asymmetric 2:1 tactical short."
+                if si_dir == "SHORT"
+                else f"Silver (${si_px:.2f}/oz, {si_chg:+.2f}% 1D) is outperforming bullion on reflationary industrial demand and tight physical inventories, setting up a clean 2:1 breakout trade."
+            ),
+            "catalysts": [
+                f"Biggest Metals Dislocation (Tab 1): SI=F ${si_px:.2f}/oz ({si_chg:+.2f}% 1D) vs GC=F ({gold_chg:+.2f}%) & HG=F ({float(copper.get('changePct') or 0):+.2f}%).",
+                f"USD & Real-Yield Pressure (Tab 1): DXY {dxy_px:.2f} ({dxy_chg:+.2f}%), UST 10Y {ust10:.2f}%.",
+                f"Macro Wire (Tab 1): {si_hl}" if si_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Close {'above' if si_dir == 'SHORT' else 'below'} ${si_lv['stopLossPrice']:.2f} ({si_lv['riskMoveLabel']}) reversing momentum.",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "regimes", "label": "Tab 10: Macro Regimes"}],
+            "priceSource": (prov.get("commodities") or {}).get("source", "Yahoo Finance v8 (COMEX SI=F)"),
+            "priceAsOf": (prov.get("commodities") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 1C. NYMEX WTI Crude Oil (CL=F)
+    if wti_px > 0:
+        move_norm = abs(wti_chg) / 1.4
+        wti_dir = "LONG" if (wti_chg >= 0.4 or (regime_id == "stagflation" and wti_chg > -1.0)) else "SHORT"
+        wti_lv = _exact_two_to_one_levels(wti_px, wti_dir, "price", 2, wti_px * 0.025)
+        wti_hl = _match_headline(global_news, ["oil", "crude", "opec", "energy", "iran", "middle east", "brent", "gas"])
+        oil_news_hits = _news_hits(all_global_hl_text, ["oil", "crude", "opec", "energy", "iran", "brent", "hormuz"])
+        wti_score = 54.0 + min(28.0, move_norm * 14.0) + (5.0 if regime_id in ("stagflation", "reflation") else 0.0) + min(12.0, oil_news_hits * 4.0) + _repeat_penalty("CL=F", move_norm)
+        candidates.append(("macro", wti_score, {
+            "id": "trade-wti-crude",
+            "title": (
+                f"Long WTI Crude Futures on Supply-Risk Premium ({wti_chg:+.2f}% 1D)"
+                if wti_dir == "LONG"
+                else f"Short WTI Crude Futures on Demand Headwinds & Strong USD ({wti_chg:+.2f}% 1D)"
+            ),
+            "instrument": "NYMEX WTI Crude Oil Futures",
+            "ticker": "CL=F",
+            "assetClass": "Commodities",
+            "direction": wti_dir,
+            "directionLabel": "LONG (BUY)" if wti_dir == "LONG" else "SHORT (SELL)",
+            "quoteUnit": "price",
+            "currencyPrefix": "$",
+            "decimals": 2,
+            **wti_lv,
+            "horizon": "3–7 Trading Days",
+            "conviction": "High" if wti_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"WTI Crude (${wti_px:.2f}/bbl, {wti_chg:+.2f}% 1D; Brent ${float(brent.get('price') or 84):.2f}) anchors the {regime_name} inflation impulse, "
+                f"with tight physical risk premia framing a disciplined 2:1 upside setup."
+                if wti_dir == "LONG"
+                else f"WTI Crude (${wti_px:.2f}/bbl, {wti_chg:+.2f}% 1D) faces headwinds from firmer DXY ({dxy_px:.2f}) and subdued China yields (10Y CGB {float(cn10.get('yield') or 1.51):.2f}%), framing a tactical 2:1 short."
+            ),
+            "catalysts": [
+                f"Energy Complex (Tab 1): WTI ${wti_px:.2f}/bbl ({wti_chg:+.2f}% 1D), Brent ${float(brent.get('price') or 84):.2f} ({float(brent.get('changePct') or 0):+.2f}%).",
+                f"Asia Demand Proxy (Tab 4 & 6): China 10Y CGB {float(cn10.get('yield') or 1.51):.2f}% · India USD/INR ₹{float(in_fx.get('inrSpot') or 92):.2f}.",
+                f"Energy Wire (Tab 1): {wti_hl}" if wti_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Break {'below' if wti_dir == 'LONG' else 'above'} ${wti_lv['stopLossPrice']:.2f} ({wti_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "china", "label": "Tab 4: China (CCDC)"}, {"tabId": "regimes", "label": "Tab 10: Macro Regimes"}],
+            "priceSource": (prov.get("commodities") or {}).get("source", "Yahoo Finance v8 (NYMEX CL=F)"),
+            "priceAsOf": (prov.get("commodities") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 1D. COMEX Copper (HG=F) — China growth / industrial barometer
+    hg_px = float(copper.get("price") or 0.0)
+    hg_chg = float(copper.get("changePct") or 0.0)
+    if hg_px > 0:
+        move_norm = abs(hg_chg) / 1.2
+        hg_dir = "SHORT" if (hg_chg <= -0.8 or float((cn_fx.get("shanghaiComposite") or {}).get("changePct") or 0) <= -0.5) else "LONG"
+        hg_lv = _exact_two_to_one_levels(hg_px, hg_dir, "price", 3, hg_px * 0.02)
+        hg_hl = _match_headline(global_news + cn_news, ["copper", "china", "tariff", "stimulus", "pmi", "industrial", "manufacturing"])
+        hg_score = 52.0 + min(28.0, move_norm * 14.0) + min(10.0, _news_hits(all_global_hl_text + " " + all_cn_hl_text, ["copper", "china", "tariff", "stimulus", "export"]) * 3.5) + _repeat_penalty("HG=F", move_norm)
+        candidates.append(("macro", hg_score, {
+            "id": "trade-copper-china",
+            "title": (
+                f"Short Copper Futures on {hg_chg:+.2f}% Industrial Sell-Off & Soft China Risk Proxy"
+                if hg_dir == "SHORT"
+                else f"Long Copper Futures on {hg_chg:+.2f}% Reflation & China Industrial Rebound"
+            ),
+            "instrument": "COMEX Copper Futures",
+            "ticker": "HG=F",
+            "assetClass": "Commodities",
+            "direction": hg_dir,
+            "directionLabel": "LONG (BUY)" if hg_dir == "LONG" else "SHORT (SELL)",
+            "quoteUnit": "price",
+            "currencyPrefix": "$",
+            "decimals": 3,
+            **hg_lv,
+            "horizon": "3–8 Trading Days",
+            "conviction": "High" if hg_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"Copper (${hg_px:.3f}/lb, {hg_chg:+.2f}% 1D) tracks China domestic growth expectations (10Y CGB {float(cn10.get('yield') or 1.51):.2f}%, Shanghai Composite {float((cn_fx.get('shanghaiComposite') or {}).get('changePct') or 0):+.2f}%) "
+                f"and USD strength (DXY {dxy_px:.2f}), creating a clean 2:1 industrial macro trade."
+            ),
+            "catalysts": [
+                f"Industrial Metals Move (Tab 1): HG=F ${hg_px:.3f}/lb ({hg_chg:+.2f}% 1D) alongside AUD/USD ({float(audusd.get('changePct') or 0):+.2f}%).",
+                f"China Growth Anchor (Tab 4): 10Y CGB {float(cn10.get('yield') or 1.51):.2f}%, USD/CNY {float(cn_fx.get('cnySpot') or 6.70):.4f}, SHCOMP {float((cn_fx.get('shanghaiComposite') or {}).get('changePct') or 0):+.2f}%.",
+                f"Macro/China News (Tabs 1 & 4): {hg_hl}" if hg_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Close {'above' if hg_dir == 'SHORT' else 'below'} ${hg_lv['stopLossPrice']:.3f} ({hg_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "china", "label": "Tab 4: China (CCDC)"}],
+            "priceSource": (prov.get("commodities") or {}).get("source", "Yahoo Finance v8 (COMEX HG=F)"),
+            "priceAsOf": (prov.get("commodities") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 1E. US Dollar Index (DX=F) & G10 FX biggest mover (AUD/USD, GBP/USD, EUR/USD, USD/JPY)
+    if dxy_px > 0:
+        move_norm = abs(dxy_chg) / 0.35
+        dx_dir = "LONG" if (dxy_chg >= 0.15 or (ust10 >= 4.6 and dxy_chg > -0.3)) else "SHORT"
+        dx_lv = _exact_two_to_one_levels(dxy_px, dx_dir, "price", 2, dxy_px * 0.008)
+        dx_hl = _match_headline(global_news, ["dollar", "fed", "tariff", "treasury", "powell", "yield", "ecb", "boj"])
+        dx_score = 52.0 + min(26.0, move_norm * 13.0) + (5.0 if regime_id in ("overheating", "stagflation") else 0.0) + min(8.0, _news_hits(all_global_hl_text, ["dollar", "fed", "tariff", "treasury"]) * 3.0) + _repeat_penalty("DX=F", move_norm)
+        candidates.append(("macro", dx_score, {
+            "id": "trade-dxy-futures",
+            "title": (
+                f"Long US Dollar Index (DXY) on {dxy_chg:+.2f}% Rate-Differential Breakout"
+                if dx_dir == "LONG"
+                else f"Short US Dollar Index (DXY) on {dxy_chg:+.2f}% Real-Yield Pullback"
+            ),
+            "instrument": "ICE US Dollar Index Futures",
+            "ticker": "DX=F",
+            "assetClass": "FX",
+            "direction": dx_dir,
+            "directionLabel": "LONG USD INDEX" if dx_dir == "LONG" else "SHORT USD INDEX",
+            "quoteUnit": "price",
+            "currencyPrefix": "",
+            "decimals": 2,
+            **dx_lv,
+            "horizon": "3–8 Trading Days",
+            "conviction": "High" if dx_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"DXY ({dxy_px:.2f}, {dxy_chg:+.2f}% 1D) is underpinned by elevated US front-end and 10Y yields ({ust2:.2f}% / {ust10:.2f}%) "
+                f"against broad G10 weakness (AUD/USD {float(audusd.get('changePct') or 0):+.2f}%, GBP/USD {float(gbpusd.get('changePct') or 0):+.2f}%)."
+                if dx_dir == "LONG"
+                else f"DXY ({dxy_px:.2f}, {dxy_chg:+.2f}% 1D) is losing rate-differential momentum as 10Y UST yields ease ({ust10_chg:+.1f} bps), favoring a 2:1 tactical short."
+            ),
+            "catalysts": [
+                f"USD Momentum (Tab 1): DX=F {dxy_px:.2f} ({dxy_chg:+.2f}% 1D), EUR/USD {float(eurusd.get('rate') or 1.07):.4f}, USD/JPY ¥{float(usdjpy.get('rate') or 161):.2f}.",
+                f"US Curve Anchor (Tab 1): 2Y UST {ust2:.2f}% · 10Y UST {ust10:.2f}% ({ust10_chg:+.1f} bps 1D).",
+                f"Global Wire (Tab 1): {dx_hl}" if dx_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Daily close {'below' if dx_dir == 'LONG' else 'above'} {dx_lv['stopLossPrice']:.2f} ({dx_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "regimes", "label": "Tab 10: Macro Regimes"}],
+            "priceSource": (prov.get("usFutures") or {}).get("source", "Yahoo Finance v8 (ICE DX=F)"),
+            "priceAsOf": (prov.get("usFutures") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 1F. Top G10 FX mover (AUD/USD, GBP/USD, EUR/USD, USD/JPY)
+    g10_specs = [
+        (audusd, "AUD/USD", "AUD/USD Spot FX", "", 4, 0.011, ["australia", "rba", "china", "copper", "commodit", "dollar"]),
+        (gbpusd, "GBP/USD", "GBP/USD Spot FX", "", 4, 0.009, ["uk", "boe", "britain", "pound", "inflation", "dollar"]),
+        (usdjpy, "USD/JPY", "USD/JPY Spot FX", "¥", 2, 0.010, ["japan", "boj", "yen", "tokyo", "treasury", "dollar"]),
+        (eurusd, "EUR/USD", "EUR/USD Spot FX", "", 4, 0.009, ["euro", "ecb", "europe", "germany", "tariff", "dollar"]),
+    ]
+    best_g10 = max(
+        [s for s in g10_specs if float((s[0] or {}).get("rate") or 0) > 0],
+        key=lambda s: abs(float((s[0] or {}).get("changePct") or 0)),
+        default=None,
+    )
+    if best_g10:
+        fx_obj, fx_pair, fx_inst, fx_pref, fx_dec, fx_risk_frac, fx_kws = best_g10
+        fx_rate = float(fx_obj.get("rate") or 0)
+        fx_chg = float(fx_obj.get("changePct") or 0)
+        move_norm = abs(fx_chg) / 0.45
+        fx_dir = "LONG" if fx_chg >= 0 else "SHORT"
+        fx_lv = _exact_two_to_one_levels(fx_rate, fx_dir, "price", fx_dec, fx_rate * fx_risk_frac)
+        fx_hl = _match_headline(global_news, fx_kws)
+        fx_score = 51.0 + min(27.0, move_norm * 13.5) + min(8.0, _news_hits(all_global_hl_text, fx_kws) * 3.0) + _repeat_penalty(fx_pair, move_norm)
+        candidates.append(("macro", fx_score, {
+            "id": f"trade-fx-{fx_pair.lower().replace('/', '')}",
+            "title": f"{'Long' if fx_dir == 'LONG' else 'Short'} {fx_pair} on {fx_chg:+.2f}% G10 FX Session Break & Rate-Spread Momentum",
+            "instrument": fx_inst,
+            "ticker": fx_pair,
+            "assetClass": "FX",
+            "direction": fx_dir,
+            "directionLabel": f"{fx_dir} {fx_pair}",
+            "quoteUnit": "price",
+            "currencyPrefix": fx_pref,
+            "decimals": fx_dec,
+            **fx_lv,
+            "horizon": "2–7 Trading Days",
+            "conviction": "High" if fx_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"{fx_pair} ({fx_pref}{fx_rate:.{fx_dec}f}, {fx_chg:+.2f}% 1D) is today's sharpest G10 FX mover alongside DXY ({dxy_px:.2f}, {dxy_chg:+.2f}%) "
+                f"and 10Y US Treasuries ({ust10:.2f}%), offering a clean 2:1 directional momentum setup."
+            ),
+            "catalysts": [
+                f"Lead G10 FX Mover (Tab 1): {fx_pair} {fx_pref}{fx_rate:.{fx_dec}f} ({fx_chg:+.2f}% 1D).",
+                f"Macro Cross-Check (Tab 1): DXY {dxy_px:.2f} ({dxy_chg:+.2f}%), UST 10Y {ust10:.2f}%, Copper ({hg_chg:+.2f}%).",
+                f"Global Wire (Tab 1): {fx_hl}" if fx_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Spot close {'below' if fx_dir == 'LONG' else 'above'} {fx_pref}{fx_lv['stopLossPrice']:.{fx_dec}f} ({fx_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "regimes", "label": "Tab 10: Macro Regimes"}],
+            "priceSource": (prov.get("globalFx") or {}).get("source", f"Yahoo Finance v8 ({fx_pair})"),
+            "priceAsOf": (prov.get("globalFx") or {}).get("asOf", ts_sgt),
+        }))
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # SLEEVE 2: ASIA SOVEREIGN RATES, EM ASIA FX & ASIAN INDICES (TABS 2-6, 8-9)
+    # ═══════════════════════════════════════════════════════════════════════
+    # 2A. 10Y IndoGB (FR0108) — PHEI Official Evaluated Yield
+    indo10_y = float(indo10.get("yield") or 0.0)
+    indo10_chg_bps = float(indo10.get("changeBps") or 0.0)
+    indo_spread = int(indo_bonds.get("sovereignSpread10Y") or 300)
+    if indo10_y > 0:
+        move_norm = abs(indo10_chg_bps) / 3.0
+        # High yield >= 7.80% & +290 bps spread => mean-reversion long carry on sell-off; or short if yields breaking out on IDR stress
+        id_spot = float(indo_fx.get("spotRate") or 18400)
+        id_spot_chg = float(indo_fx.get("spotChangePct") or 0.0)
+        indo_dir = "LONG" if (indo10_y >= 7.80 and indo_spread >= 290 and id_spot_chg < 0.8) else "SHORT"
+        indo_code = str(indo10.get("code") or "FR0108")
+        indo_lv = _exact_two_to_one_levels(indo10_y, indo_dir, "yield_pct", 2, 0.14)
+        id_hl = _match_headline(id_news, ["bi ", "bank indonesia", "rupiah", "sbn", "indogb", "srbi", "bond", "fiscal", "apbn", "ihsg"], key_name="titleEn")
+        id_score = 54.0 + min(26.0, move_norm * 13.0) + (7.0 if indo_spread >= 305 else 3.0) + min(9.0, _news_hits(all_id_hl_text, ["rupiah", "bank indonesia", "srbi", "sbn", "bond", "ihsg", "fiscal"]) * 3.0) + _repeat_penalty(f"{indo_code} (10Y)", move_norm)
+        indo_is_selloff = indo10_chg_bps >= 0
+        indo_move_word = "Sell-Off" if indo_is_selloff else "Rally"
+        indo_verb = "backed up" if indo_is_selloff else "rallied"
+        candidates.append(("asia", id_score, {
+            "id": "trade-indogb-10y",
+            "title": (
+                f"Long 10Y IndoGB ({indo_code}) After {indo10_chg_bps:+.1f} bps {indo_move_word} to {indo10_y:.2f}% (+{indo_spread} bps vs UST)"
+                if indo_dir == "LONG"
+                else f"Short 10Y IndoGB ({indo_code}) on Rupiah Pressure & Sovereign Supply ({indo10_chg_bps:+.1f} bps 1D)"
+            ),
+            "instrument": f"10Y Indonesia Government Bond ({indo_code})",
+            "ticker": f"{indo_code} (10Y)",
+            "assetClass": "EM Asia Rates",
+            "direction": indo_dir,
+            "directionLabel": "LONG BOND (YIELD DOWN)" if indo_dir == "LONG" else "SHORT BOND (YIELD UP)",
+            "quoteUnit": "yield_pct",
+            "currencyPrefix": "",
+            "decimals": 2,
+            **indo_lv,
+            "horizon": "1–3 Weeks (Carry + Roll)",
+            "conviction": "High" if id_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"10Y IndoGB ({indo_code}) {indo_verb} {indo10_chg_bps:+.1f} bps to {indo10_y:.2f}%, preserving a +{indo_spread} bps spread over 10Y US Treasuries "
+                f"and ~{indo10_y - float(indo_bonds.get('cpiInflationYoY') or 3.0):.2f}% real yield anchored by BI-Rate ({float(indo_bonds.get('biRate') or 6.0):.2f}%). "
+                f"With USD/IDR contained at Rp {int(id_spot):,} ({id_spot_chg:+.2f}%), risk-reward favors {'fading the yield backup' if indo_is_selloff else 'riding sovereign carry & duration momentum'} 2:1."
+                if indo_dir == "LONG"
+                else f"Rupiah depreciation pressure (USD/IDR Rp {int(id_spot):,}, {id_spot_chg:+.2f}%) and foreign outflows keep 10Y IndoGB ({indo10_y:.2f}%) skewed higher in yield."
+            ),
+            "catalysts": [
+                f"PHEI / BI Curve Dislocation (Tab 2): {indo_code} at {indo10_y:.2f}% ({indo10_chg_bps:+.1f} bps 1D), BI-Rate {float(indo_bonds.get('biRate') or 6.0):.2f}%, spread +{indo_spread} bps vs UST.",
+                f"Rupiah & IHSG Cross-Signal (Tab 2): USD/IDR Rp {int(id_spot):,} ({id_spot_chg:+.2f}%), IHSG {float((indo_fx.get('ihsgIndex') or {}).get('level') or 0):,.2f} ({float((indo_fx.get('ihsgIndex') or {}).get('changePct') or 0):+.2f}%).",
+                f"Indonesia Local Press (Tab 3): {id_hl}" if id_hl else f"US Rates Anchor (Tab 1): UST 10Y {ust10:.2f}%.",
+            ],
+            "invalidationTrigger": f"10Y IndoGB yield closing {'above' if indo_dir == 'LONG' else 'below'} {indo_lv['stopLossPrice']:.2f}% ({indo_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "indonesia", "label": "Tab 2: Indonesia"}, {"tabId": "indonesiaNews", "label": "Tab 3: ID Local News"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("indoGB") or {}).get("source", "PHEI Official Evaluated Yield"),
+            "priceAsOf": (prov.get("indoGB") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 2B. Korea KOSPI / USD/KRW & 10Y KTB (Tab 5)
+    kospi_obj = kr_fx.get("kospiIndex") or {}
+    kospi_lvl = float(kospi_obj.get("level") or 0.0)
+    kospi_chg = float(kospi_obj.get("changePct") or 0.0)
+    krw_spot = float(kr_fx.get("krwSpot") or 0.0)
+    krw_chg = float(kr_fx.get("krwChangePct") or 0.0)
+    ktb10_y = float(kr10.get("yield") or 0.0)
+    ktb10_chg = float(kr10.get("changeBps") or 0.0)
+    if kospi_lvl > 0 and abs(kospi_chg) >= 1.2:
+        move_norm = abs(kospi_chg) / 1.5
+        # Sharp >3% single-day KOSPI washout -> tactical oversold bounce OR follow-through short on moderate sell-off
+        kr_eq_dir = "LONG" if kospi_chg <= -3.5 else ("LONG" if kospi_chg >= 1.5 else "SHORT")
+        kr_lv = _exact_two_to_one_levels(kospi_lvl, kr_eq_dir, "price", 2, kospi_lvl * 0.022)
+        kr_hl = _match_headline(kr_news, ["kospi", "bok", "korea", "chip", "samsung", "hynix", "won", "export", "tariff"])
+        kr_score = 54.0 + min(30.0, move_norm * 13.0) + min(8.0, _news_hits(all_kr_hl_text, ["kospi", "samsung", "hynix", "bok", "won", "tariff"]) * 3.0) + _repeat_penalty("^KS11", move_norm)
+        candidates.append(("asia", kr_score, {
+            "id": "trade-korea-kospi",
+            "title": (
+                f"Tactical Long KOSPI Mean-Reversion After {kospi_chg:+.2f}% Capitulation Drop"
+                if kr_eq_dir == "LONG" and kospi_chg < 0
+                else (f"Long KOSPI Index on {kospi_chg:+.2f}% Semi & Foreign Flow Breakout" if kr_eq_dir == "LONG" else f"Short KOSPI Index on {kospi_chg:+.2f}% Export & Risk-Off Breakdown")
+            ),
+            "instrument": "Korea Composite Stock Price Index (KOSPI)",
+            "ticker": "^KS11",
+            "assetClass": "Equities",
+            "direction": kr_eq_dir,
+            "directionLabel": "LONG INDEX" if kr_eq_dir == "LONG" else "SHORT INDEX",
+            "quoteUnit": "price",
+            "currencyPrefix": "",
+            "decimals": 2,
+            **kr_lv,
+            "horizon": "3–8 Trading Days",
+            "conviction": "High" if kr_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"KOSPI plunged {kospi_chg:+.2f}% to {kospi_lvl:,.2f} (KOSDAQ {float((kr_fx.get('kosdaqIndex') or {}).get('changePct') or 0):+.2f}%) while USD/KRW held remarkably calm at ₩{krw_spot:,.2f} ({krw_chg:+.2f}%) "
+                f"and foreign KTB inflows remained positive ({kr_fx.get('foreignKtbFlows', 'steady')}). The divergence between FX/bond stability and equity liquidation creates an asymmetric 2:1 snapback setup."
+                if kr_eq_dir == "LONG" and kospi_chg < 0
+                else f"KOSPI ({kospi_lvl:,.2f}, {kospi_chg:+.2f}% 1D) leads North Asia session momentum alongside 10Y KTB at {ktb10_y:.3f}% ({ktb10_chg:+.1f} bps) and USD/KRW ₩{krw_spot:,.2f}."
+            ),
+            "catalysts": [
+                f"Korea Equity Dislocation (Tab 5): KOSPI {kospi_lvl:,.2f} ({kospi_chg:+.2f}% 1D), KOSDAQ {float((kr_fx.get('kosdaqIndex') or {}).get('level') or 0):,.2f} ({float((kr_fx.get('kosdaqIndex') or {}).get('changePct') or 0):+.2f}%).",
+                f"KRW & KTB Cross-Check (Tab 5): USD/KRW ₩{krw_spot:,.2f} ({krw_chg:+.2f}%), 10Y KTB {ktb10_y:.3f}% ({ktb10_chg:+.1f} bps).",
+                f"Korea Wire (Tab 5): {kr_hl}" if kr_hl else f"BOK Base Rate at {float(kr_bonds.get('bokBaseRate') or 2.50):.2f}%.",
+            ],
+            "invalidationTrigger": f"Close {'below' if kr_eq_dir == 'LONG' else 'above'} {kr_lv['stopLossPrice']:,.2f} ({kr_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "korea", "label": "Tab 5: Korea (KOFIA)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("koreaFxEq") or {}).get("source", "Yahoo Finance v8 (^KS11) & KOFIA"),
+            "priceAsOf": (prov.get("koreaFxEq") or {}).get("asOf", ts_sgt),
+        }))
+    elif ktb10_y > 0:
+        move_norm = abs(ktb10_chg) / 3.0
+        ktb_dir = "LONG" if ktb10_chg >= 2.0 else "SHORT"
+        ktb_lv = _exact_two_to_one_levels(ktb10_y, ktb_dir, "yield_pct", 3, 0.10)
+        ktb_score = 50.0 + min(26.0, move_norm * 13.0) + _repeat_penalty("KR10YT=RR", move_norm)
+        candidates.append(("asia", ktb_score, {
+            "id": "trade-korea-ktb10y",
+            "title": f"{'Long' if ktb_dir == 'LONG' else 'Short'} 10Y Korea KTB ({ktb10_y:.3f}%, {ktb10_chg:+.1f} bps 1D)",
+            "instrument": f"10Y Korea Treasury Bond ({kr10.get('series', 'KTB 10Y')})",
+            "ticker": str(kr10.get("code") or "KR10YT=RR"),
+            "assetClass": "EM Asia Rates",
+            "direction": ktb_dir,
+            "directionLabel": "LONG BOND (YIELD DOWN)" if ktb_dir == "LONG" else "SHORT BOND (YIELD UP)",
+            "quoteUnit": "yield_pct",
+            "currencyPrefix": "",
+            "decimals": 3,
+            **ktb_lv,
+            "horizon": "1–2 Weeks",
+            "conviction": "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": f"10Y KTB ({ktb10_y:.3f}%, {ktb10_chg:+.1f} bps 1D) reflects WGBI index flow dynamics ({kr_fx.get('foreignKtbFlows', 'active')}) against BOK Base Rate {float(kr_bonds.get('bokBaseRate') or 2.50):.2f}%.",
+            "catalysts": [
+                f"KOFIA Curve (Tab 5): 10Y KTB {ktb10_y:.3f}% ({ktb10_chg:+.1f} bps 1D).",
+                f"Korea FX & Equities (Tab 5): USD/KRW ₩{krw_spot:,.2f}, KOSPI {kospi_lvl:,.2f} ({kospi_chg:+.2f}%).",
+            ],
+            "invalidationTrigger": f"10Y KTB closing {'above' if ktb_dir == 'LONG' else 'below'} {ktb_lv['stopLossPrice']:.3f}%.",
+            "sourceTabs": [{"tabId": "korea", "label": "Tab 5: Korea (KOFIA)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("koreaKofia") or {}).get("source", "KOFIA / SOFIA Official"),
+            "priceAsOf": (prov.get("koreaKofia") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 2C. India 10Y G-Sec / USD/INR (Tab 6)
+    in10_y = float(in10.get("yield") or 0.0)
+    in10_chg = float(in10.get("changeBps") or 0.0)
+    inr_spot = float(in_fx.get("inrSpot") or 0.0)
+    inr_chg = float(in_fx.get("inrChangePct") or 0.0)
+    in_spread = int(in_bonds.get("sovereignSpread10Y") or 235)
+    if inr_spot > 0 and abs(inr_chg) >= 0.35:
+        move_norm = abs(inr_chg) / 0.35
+        inr_dir = "SHORT" if inr_chg < 0 else "LONG"
+        inr_lv = _exact_two_to_one_levels(inr_spot, inr_dir, "price", 2, inr_spot * 0.008)
+        in_hl = _match_headline(in_news, ["rbi", "rupee", "india", "g-sec", "nifty", "oil", "reserve", "inflation"])
+        in_score = 53.0 + min(27.0, move_norm * 13.0) + min(8.0, _news_hits(all_in_hl_text, ["rupee", "rbi", "g-sec", "nifty", "inflow"]) * 3.0) + _repeat_penalty("USD/INR", move_norm)
+        candidates.append(("asia", in_score, {
+            "id": "trade-usdinr-india",
+            "title": (
+                f"Short USD/INR (Long Rupee) on {inr_chg:+.2f}% Rally, G-Sec Bid & Nifty Outperformance"
+                if inr_dir == "SHORT"
+                else f"Long USD/INR on {inr_chg:+.2f}% Oil-Import & Dollar Pressure"
+            ),
+            "instrument": "USD/INR Interbank Spot (FBIL/RBI Ref)",
+            "ticker": "USD/INR",
+            "assetClass": "FX",
+            "direction": inr_dir,
+            "directionLabel": "SHORT USD / LONG INR" if inr_dir == "SHORT" else "LONG USD / SHORT INR",
+            "quoteUnit": "price",
+            "currencyPrefix": "₹",
+            "decimals": 2,
+            **inr_lv,
+            "horizon": "5–12 Trading Days",
+            "conviction": "High" if in_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"INR outperformed Asian FX with USD/INR falling {inr_chg:+.2f}% to ₹{inr_spot:.2f} alongside a {in10_chg:+.1f} bps rally in 10Y G-Sec ({in10_y:.3f}%) "
+                f"and Nifty 50 gain ({float((in_fx.get('nifty50Index') or {}).get('changePct') or 0):+.2f}%), backed by US${float(in_fx.get('forexReservesUsdBn') or 717):.1f}B RBI FX reserves and FAR index inflows."
+                if inr_dir == "SHORT"
+                else f"USD/INR rose {inr_chg:+.2f}% to ₹{inr_spot:.2f} as elevated crude (${wti_px:.2f}/bbl) and firm DXY ({dxy_px:.2f}) pressure India's oil-import balance."
+            ),
+            "catalysts": [
+                f"India FX & Flows (Tab 6): USD/INR ₹{inr_spot:.2f} ({inr_chg:+.2f}% 1D), RBI FX Reserves US${float(in_fx.get('forexReservesUsdBn') or 717):.1f}B.",
+                f"Sovereign & Equity Confirmation (Tab 6): 10Y G-Sec {in10_y:.3f}% ({in10_chg:+.1f} bps), Nifty 50 {float((in_fx.get('nifty50Index') or {}).get('level') or 0):,.1f} ({float((in_fx.get('nifty50Index') or {}).get('changePct') or 0):+.2f}%).",
+                f"India Wire (Tab 6): {in_hl}" if in_hl else f"RBI Repo anchored at {float(in_bonds.get('rbiRepoRate') or 6.0):.2f}%.",
+            ],
+            "invalidationTrigger": f"Close {'above' if inr_dir == 'SHORT' else 'below'} ₹{inr_lv['stopLossPrice']:.2f} ({inr_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "india", "label": "Tab 6: India (RBI / CCIL)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("indiaFxEq") or {}).get("source", "FBIL Official Ref & Yahoo Finance v8 (INR=X)"),
+            "priceAsOf": (prov.get("indiaFxEq") or {}).get("asOf", ts_sgt),
+        }))
+    elif in10_y > 0:
+        move_norm = abs(in10_chg) / 2.5
+        gsec_dir = "LONG" if (in_spread >= 220 or in10_chg <= -1.5) else "SHORT"
+        gsec_lv = _exact_two_to_one_levels(in10_y, gsec_dir, "yield_pct", 3, 0.10)
+        in_hl = _match_headline(in_news, ["rbi", "g-sec", "bond", "inflation", "cpi", "far", "liquidity"])
+        gsec_score = 52.0 + min(26.0, move_norm * 13.0) + (4.0 if in_spread >= 230 else 0.0) + _repeat_penalty(str(in10.get("code") or "IN10YT=RR"), move_norm)
+        candidates.append(("asia", gsec_score, {
+            "id": "trade-india-gsec-10y",
+            "title": f"Long 10Y India G-Sec ({in10_y:.3f}%, {in10_chg:+.1f} bps) on FAR Inflows & +{in_spread} bps Carry",
+            "instrument": f"10Y India G-Sec ({in10.get('series', 'GS 2036')})",
+            "ticker": str(in10.get("code") or "IN10YT=RR"),
+            "assetClass": "EM Asia Rates",
+            "direction": gsec_dir,
+            "directionLabel": "LONG BOND (YIELD DOWN)" if gsec_dir == "LONG" else "SHORT BOND (YIELD UP)",
+            "quoteUnit": "yield_pct",
+            "currencyPrefix": "",
+            "decimals": 3,
+            **gsec_lv,
+            "horizon": "1–3 Weeks",
+            "conviction": "High" if gsec_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": f"10Y India G-Sec ({in10_y:.3f}%, {in10_chg:+.1f} bps 1D) yields +{in_spread} bps over UST 10Y, supported by US${float(in_fx.get('forexReservesUsdBn') or 717):.1f}B reserves and steady FAR inflows.",
+            "catalysts": [
+                f"RBI / CCIL Curve (Tab 6): 10Y G-Sec {in10_y:.3f}% ({in10_chg:+.1f} bps 1D), RBI Repo {float(in_bonds.get('rbiRepoRate') or 6.0):.2f}%.",
+                f"India Wire (Tab 6): {in_hl}" if in_hl else f"USD/INR at ₹{inr_spot:.2f} ({inr_chg:+.2f}%).",
+            ],
+            "invalidationTrigger": f"10Y G-Sec closing {'above' if gsec_dir == 'LONG' else 'below'} {gsec_lv['stopLossPrice']:.3f}%.",
+            "sourceTabs": [{"tabId": "india", "label": "Tab 6: India (RBI / CCIL)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("indiaRbi") or {}).get("source", "RBI / CCIL / FBIL Official"),
+            "priceAsOf": (prov.get("indiaRbi") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 2D. China USD/CNY or 10Y CGB (Tab 4)
+    cny_spot = float(cn_fx.get("cnySpot") or 0.0)
+    cny_chg = float(cn_fx.get("cnyChangePct") or 0.0)
+    cn10_y = float(cn10.get("yield") or 0.0)
+    cn10_chg = float(cn10.get("changeBps") or 0.0)
+    if cny_spot > 0:
+        move_norm = abs(cny_chg) / 0.20
+        cn_dir = "LONG" if (cny_chg >= 0.1 or dxy_chg >= 0.3) else "SHORT"
+        cn_lv = _exact_two_to_one_levels(cny_spot, cn_dir, "price", 4, cny_spot * 0.006)
+        cn_hl = _match_headline(cn_news, ["pboc", "yuan", "cny", "cgb", "china", "stimulus", "lpr", "tariff"])
+        cn_score = 50.0 + min(24.0, move_norm * 12.0) + min(8.0, _news_hits(all_cn_hl_text, ["pboc", "yuan", "lpr", "stimulus", "tariff"]) * 3.0) + _repeat_penalty("USD/CNY", move_norm)
+        candidates.append(("asia", cn_score, {
+            "id": "trade-usdcny-china",
+            "title": (
+                f"Long USD/CNY on {cny_chg:+.2f}% Onshore Move & Deep US-China Yield Discount"
+                if cn_dir == "LONG"
+                else f"Short USD/CNY on Firm PBoC Fixing ({float(cn_fx.get('pbocFixing') or cny_spot):.4f}) & Bond Connect Inflows"
+            ),
+            "instrument": "USD/CNY Onshore Spot (CFETS/PBoC Fix)",
+            "ticker": "USD/CNY",
+            "assetClass": "FX",
+            "direction": cn_dir,
+            "directionLabel": "LONG USD / SHORT CNY" if cn_dir == "LONG" else "SHORT USD / LONG CNY",
+            "quoteUnit": "price",
+            "currencyPrefix": "¥",
+            "decimals": 4,
+            **cn_lv,
+            "horizon": "5–12 Trading Days",
+            "conviction": "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"USD/CNY moved {cny_chg:+.2f}% to ¥{cny_spot:.4f} (PBoC fix ¥{float(cn_fx.get('pbocFixing') or cny_spot):.4f}) as 10Y CGB slid {cn10_chg:+.1f} bps to {cn10_y:.2f}%, "
+                f"keeping a deep {round((cn10_y - ust10) * 100)} bps discount against 10Y US Treasuries."
+            ),
+            "catalysts": [
+                f"CCDC & PBoC Anchor (Tab 4): 10Y CGB {cn10_y:.2f}% ({cn10_chg:+.1f} bps 1D), PBoC Fix ¥{float(cn_fx.get('pbocFixing') or cny_spot):.4f}.",
+                f"Onshore Equities (Tab 4): SHCOMP {float((cn_fx.get('shanghaiComposite') or {}).get('changePct') or 0):+.2f}%, CSI 300 {float((cn_fx.get('csi300Index') or {}).get('changePct') or 0):+.2f}%.",
+                f"China Wire (Tab 4): {cn_hl}" if cn_hl else f"Bond Connect: {cn_fx.get('northboundBondConnectFlow', 'active')}.",
+            ],
+            "invalidationTrigger": f"Daily close {'below' if cn_dir == 'LONG' else 'above'} ¥{cn_lv['stopLossPrice']:.4f} ({cn_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "china", "label": "Tab 4: China (CCDC)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("chinaFxEq") or {}).get("source", "Yahoo Finance v8 (CNY=X) & PBoC CFETS"),
+            "priceAsOf": (prov.get("chinaFxEq") or {}).get("asOf", ts_sgt),
+        }))
+
+    # 2E. Thailand USD/THB (Tab 8) — now competes fairly on daily move + repeat fatigue!
+    th_spot = float(th_fx.get("spotRate") or 0.0)
+    th_spot_chg = float(th_fx.get("spotChangePct") or 0.0)
+    bot_rate = float(th_bonds.get("botPolicyRate") or 1.00)
+    th_spread = int(th_bonds.get("sovereignSpread10Y") or -295)
+    if th_spot > 0:
+        move_norm = abs(th_spot_chg) / 0.40
+        th_dir = "LONG" if (th_spread <= -250 and dxy_px >= 102 and th_spot_chg >= -0.45) else "SHORT"
+        th_lv = _exact_two_to_one_levels(th_spot, th_dir, "price", 2, th_spot * 0.01)
+        th_hl = _match_headline(th_news, ["bot", "baht", "mpc", "rate", "set", "fiscal", "gdp", "inflation"], key_name="titleEn")
+        th_score = 53.0 + min(26.0, move_norm * 13.0) + (6.0 if th_spread <= -280 else 2.0) + min(8.0, _news_hits(all_th_hl_text, ["bot", "baht", "mpc", "rate", "fiscal", "set"]) * 3.0) + _repeat_penalty("USD/THB", move_norm)
+        candidates.append(("asia", th_score, {
+            "id": "trade-usdthb-carry",
+            "title": (
+                f"Long USD/THB on Deep {th_spread} bps BOT-UST Discount ({th_spot_chg:+.2f}% 1D)"
+                if th_dir == "LONG"
+                else f"Short USD/THB on Baht Carry & SET Inflow Bounce ({th_spot_chg:+.2f}% 1D)"
+            ),
+            "instrument": "USD/THB Interbank Spot (1M Fwd Proxy)",
+            "ticker": "USD/THB",
+            "assetClass": "FX",
+            "direction": th_dir,
+            "directionLabel": "LONG USD / SHORT THB" if th_dir == "LONG" else "SHORT USD / LONG THB",
+            "quoteUnit": "price",
+            "currencyPrefix": "฿",
+            "decimals": 2,
+            **th_lv,
+            "horizon": "5–15 Trading Days",
+            "conviction": "High" if th_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"Official BOT Policy Rate at {bot_rate:.2f}% (THOR {float(th_bonds.get('thorOvernightRate') or 0.994):.4f}%) and 10Y ThaiGB at {float(th10.get('yield') or 1.89):.2f}% "
+                f"keep Thailand at a {th_spread} bps yield discount vs 10Y US Treasuries ({ust10:.2f}%), framing a 2:1 USD/THB rate-divergence trade."
+            ),
+            "catalysts": [
+                f"BOT Policy Anchor (Tab 8): Official BOT Rate {bot_rate:.2f}%, 10Y ThaiGB {float(th10.get('yield') or 1.89):.2f}% ({th_spread} bps vs UST 10Y).",
+                f"Thailand FX & SET (Tab 8): USD/THB ฿{th_spot:.2f} ({th_spot_chg:+.2f}% 1D), SET {float((th_fx.get('setIndex') or {}).get('level') or 1450):,.2f} ({float((th_fx.get('setIndex') or {}).get('changePct') or 0):+.2f}%).",
+                f"Thailand Local Press (Tab 9): {th_hl}" if th_hl else f"Global USD Driver (Tab 1): DXY {dxy_px:.2f}.",
+            ],
+            "invalidationTrigger": f"Daily close {'below' if th_dir == 'LONG' else 'above'} ฿{th_lv['stopLossPrice']:.2f} ({th_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "thailand", "label": "Tab 8: Thailand"}, {"tabId": "thailandNews", "label": "Tab 9: TH Local News"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("thaiFxSet") or {}).get("source", "Yahoo Finance v8 (THB=X) & Official BOT Ref"),
+            "priceAsOf": (prov.get("thaiFxSet") or {}).get("asOf", ts_sgt),
+        }))
+
+    # ═══════════════════════════════════════════════════════════════════════
+    # SLEEVE 3: US EQUITIES — TOP-10 FCF/EV & FORWARD P/E DISLOCATIONS + INDEX FUTURES
+    # ═══════════════════════════════════════════════════════════════════════
+    erp_bps = int(spx_sum.get("equityRiskPremiumBps") or 0)
+    spx_lvl = float(spx_sum.get("spxLevel") or 7000.0)
+    spx_pe = float(spx_sum.get("spxForwardPe") or 21.0)
+
+    # Evaluate top 8 FCF/EV leaders (rewarding high FCF yield + fresh daily pullback/breakout!)
+    for rank_idx, stock in enumerate(fcf_list[:8], start=1):
+        px = float(stock.get("price") or 0.0)
+        if px <= 0:
+            continue
+        tkr = str(stock.get("ticker") or "").strip()
+        comp = str(stock.get("company") or tkr).strip()
+        sec = str(stock.get("sector") or "Equities").strip()
+        chg = float(stock.get("changePct") or 0.0)
+        fcf_y = float(stock.get("fcfToEvPct") or 0.0)
+        move_norm = abs(chg) / 1.8
+        # Value/FCF names that pulled back sharply (-1.5% to -9%) offer high-conviction mean-reversion entry; strong breakouts (+2%+) offer momentum entry
+        is_pullback = chg <= -1.5
+        st_lv = _exact_two_to_one_levels(px, "LONG", "price", 2, px * (0.045 if abs(chg) >= 4.0 else 0.038))
+        st_hl = _match_headline(eq_news, [tkr.lower(), comp.split()[0].lower(), sec.lower(), "s&p", "earnings", "value"])
+        energy_bonus = 4.0 if (sec == "Energy" and wti_px >= 75) else 0.0
+        pullback_bonus = min(12.0, abs(chg) * 1.8) if is_pullback else (min(8.0, chg * 2.0) if chg >= 1.5 else 0.0)
+        rank_base = max(48.0, 58.0 - (rank_idx - 1) * 1.2)
+        st_score = rank_base + min(22.0, move_norm * 10.5) + pullback_bonus + energy_bonus + (3.0 if erp_bps <= 15 else 0.0) + _repeat_penalty(tkr, move_norm)
+        candidates.append(("equities", st_score, {
+            "id": f"trade-spx-fcf-{tkr.lower()}",
+            "title": (
+                f"Long {tkr} ({comp}) — Buy {chg:+.2f}% Pullback in #{rank_idx} S&P 500 FCF/EV Leader ({fcf_y:.2f}%)"
+                if is_pullback
+                else f"Long {tkr} ({comp}) — #{rank_idx} S&P 500 FCF/EV Cash-Yield Leader ({fcf_y:.2f}%)"
+            ),
+            "instrument": f"{comp} ({sec})",
+            "ticker": tkr,
             "assetClass": "Equities",
             "direction": "LONG",
             "directionLabel": "LONG EQUITY",
             "quoteUnit": "price",
             "currencyPrefix": "$",
             "decimals": 2,
-            **eq_lv,
-            "horizon": "2–4 Weeks (Factor Swing)",
-            "conviction": "High",
+            **st_lv,
+            "horizon": "1–3 Weeks (Factor Swing)",
+            "conviction": "High" if st_score >= 76 else "Medium-High",
             "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
             "thesis": (
-                f"With headline S&P 500 Equity Risk Premium compressed at {erp_bps} bps vs 10Y UST ({ust10:.2f}%), "
-                f"{fcf_ticker} ranks #1 in our live S&P 500 FCF/EV screen at {fcf_yield:.2f}% (+{fcf_yield - ust10:.2f}% spread over risk-free Treasuries), "
-                f"providing durable cash-flow defense alongside a clean 2:1 swing payoff."
+                f"Following a {chg:+.2f}% daily pullback to ${px:.2f}, {tkr} (#{rank_idx} S&P 500 FCF/EV at {fcf_y:.2f}%, +{fcf_y - ust10:.2f}% above 10Y UST) "
+                f"offers an attractive 2:1 cash-flow mean-reversion entry while headline S&P 500 ERP sits compressed at {erp_bps} bps."
+                if is_pullback
+                else f"With S&P 500 Equity Risk Premium compressed at {erp_bps} bps vs 10Y UST ({ust10:.2f}%), {tkr} delivers {fcf_y:.2f}% FCF/EV "
+                f"(+{fcf_y - ust10:.2f}% real cash-yield spread over Treasuries) with a disciplined 2:1 swing setup."
             ),
             "catalysts": [
-                f"S&P 500 Factor Screen (Tab 7): #1 FCF/EV {fcf_yield:.2f}% (TTM FCF ${float(top_fcf.get('fcfTtmBn') or 0):.2f}B, EV ${float(top_fcf.get('enterpriseValueBn') or 0):.1f}B).",
-                f"Index Valuation (Tab 7): S&P 500 {float(spx_sum.get('spxLevel') or 7066):,.2f} · Fwd P/E {float(spx_sum.get('spxForwardPe') or 21.8):.1f}x · ERP {erp_bps} bps.",
-                f"Macro Cross-Check (Tab 1 & 10): WTI ${wti_px:.2f}/bbl & {regime_name} favor short-duration cash-flow leaders.",
+                f"S&P 500 Cash-Flow Screen (Tab 7): #{rank_idx} FCF/EV {fcf_y:.2f}% · 1D Move {chg:+.2f}% · TTM FCF ${float(stock.get('fcfTtmBn') or 0):.2f}B, EV ${float(stock.get('enterpriseValueBn') or 0):.1f}B.",
+                f"Index Valuation (Tab 7): S&P 500 {spx_lvl:,.2f} · Fwd P/E {spx_pe:.1f}x · ERP {erp_bps} bps vs 10Y UST {ust10:.2f}%.",
+                f"US Equities Wire (Tab 7): {st_hl}" if st_hl else f"Active Regime (Tab 10): {regime_name} favors cash-flow duration defense.",
             ],
-            "invalidationTrigger": f"Close below ${eq_lv['stopLossPrice']:.2f} (-{eq_lv['riskPctOrBps']:.2f}%) breaking near-term technical support.",
-            "sourceTabs": [
-                {"tabId": "equities", "label": "Tab 7: US Equities (S&P 500)"},
-                {"tabId": "global", "label": "Tab 1: Global Macro"},
-                {"tabId": "regimes", "label": "Tab 10: Macro Regimes"},
-            ],
+            "invalidationTrigger": f"Close below ${st_lv['stopLossPrice']:.2f} ({st_lv['riskMoveLabel']}) breaking near-term support.",
+            "sourceTabs": [{"tabId": "equities", "label": "Tab 7: US Equities (S&P 500)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "regimes", "label": "Tab 10: Macro Regimes"}],
             "priceSource": (prov.get("usEquities") or {}).get("source", "Yahoo Finance v8 + S&P 500 Factor Screen"),
             "priceAsOf": (prov.get("usEquities") or {}).get("asOf", ts_sgt),
-        },
-    ]
+        }))
 
+    # Evaluate top 5 Forward P/E Deep-Value leaders
+    fcf_seen = {str(s.get("ticker", "")).upper() for s in fcf_list[:8]}
+    for rank_idx, stock in enumerate(pe_list[:5], start=1):
+        px = float(stock.get("price") or 0.0)
+        tkr = str(stock.get("ticker") or "").strip()
+        if px <= 0 or not tkr or tkr.upper() in fcf_seen:
+            continue
+        comp = str(stock.get("company") or tkr).strip()
+        sec = str(stock.get("sector") or "Equities").strip()
+        chg = float(stock.get("changePct") or 0.0)
+        fpe = float(stock.get("forwardPe") or 6.5)
+        move_norm = abs(chg) / 1.8
+        pe_lv = _exact_two_to_one_levels(px, "LONG", "price", 2, px * 0.038)
+        pe_hl = _match_headline(eq_news, [tkr.lower(), comp.split()[0].lower(), sec.lower(), "earnings", "value"])
+        pe_score = max(47.0, 56.0 - (rank_idx - 1) * 1.2) + min(22.0, move_norm * 10.5) + (min(10.0, abs(chg) * 1.6) if chg <= -1.2 else 0.0) + _repeat_penalty(tkr, move_norm)
+        candidates.append(("equities", pe_score, {
+            "id": f"trade-spx-pe-{tkr.lower()}",
+            "title": f"Long {tkr} ({comp}) — #{rank_idx} S&P 500 Deep-Value ({fpe:.2f}x Fwd P/E · {chg:+.2f}% 1D)",
+            "instrument": f"{comp} ({sec})",
+            "ticker": tkr,
+            "assetClass": "Equities",
+            "direction": "LONG",
+            "directionLabel": "LONG EQUITY",
+            "quoteUnit": "price",
+            "currencyPrefix": "$",
+            "decimals": 2,
+            **pe_lv,
+            "horizon": "2–4 Weeks (Value Re-Rating)",
+            "conviction": "High" if pe_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"{tkr} trades at just {fpe:.2f}x Forward P/E ({100.0 / fpe:.1f}% forward earnings yield vs S&P 500 {spx_pe:.1f}x) "
+                f"after a {chg:+.2f}% session move to ${px:.2f}, offering deep multiple protection and an exact 2:1 swing payoff."
+            ),
+            "catalysts": [
+                f"S&P 500 Value Screen (Tab 7): #{rank_idx} lowest Fwd P/E at {fpe:.2f}x ({chg:+.2f}% 1D) vs S&P 500 {spx_pe:.1f}x.",
+                f"Rate Buffer (Tab 1 & 7): Forward earnings yield {100.0 / fpe:.1f}% vs 10Y UST {ust10:.2f}%.",
+                f"US Equities Wire (Tab 7): {pe_hl}" if pe_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Close below ${pe_lv['stopLossPrice']:.2f} ({pe_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "equities", "label": "Tab 7: US Equities (S&P 500)"}, {"tabId": "global", "label": "Tab 1: Global Macro"}],
+            "priceSource": (prov.get("usEquities") or {}).get("source", "Yahoo Finance v8 + S&P 500 Factor Screen"),
+            "priceAsOf": (prov.get("usEquities") or {}).get("asOf", ts_sgt),
+        }))
+
+    # US Index Futures (ES=F / NQ=F / RTY=F) — pick sharpest daily index mover
+    idx_specs = [
+        (es_fut, "ES=F", "CME E-Mini S&P 500 Futures", 0.015),
+        (nq_fut, "NQ=F", "CME E-Mini Nasdaq-100 Futures", 0.018),
+        (rty_fut, "RTY=F", "CME E-Mini Russell 2000 Futures", 0.020),
+    ]
+    best_idx = max(
+        [s for s in idx_specs if float((s[0] or {}).get("price") or 0) > 0],
+        key=lambda s: abs(float((s[0] or {}).get("changePct") or 0)),
+        default=None,
+    )
+    if best_idx:
+        ix_obj, ix_sym, ix_inst, ix_risk = best_idx
+        ix_px = float(ix_obj.get("price") or 0)
+        ix_chg = float(ix_obj.get("changePct") or 0)
+        move_norm = abs(ix_chg) / 0.9
+        if ix_chg >= 1.0:
+            ix_dir = "LONG"
+        elif ix_chg <= -0.8:
+            ix_dir = "SHORT"
+        else:
+            ix_dir = "SHORT" if (regime_id in ("stagflation", "overheating") and erp_bps < -10) else "LONG"
+        ix_lv = _exact_two_to_one_levels(ix_px, ix_dir, "price", 2, ix_px * ix_risk)
+        ix_hl = _match_headline(global_news + eq_news, ["nasdaq", "s&p", "stocks", "equit", "ai", "tech", "wall street", "rally"])
+        ix_news_bonus = min(12.0, _news_hits(all_global_hl_text + " " + all_eq_hl_text, ["nasdaq", "s&p", "ai", "tech", "rally", "wall street", "stocks"]) * 4.0)
+        ix_score = 54.0 + min(32.0, move_norm * 14.0) + ix_news_bonus + _repeat_penalty(ix_sym, move_norm)
+        candidates.append(("equities", ix_score, {
+            "id": f"trade-idx-{ix_sym.lower().replace('=f', '')}",
+            "title": (
+                f"Long {ix_inst} ({ix_sym}) on {ix_chg:+.2f}% Breakout Momentum & Breadth Surge"
+                if ix_dir == "LONG" and ix_chg >= 1.0
+                else f"Tactical {'Short' if ix_dir == 'SHORT' else 'Long'} {ix_inst} ({ix_chg:+.2f}% 1D)"
+            ),
+            "instrument": ix_inst,
+            "ticker": ix_sym,
+            "assetClass": "Equities",
+            "direction": ix_dir,
+            "directionLabel": "SHORT INDEX FUTURES" if ix_dir == "SHORT" else "LONG INDEX FUTURES",
+            "quoteUnit": "price",
+            "currencyPrefix": "",
+            "decimals": 2,
+            **ix_lv,
+            "horizon": "2–5 Trading Days",
+            "conviction": "High" if ix_score >= 76 else "Medium-High",
+            "regimeAlignment": f"{regime_name} ({regime_fit}% match)",
+            "thesis": (
+                f"{ix_sym} surged {ix_chg:+.2f}% to {ix_px:,.2f} (alongside ES=F {es_chg:+.2f}% and softer DXY {dxy_chg:+.2f}%), "
+                f"confirming powerful institutional risk-on breakout momentum framed on a disciplined 2:1 swing payoff."
+                if ix_dir == "LONG" and ix_chg >= 1.0
+                else f"{ix_sym} ({ix_px:,.2f}, {ix_chg:+.2f}% 1D) reflects live US equity-rate repricing against 10Y UST ({ust10:.2f}%) and S&P 500 ERP ({erp_bps} bps) under {regime_name}."
+            ),
+            "catalysts": [
+                f"Lead US Index Mover (Tab 1): {ix_sym} {ix_px:,.2f} ({ix_chg:+.2f}% 1D) · ES=F {es_px:,.2f} ({es_chg:+.2f}%).",
+                f"Valuation & Rates Context (Tab 1 & 7): S&P 500 {spx_lvl:,.2f}, Fwd P/E {spx_pe:.1f}x, ERP {erp_bps} bps vs 10Y UST {ust10:.2f}%.",
+                f"Breaking Wire (Tabs 1 & 7): {ix_hl}" if ix_hl else f"Active Regime (Tab 10): {regime_name}.",
+            ],
+            "invalidationTrigger": f"Break {'above' if ix_dir == 'SHORT' else 'below'} {ix_lv['stopLossPrice']:,.2f} ({ix_lv['riskMoveLabel']}).",
+            "sourceTabs": [{"tabId": "global", "label": "Tab 1: Global Macro"}, {"tabId": "equities", "label": "Tab 7: US Equities (S&P 500)"}],
+            "priceSource": (prov.get("usFutures") or {}).get("source", f"Yahoo Finance v8 ({ix_sym})"),
+            "priceAsOf": (prov.get("usFutures") or {}).get("asOf", ts_sgt),
+        }))
+
+    # Pick top 1 winner from each distinct sleeve (macro, asia, equities) and rank by conviction score
+    selected_scored = []
+    for sleeve_key in ("macro", "asia", "equities"):
+        sleeve_cands = [c for c in candidates if c[0] == sleeve_key]
+        if sleeve_cands:
+            sleeve_cands.sort(key=lambda x: x[1], reverse=True)
+            selected_scored.append(sleeve_cands[0])
+
+    # Sort final 3 by score descending and assign ranks 1..3
+    selected_scored.sort(key=lambda x: x[1], reverse=True)
+    baseline_trades = []
+    for r_idx, (_, _, trade_obj) in enumerate(selected_scored[:3], start=1):
+        t_copy = dict(trade_obj)
+        t_copy["rank"] = r_idx
+        baseline_trades.append(t_copy)
+
+    sleeve_names = " · ".join(f"{t['direction']} {t['ticker']}" for t in baseline_trades)
     result = {
         "asOfSGT": ts_sgt,
         "activeRegimeName": regime_name,
         "activeRegimeFitPct": regime_fit,
         "aiGenerated": False,
-        "modelLabel": "CROSS-ASSET QUANT ENGINE",
+        "modelLabel": "DYNAMIC 10-TAB QUANT ENGINE",
         "deskSummary": (
-            f"Synthesized across all 10 live tabs under the active {regime_name} regime ({regime_fit}% fit). "
-            f"Today's Top 3 setups ({' · '.join(t['direction'] + ' ' + t['ticker'] for t in baseline_trades)}) span Global Commodities, "
-            f"Asia FX/Rates, and S&P 500 Cash-Flow Value—each anchored to live quotes with an exact 2.00:1 PnL-to-Stop-Loss payoff ratio."
+            f"Dynamically scanned across {len(candidates)} live instruments from Tabs 1–10 under the active {regime_name} regime ({regime_fit}% fit), "
+            f"ranking 24-hour price/yield dislocations, breaking local & global headlines, and valuation/carry spreads. "
+            f"Today's Top 3 setups ({sleeve_names}) each lock an exact 2.00:1 PnL-to-Stop-Loss payoff ratio."
         ),
         "trades": baseline_trades,
     }
 
-    # Optional Gemini 4 Hydrogen cross-asset upgrade (strictly snaps output back to exact 2.00:1 math)
+    # Build top daily movers ledger so Gemini AI also focuses on today's freshest market dislocations
+    top_daily_movers = {
+        "commodities": sorted(
+            [{"symbol": c.get("symbol"), "name": c.get("name"), "price": c.get("price"), "changePct": c.get("changePct")} for c in comms if c.get("price")],
+            key=lambda x: abs(float(x.get("changePct") or 0)),
+            reverse=True,
+        ),
+        "fx": sorted(
+            [{"pair": x.get("pair"), "rate": x.get("rate"), "changePct": x.get("changePct")} for x in fx_list if x.get("rate")],
+            key=lambda x: abs(float(x.get("changePct") or 0)),
+            reverse=True,
+        ),
+        "asiaRatesAndIndices": [
+            {"market": "Indonesia", "indo10Y": indo10_y, "indo10YChgBps": indo10_chg_bps, "usdIdr": indo_fx.get("spotRate"), "usdIdrChgPct": indo_fx.get("spotChangePct"), "ihsgChgPct": (indo_fx.get("ihsgIndex") or {}).get("changePct")},
+            {"market": "Korea", "ktb10Y": ktb10_y, "ktb10YChgBps": ktb10_chg, "usdKrw": krw_spot, "usdKrwChgPct": krw_chg, "kospi": kospi_lvl, "kospiChgPct": kospi_chg},
+            {"market": "India", "gsec10Y": in10_y, "gsec10YChgBps": in10_chg, "usdInr": inr_spot, "usdInrChgPct": inr_chg, "niftyChgPct": (in_fx.get("nifty50Index") or {}).get("changePct")},
+            {"market": "China", "cgb10Y": cn10_y, "cgb10YChgBps": cn10_chg, "usdCny": cny_spot, "usdCnyChgPct": cny_chg, "shcompChgPct": (cn_fx.get("shanghaiComposite") or {}).get("changePct")},
+            {"market": "Thailand", "thai10Y": th10.get("yield"), "usdThb": th_spot, "usdThbChgPct": th_spot_chg, "setChgPct": (th_fx.get("setIndex") or {}).get("changePct")},
+        ],
+        "spxFactorMovers": sorted(
+            [
+                {"ticker": s.get("ticker"), "company": s.get("company"), "sector": s.get("sector"), "price": s.get("price"), "changePct": s.get("changePct"), "fcfToEvPct": s.get("fcfToEvPct")}
+                for s in fcf_list[:10]
+                if s.get("price")
+            ],
+            key=lambda x: abs(float(x.get("changePct") or 0)),
+            reverse=True,
+        )[:6],
+        "previousSnapshotTickers": sorted(prev_tickers),
+    }
+
+    # Optional Gemini 4 Hydrogen cross-asset upgrade (with retry on 429/transient errors, strictly snapped to exact 2.00:1 math)
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if api_key:
         model_name = (os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen") or "gemini-4-hydrogen").strip()
@@ -8364,50 +9076,53 @@ def build_daily_trade_ideas(data: dict) -> None:
         compact_10tab = {
             "asOfSGT": ts_sgt,
             "activeRegime": {"name": regime_name, "fitPct": regime_fit},
+            "topDailyMovers": top_daily_movers,
             "global": {
                 "ust10Y": ust10, "ust10YChgBps": ust10_chg,
-                "esFut": es_fut, "dxy": dxy, "gold": gold, "wti": wti,
-                "topHeadlines": [n.get("headline") for n in gm.get("topNews", [])[:5]],
+                "futures": futs, "commodities": comms, "fxRates": fx_list,
+                "topHeadlines": [n.get("headline") for n in global_news[:6]],
             },
             "indonesia": {
                 "biRate": indo_bonds.get("biRate"), "indo10Y": indo10,
                 "usdIdrSpot": indo_fx.get("spotRate"), "jisdor": indo_fx.get("jisdorRate"),
-                "topLocalNews": [x.get("titleEn") for x in data.get("indonesiaLocalNews", {}).get("topImportant", [])[:3]],
+                "ihsg": indo_fx.get("ihsgIndex"),
+                "topLocalNews": [x.get("titleEn") for x in id_news[:3]],
             },
             "china": {
-                "cgb10Y": next((b for b in data.get("china", {}).get("bonds", {}).get("ccdcCgb", []) if str(b.get("tenor", "")).startswith("10Y")), {}),
-                "usdCny": data.get("china", {}).get("fxAndEquities", {}).get("cnySpot"),
+                "cgb10Y": cn10, "usdCny": cny_spot, "pbocFixing": cn_fx.get("pbocFixing"),
+                "shanghaiComposite": cn_fx.get("shanghaiComposite"),
             },
             "korea": {
-                "ktb10Y": next((b for b in data.get("korea", {}).get("bonds", {}).get("kofiaKtb", []) if str(b.get("tenor", "")).startswith("10Y")), {}),
-                "usdKrw": data.get("korea", {}).get("fxAndEquities", {}).get("krwSpot"),
+                "ktb10Y": kr10, "usdKrw": krw_spot, "kospi": kospi_obj,
             },
             "india": {
-                "gsec10Y": next((b for b in data.get("india", {}).get("bonds", {}).get("gsecCurve", []) if str(b.get("tenor", "")).startswith("10Y")), {}),
-                "usdInr": data.get("india", {}).get("fxAndEquities", {}).get("inrSpot"),
-                "rbiRepo": data.get("india", {}).get("bonds", {}).get("rbiRepoRate"),
+                "gsec10Y": in10, "usdInr": inr_spot, "rbiRepo": in_bonds.get("rbiRepoRate"),
+                "nifty50": in_fx.get("nifty50Index"),
             },
             "equities": {
                 "spxSummary": spx_sum,
-                "topFcfToEv": eq.get("topFcfToEv", [])[:3],
-                "topForwardPe": eq.get("topForwardPe", [])[:3],
+                "topFcfToEv": fcf_list[:8],
+                "topForwardPe": pe_list[:5],
             },
             "thailand": {
                 "botRate": bot_rate, "thai10Y": th10, "usdThbSpot": th_spot,
                 "setIndex": th_fx.get("setIndex"),
-                "topLocalNews": [x.get("titleEn") for x in data.get("thailandLocalNews", {}).get("topImportant", [])[:3]],
+                "topLocalNews": [x.get("titleEn") for x in th_news[:3]],
             },
         }
         prompt = (
             "You are the Chief Cross-Asset Macro Strategist. Using ONLY the live prices/yields in the 10-tab JSON below, "
-            "output a JSON object with keys 'deskSummary' (2-3 crisp sentences) and 'trades' (EXACTLY 3 diversified trade objects across distinct asset classes). "
+            "output a JSON object with keys 'deskSummary' (2-3 crisp sentences) and 'trades' (EXACTLY 3 diversified trade objects across distinct asset classes: "
+            "1 Global Macro/Commodity/G10 FX trade, 1 EM Asia Sovereign Bond/FX/Index trade, and 1 US Equity/Index trade). "
+            "CRITICAL ROTATION RULE: Prioritize TODAY'S freshest 24-hour market dislocations from 'topDailyMovers' and breaking news catalysts across all 10 tabs. "
+            "Do NOT default to the same static tickers in 'previousSnapshotTickers' unless that exact instrument experienced a major fresh 1D price/yield move or breaking catalyst today. "
             "Each trade MUST have: title, instrument, ticker, assetClass (one of FX, Sovereign Rates, Commodities, Equities, EM Asia Rates), "
             "direction ('LONG' or 'SHORT'), directionLabel, quoteUnit ('price' or 'yield_pct'), currencyPrefix ('$', '฿', 'Rp', '¥', '₹', '₩', or ''), "
             "decimals (int 1-4), entryPrice (EXACT live number from JSON), stopLossPrice (-1R stop), exitPrice (+2R target so |exit-entry| = 2*|entry-stop|), "
-            "horizon, conviction ('High' or 'Medium-High'), regimeAlignment, thesis (2-3 dense sentences citing live data), "
+            "horizon, conviction ('High' or 'Medium-High'), regimeAlignment, thesis (2-3 dense sentences citing live 1D moves & data), "
             "catalysts (array of 3 concise evidence strings citing specific Tab numbers), invalidationTrigger, "
             "sourceTabIds (array of 2-3 IDs from: global, indonesia, indonesiaNews, china, korea, india, equities, thailand, thailandNews, regimes), "
-            "priceSource (human-readable market feed name like 'Yahoo Finance v8 (NYMEX CL=F)', 'Yahoo Finance v8 (CME ES=F)', 'PHEI Official Evaluated Yield', or 'Yahoo Finance v8 (THB=X) & Official BOT Ref' — NEVER a JSON key path), priceAsOf. Plain text only.\n\n"
+            "priceSource (human-readable market feed name like 'Yahoo Finance v8 (COMEX SI=F)', 'PHEI Official Evaluated Yield', or 'Yahoo Finance v8 (^KS11) & KOFIA' — NEVER a JSON key path), priceAsOf. Plain text only.\n\n"
             f"10-Tab Telemetry JSON:\n{json.dumps(compact_10tab, ensure_ascii=False)}"
         )
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
@@ -8435,37 +9150,55 @@ def build_daily_trade_ideas(data: dict) -> None:
                 return (prov.get("indoGB") or {}).get("source", "PHEI / Bank Indonesia (bi.go.id)") if "rates" in ac else (prov.get("biJisdor") or {}).get("source", "Bank Indonesia JISDOR & Yahoo Finance v8")
             if "CNY" in t_up or "CNH" in t_up or "CGB" in t_up:
                 return (prov.get("chinaCcdc") or {}).get("source", "CCDC ChinaBond Official") if "rates" in ac else "Yahoo Finance v8 (CNY/CNH)"
-            if "KRW" in t_up or "KTB" in t_up:
-                return (prov.get("koreaKofia") or {}).get("source", "KOFIA / SOFIA Official") if "rates" in ac else "Yahoo Finance v8 (KRW=X)"
-            if "INR" in t_up or "GSEC" in t_up or "GS " in t_up:
-                return (prov.get("indiaRbi") or {}).get("source", "RBI / CCIL / FBIL Official") if "rates" in ac else "FBIL Official Ref & Yahoo Finance v8"
+            if "KRW" in t_up or "KTB" in t_up or "KS11" in t_up:
+                return (prov.get("koreaKofia") or {}).get("source", "KOFIA / SOFIA Official") if "rates" in ac else (prov.get("koreaFxEq") or {}).get("source", "Yahoo Finance v8 (^KS11 / KRW=X)")
+            if "INR" in t_up or "GSEC" in t_up or "GS " in t_up or "IN10Y" in t_up:
+                return (prov.get("indiaRbi") or {}).get("source", "RBI / CCIL / FBIL Official") if "rates" in ac else (prov.get("indiaFxEq") or {}).get("source", "FBIL Official Ref & Yahoo Finance v8")
             if "equit" in ac:
                 return (prov.get("usEquities") or {}).get("source", "Yahoo Finance v8 Live Quotes")
             if "fx" in ac:
                 return (prov.get("globalFx") or {}).get("source", "Yahoo Finance v8 (Interbank FX Spot)")
             return (prov.get("usYieldCurve") or {}).get("source", "Live Terminal Market Feed")
-        try:
-            req_bytes = json.dumps(
-                {
-                    "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {
-                        "responseMimeType": "application/json",
-                        "thinkingConfig": {"thinkingLevel": "HIGH"},
+
+        parsed = None
+        last_err = None
+        last_code = 0
+        for attempt_idx, (thinking_lvl, req_timeout) in enumerate([("HIGH", 60), ("LOW", 45)]):
+            if attempt_idx > 0:
+                time.sleep(5 if last_code == 429 else 2)
+            try:
+                req_bytes = json.dumps(
+                    {
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {
+                            "responseMimeType": "application/json",
+                            "thinkingConfig": {"thinkingLevel": thinking_lvl},
+                        },
                     },
-                },
-                ensure_ascii=False,
-            ).encode("utf-8")
-            req = urllib.request.Request(
-                url, data=req_bytes,
-                headers={"Content-Type": "application/json", "User-Agent": "aistudio-build"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=75) as resp:
-                raw_b = resp.read().decode("utf-8", errors="replace")
-            parts = json.loads(raw_b).get("candidates", [{}])[0].get("content", {}).get("parts", [])
-            txt = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
-            parsed = json.loads(txt)
-            raw_trades = parsed.get("trades", [])
+                    ensure_ascii=False,
+                ).encode("utf-8")
+                req = urllib.request.Request(
+                    url, data=req_bytes,
+                    headers={"Content-Type": "application/json", "User-Agent": "aistudio-build"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=req_timeout) as resp:
+                    raw_b = resp.read().decode("utf-8", errors="replace")
+                parts = json.loads(raw_b).get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                txt = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought")).strip()
+                parsed = json.loads(txt)
+                break
+            except urllib.error.HTTPError as http_err:
+                last_code = http_err.code
+                last_err = RuntimeError(f"HTTP {http_err.code}")
+                if http_err.code in (400, 401, 403, 404):
+                    break
+            except Exception as e:
+                last_code = 0
+                last_err = e
+
+        try:
+            raw_trades = (parsed or {}).get("trades", [])
             if isinstance(raw_trades, list) and len(raw_trades) >= 3:
                 ai_trades = []
                 for idx_t, rt in enumerate(raw_trades[:3], start=1):
@@ -8515,13 +9248,15 @@ def build_daily_trade_ideas(data: dict) -> None:
                 result["deskSummary"] = str(parsed.get("deskSummary") or result["deskSummary"]).strip()
                 result["trades"] = ai_trades
                 print(f"[INFO] {model_label} generated Top 3 Daily Trade Ideas (exact 2.00:1 R:R verified).")
+            elif last_err:
+                print(f"[WARN] Gemini trade ideas skipped ({last_err}); keeping Dynamic 10-Tab Quant Engine Top 3 trades.")
         except Exception as e:
-            print(f"[WARN] Gemini trade ideas skipped ({e}); keeping live Cross-Asset Quant Engine Top 3 trades.")
+            print(f"[WARN] Gemini trade ideas skipped ({e}); keeping Dynamic 10-Tab Quant Engine Top 3 trades.")
 
     data["tradeIdeas"] = result
     if isinstance(data.get("dataProvenance"), dict):
         data["dataProvenance"]["tradeIdeas"] = {
-            "source": result["modelLabel"] + (" (10-Tab AI Trade Synthesis)" if result["aiGenerated"] else " (10-Tab Quant Trade Synthesis)"),
+            "source": result["modelLabel"] + (" (10-Tab AI Trade Synthesis)" if result["aiGenerated"] else " (10-Tab Dynamic Quant Synthesis)"),
             "asOf": ts_sgt,
             "status": "live" if result["aiGenerated"] else "derived",
         }
