@@ -1,5 +1,5 @@
 import React from 'react';
-import { DailyMacroSnapshot } from '../types/market';
+import { DailyMacroSnapshot, RegimeHorizon } from '../types/market';
 import { MarketTickerMatrices } from './MarketTickerMatrices';
 import { YieldCurveChart } from './YieldCurveChart';
 import { TopMacroNews } from './TopMacroNews';
@@ -9,6 +9,8 @@ import { buildGlobalArgonCommentary } from '../utils/argonSynthesis';
 
 interface GlobalMacroTabProps {
   data: DailyMacroSnapshot;
+  selectedRegimeHorizon?: RegimeHorizon;
+  onRegimeHorizonChange?: (horizon: RegimeHorizon) => void;
   canRegenerate?: boolean;
   isRegenerating?: boolean;
   regenerateError?: string | null;
@@ -18,6 +20,8 @@ interface GlobalMacroTabProps {
 
 export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
   data,
+  selectedRegimeHorizon = '1D',
+  onRegimeHorizonChange,
   canRegenerate = false,
   isRegenerating = false,
   regenerateError = null,
@@ -41,6 +45,8 @@ export const GlobalMacroTab: React.FC<GlobalMacroTabProps> = ({
       {/* 2. Live 5-Asset Macro Regime Classifier (10Y UST, Gold, Oil, DXY, S&P 500) */}
       <MacroRegimeCard
         data={data}
+        selectedHorizon={selectedRegimeHorizon}
+        onHorizonChange={onRegimeHorizonChange}
         onOpenRegimeGuide={onOpenRegimeGuide}
       />
 

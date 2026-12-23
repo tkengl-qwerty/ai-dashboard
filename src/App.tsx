@@ -12,6 +12,7 @@ import {
   ArgonCommentary,
   ArgonWatchEvent,
   TradeIdeasData,
+  RegimeHorizon,
 } from './types/market';
 import { Header } from './components/Header';
 import { NavigationTabs } from './components/NavigationTabs';
@@ -2247,6 +2248,7 @@ function mergeTopBox(existing: ArgonCommentary | undefined, patch: TopBoxPatch |
 export default function App() {
   const [data, setData] = useState<DailyMacroSnapshot>(() => normalizeSnapshot(DEFAULT_SNAPSHOT));
   const [activeTab, setActiveTab] = useState<MacroTabId>('global');
+  const [regimeHorizon, setRegimeHorizon] = useState<RegimeHorizon>('1D');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [aiServerAvailable, setAiServerAvailable] = useState<boolean>(false);
@@ -2750,6 +2752,8 @@ export default function App() {
         {activeTab === 'global' && (
           <GlobalMacroTab
             data={data}
+            selectedRegimeHorizon={regimeHorizon}
+            onRegimeHorizonChange={setRegimeHorizon}
             canRegenerate={aiServerAvailable}
             isRegenerating={isRegeneratingTab('global')}
             regenerateError={aiErrors.global || null}
@@ -2867,6 +2871,8 @@ export default function App() {
         {activeTab === 'regimes' && (
           <MacroRegimesTab
             data={data}
+            selectedHorizon={regimeHorizon}
+            onHorizonChange={setRegimeHorizon}
             onBackToGlobal={() => {
               setActiveTab('global');
               window.scrollTo({ top: 0, behavior: 'smooth' });

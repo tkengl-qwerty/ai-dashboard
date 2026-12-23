@@ -690,6 +690,29 @@ export interface TradeIdeasData {
   tenTabAudit: TradeInputAuditRow[];
 }
 
+export type RegimeHorizon = '1D' | '5D' | '1M' | '3M';
+
+export interface RegimeHorizonPoint {
+  change: number;
+  priorValue: number;
+  anchorDate: string;
+  tradingDays: number;
+}
+
+export interface RegimeAssetHistory {
+  ticker: string;
+  spot: number;
+  unit: 'bps' | '%';
+  source: string;
+  horizons: Partial<Record<RegimeHorizon, RegimeHorizonPoint>>;
+}
+
+export interface RegimeHistoryData {
+  asOfSGT: string;
+  sources: string;
+  assets: Partial<Record<'ust10y' | 'gold' | 'oil' | 'dxy' | 'sp500', RegimeAssetHistory>>;
+}
+
 export interface DailyMacroSnapshot {
   metadata: MarketMetadata;
   dataProvenance?: Record<string, DataProvenanceEntry>;
@@ -700,6 +723,7 @@ export interface DailyMacroSnapshot {
     futures: MarketFuture[];
     fxRates: FxRate[];
     commodities: Commodity[];
+    regimeHistory?: RegimeHistoryData;
   };
   indonesia: {
     argonCommentary?: ArgonCommentary;

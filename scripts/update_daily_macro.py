@@ -351,6 +351,252 @@ def fetch_yfinance_quotes(existing_data: dict):
             }
 
 
+def get_yf_daily_history(symbols: list[str], range_str: str = "6mo") -> tuple[list[tuple[str, float]], str]:
+    """Fetch chronologically sorted daily (DD Mon YYYY, close) bars from Yahoo Finance v8."""
+    for sym in symbols:
+        try:
+            encoded = urllib.parse.quote(sym)
+            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{encoded}?interval=1d&range={range_str}"
+            raw = http_get_text(url, timeout=12)
+            payload = json.loads(raw)
+            results = (payload.get("chart") or {}).get("result") or []
+            if not results:
+                continue
+            result = results[0]
+            timestamps = result.get("timestamp") or []
+            quote_arr = ((result.get("indicators") or {}).get("quote") or [{}])
+            raw_closes = (quote_arr[0] or {}).get("close") or []
+            by_date: dict[str, tuple[int, float]] = {}
+            for ts, close_val in zip(timestamps, raw_closes):
+                if ts is None or close_val is None:
+                    continue
+                try:
+                    c_float = float(close_val)
+                    if c_float <= 0:
+                        continue
+                    dt = datetime.fromtimestamp(int(ts), tz=timezone.utc)
+                    dt_key = dt.strftime("%Y-%m-%d")
+                    by_date[dt_key] = (int(ts), c_float)
+                except Exception:
+                    continue
+            if len(by_date) >= 10:
+                ordered = sorted(by_date.items(), key=lambda kv: kv[0])
+                series = [
+                    (datetime.strptime(d_key, "%Y-%m-%d").strftime("%d %b %Y"), val[1])
+                    for d_key, val in ordered
+                ]
+                return series, sym
+        except Exception as e:
+            print(f"Warn: Yahoo 6mo history error for {sym}: {e}")
+    return [], ""
+
+
+def fetch_us10y_daily_history() -> tuple[list[tuple[str, float]], str]:
+    """
+    Fetch chronologically sorted (oldest -> newest) daily 10Y US Treasury par yields
+    from official home.treasury.gov CSV (stitching prior year when Q1 has <70 sessions),
+    falling back to Yahoo Finance ^TNX 6-month daily bars if Treasury CSV is unavailable.
+    """
+    now_utc = datetime.now(timezone.utc)
+    years = [now_utc.year]
+    if now_utc.month <= 4:
+        years.append(now_utc.year - 1)
+
+    rows_by_iso: dict[str, float] = {}
+    for yr in years:
+        url = (
+            f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+            f"daily-treasury-rates.csv/{yr}/all?type=daily_treasury_yield_curve&page&_format=csv"
+        )
+        try:
+            csv_text = http_get_text(url, timeout=18)
+            for row in csv.DictReader(io.StringIO(csv_text)):
+                dt_raw = (row.get("Date") or "").strip()
+                y10_raw = (row.get("10 Yr") or "").strip()
+                if not dt_raw or not y10_raw:
+                    continue
+                try:
+                    parsed_dt = datetime.strptime(dt_raw, "%m/%d/%Y")
+                    y10_val = float(y10_raw)
+                    if 0.5 <= y10_val <= 12.0:
+                        rows_by_iso[parsed_dt.strftime("%Y-%m-%d")] = y10_val
+                except ValueError:
+                    continue
+        except Exception as e:
+            print(f"Warn: US Treasury {yr} CSV history error: {e}")
+
+    if len(rows_by_iso) >= 15:
+        ordered = sorted(rows_by_iso.items(), key=lambda kv: kv[0])
+        series = [
+            (datetime.strptime(d_iso, "%Y-%m-%d").strftime("%d %b %Y"), val)
+            for d_iso, val in ordered
+        ]
+        return series, "US Dept of Treasury Official Par Curve CSV"
+
+    # Secondary fallback: Yahoo Finance ^TNX 10Y Treasury Yield Index
+    tnx_series, tnx_sym = get_yf_daily_history(["^TNX"], range_str="6mo")
+    if tnx_series:
+        return tnx_series, f"Yahoo Finance v8 ({tnx_sym})"
+    return [], ""
+
+
+def _compute_horizon_points(
+    series: list[tuple[str, float]],
+    live_spot: float,
+    live_1d_delta: float,
+    live_prior_close: float | None,
+    is_yield_bps: bool,
+    latest_bar_is_prior_close: bool = False,
+) -> dict:
+    """
+    Build exact 1D / 5D / 1M (21 TD) / 3M (63 TD) lookback records from chronologically sorted daily closes.
+    Always preserves Tab 1's live 1D delta for 100% consistency while anchoring 5D/1M/3M to real historical closes.
+    """
+    n = len(series)
+    if n < 2:
+        return {}
+
+    def pick_anchor(trading_days: int) -> tuple[str, float, int]:
+        if latest_bar_is_prior_close:
+            # series[-1] is already t-1 (yesterday's official close), live_spot is today intraday
+            idx = max(0, n - trading_days)
+            actual_td = n - idx
+        else:
+            # series[-1] is the latest session matching live_spot
+            idx = max(0, n - 1 - trading_days)
+            actual_td = (n - 1) - idx
+        return series[idx][0], series[idx][1], max(1, actual_td)
+
+    out = {}
+    for horizon, target_td in [("1D", 1), ("5D", 5), ("1M", 21), ("3M", 63)]:
+        anchor_dt, prior_val, actual_td = pick_anchor(target_td)
+        if horizon == "1D":
+            delta = round(live_1d_delta, 1 if is_yield_bps else 2)
+            p_val = round(live_prior_close, 2) if live_prior_close is not None else round(prior_val, 2)
+        else:
+            if is_yield_bps:
+                delta = round((live_spot - prior_val) * 100.0, 1)
+            else:
+                delta = round(((live_spot - prior_val) / prior_val) * 100.0, 2) if prior_val else 0.0
+            p_val = round(prior_val, 2)
+        out[horizon] = {
+            "change": delta,
+            "priorValue": p_val,
+            "anchorDate": anchor_dt,
+            "tradingDays": actual_td,
+        }
+    return out
+
+
+def fetch_macro_regime_history(existing_data: dict):
+    """
+    Populate globalMacro.regimeHistory with verified live 1D / 5D / 1M / 3M historical deltas
+    for all 5 Cross-Asset Macro Regime inputs (US10Y, S&P 500, WTI Crude, DXY, Gold).
+    """
+    gm = existing_data.get("globalMacro", {})
+    tenors = (gm.get("yieldCurve") or {}).get("tenors") or []
+    ust10y_obj = next((t for t in tenors if t.get("label") == "10Y"), None)
+    futures = gm.get("futures") or []
+    commodities = gm.get("commodities") or []
+
+    sp_obj = next((f for f in futures if f.get("symbol") == "ES=F" or "s&p" in str(f.get("name", "")).lower()), None)
+    dxy_obj = next((f for f in futures if f.get("symbol") == "DX=F" or "dollar" in str(f.get("name", "")).lower()), None)
+    oil_obj = next((c for c in commodities if c.get("symbol") == "CL=F" or "wti" in str(c.get("name", "")).lower()), None)
+    gold_obj = next((c for c in commodities if c.get("symbol") == "GC=F" or "gold" in str(c.get("name", "")).lower()), None)
+
+    tasks = {
+        "ust10y": lambda: fetch_us10y_daily_history(),
+        "sp500": lambda: get_yf_daily_history(["ES=F", "^GSPC"], range_str="6mo"),
+        "dxy": lambda: get_yf_daily_history(["DX-Y.NYB", "DX=F"], range_str="6mo"),
+        "oil": lambda: get_yf_daily_history(["CL=F"], range_str="6mo"),
+        "gold": lambda: get_yf_daily_history(["GC=F"], range_str="6mo"),
+    }
+
+    fetched: dict[str, tuple[list[tuple[str, float]], str]] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+        fut_map = {ex.submit(fn): key for key, fn in tasks.items()}
+        for fut in concurrent.futures.as_completed(fut_map):
+            key = fut_map[fut]
+            try:
+                fetched[key] = fut.result()
+            except Exception as e:
+                print(f"Warn: regime history worker failed for {key}: {e}")
+                fetched[key] = ([], "")
+
+    existing_hist = gm.get("regimeHistory") or {}
+    existing_assets = existing_hist.get("assets") or {}
+    assets_out: dict = {}
+
+    # 1. US 10Y Treasury Yield (bps)
+    ust_series, ust_src = fetched.get("ust10y", ([], ""))
+    ust_spot = float(ust10y_obj["yield"]) if ust10y_obj else (ust_series[-1][1] if ust_series else 4.50)
+    ust_1d = float(ust10y_obj["changeBps"]) if ust10y_obj else 0.0
+    ust_prev = float(ust10y_obj["priorClose"]) if ust10y_obj and ust10y_obj.get("priorClose") is not None else None
+    if ust_series:
+        latest_is_prior = ust_prev is not None and abs(ust_series[-1][1] - ust_prev) <= 0.006 and abs(ust_spot - ust_prev) > 0.005
+        ust_horizons = _compute_horizon_points(
+            ust_series, ust_spot, ust_1d, ust_prev, is_yield_bps=True, latest_bar_is_prior_close=latest_is_prior
+        )
+        assets_out["ust10y"] = {
+            "ticker": "US10Y",
+            "spot": round(ust_spot, 2),
+            "unit": "bps",
+            "source": ust_src or "US Dept of Treasury CSV",
+            "horizons": ust_horizons,
+        }
+    elif "ust10y" in existing_assets:
+        assets_out["ust10y"] = existing_assets["ust10y"]
+
+    # 2–5. Yahoo Finance Cross-Asset Futures / Commodities (%)
+    yf_specs = [
+        ("sp500", "ES=F", sp_obj),
+        ("dxy", "DX=F", dxy_obj),
+        ("oil", "CL=F", oil_obj),
+        ("gold", "GC=F", gold_obj),
+    ]
+    for key, fallback_ticker, live_obj in yf_specs:
+        series, sym_used = fetched.get(key, ([], ""))
+        if series:
+            spot = float(live_obj["price"]) if live_obj and live_obj.get("price") else series[-1][1]
+            chg_1d = float(live_obj["changePct"]) if live_obj and live_obj.get("changePct") is not None else (
+                ((series[-1][1] - series[-2][1]) / series[-2][1]) * 100.0 if len(series) >= 2 else 0.0
+            )
+            prior_1d = (spot - float(live_obj["change"])) if live_obj and live_obj.get("change") is not None else series[-2][1]
+            horizons = _compute_horizon_points(
+                series, spot, chg_1d, prior_1d, is_yield_bps=False, latest_bar_is_prior_close=False
+            )
+            assets_out[key] = {
+                "ticker": (live_obj.get("symbol") if live_obj else fallback_ticker),
+                "spot": round(spot, 2),
+                "unit": "%",
+                "source": f"Yahoo Finance v8 ({sym_used} 6M Daily)",
+                "horizons": horizons,
+            }
+        elif key in existing_assets:
+            assets_out[key] = existing_assets[key]
+
+    if len(assets_out) >= 4:
+        now_sgt_str = datetime.now(SGT).strftime("%d %b %Y, %I:%M %p SGT")
+        ust_src_label = assets_out.get("ust10y", {}).get("source") or "US Dept of Treasury CSV"
+        gm["regimeHistory"] = {
+            "asOfSGT": now_sgt_str,
+            "sources": f"{ust_src_label} + Yahoo Finance v8 (6M Daily Closes)",
+            "assets": assets_out,
+        }
+        summary_bits = []
+        for k, lbl in [("ust10y", "10Y"), ("sp500", "SPX"), ("oil", "WTI"), ("dxy", "DXY"), ("gold", "Gold")]:
+            h_map = (assets_out.get(k) or {}).get("horizons") or {}
+            unit = (assets_out.get(k) or {}).get("unit", "%")
+            if h_map:
+                d1 = h_map.get("1D", {}).get("change", 0)
+                d5 = h_map.get("5D", {}).get("change", 0)
+                d1m = h_map.get("1M", {}).get("change", 0)
+                d3m = h_map.get("3M", {}).get("change", 0)
+                u_s = "bps" if unit == "bps" else "%"
+                summary_bits.append(f"{lbl} 1D:{d1:+.1f}/5D:{d5:+.1f}/1M:{d1m:+.1f}/3M:{d3m:+.1f}{u_s}")
+        print("Updated Multi-Horizon Macro Regime History (1D/5D/1M/3M): " + " | ".join(summary_bits))
+
+
 def fetch_phei_indogb_benchmarks() -> tuple[dict, str]:
     """
     Scrape official PHEI (PT Penilai Harga Efek Indonesia / formerly IBPA) daily evaluated
@@ -9281,6 +9527,12 @@ def main():
     except Exception as e:
         print(f"Warn: yfinance quotes error: {e}")
 
+    # 2b. Fetch verified 1D / 5D / 1M / 3M historical lookbacks for the 5 Macro Regime inputs
+    try:
+        fetch_macro_regime_history(data)
+    except Exception as e:
+        print(f"Warn: macro regime history error: {e}")
+
     # 3. Update live IndoGB 5Y/10Y/15Y/20Y yields (CNBC) & official BI-Rate + CPI YoY (bi.go.id)
     fetch_live_indogb_and_bi_indicators(data)
 
@@ -9346,7 +9598,12 @@ def main():
         "globalFx": {"source": "Yahoo Finance v8 (Interbank FX Spot)", "asOf": ts_sgt, "status": "live"},
         "commodities": {"source": "Yahoo Finance v8 (NYMEX/COMEX/ICE)", "asOf": ts_sgt, "status": "live"},
         "globalNews": {"source": "Reuters, Bloomberg, CNBC & Google News RSS", "asOf": ts_sgt, "status": "live"},
-        "macroRegime": {"source": "Live 5-Asset Vector (US10Y, Gold, WTI, DXY, S&P 500)", "asOf": ts_sgt, "status": "derived"},
+        "macroRegime": {
+            "source": (data.get("globalMacro", {}).get("regimeHistory") or {}).get("sources")
+            or "Live 5-Asset Vector (US10Y, Gold, WTI, DXY, S&P 500)",
+            "asOf": ts_sgt,
+            "status": "live" if data.get("globalMacro", {}).get("regimeHistory") else "derived",
+        },
         "indoGB": {
             "source": indo_bonds.get("yieldSource") or "PHEI (IBPA) Official Evaluated Yield",
             "asOf": indo_bonds.get("valuationDate") or ts_sgt,

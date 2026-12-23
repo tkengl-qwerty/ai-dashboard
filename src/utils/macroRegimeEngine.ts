@@ -1,4 +1,8 @@
-import { DailyMacroSnapshot } from '../types/market';
+import { DailyMacroSnapshot, RegimeHorizon } from '../types/market';
+
+export type { RegimeHorizon };
+export const REGIME_HORIZONS: RegimeHorizon[] = ['1D', '5D', '1M', '3M'];
+export const TRAJECTORY_ORDER: RegimeHorizon[] = ['3M', '1M', '5D', '1D'];
 
 export type RegimeAssetKey = 'ust10y' | 'gold' | 'oil' | 'dxy' | 'sp500';
 export type AssetDirection = 'UP' | 'DOWN' | 'FLAT';
@@ -53,7 +57,84 @@ export interface LiveAssetSignal {
   direction: AssetDirection;
   levelTag: string;
   levelScore: number; // +1 high/elevated, 0 neutral, -1 low/depressed
+  anchorDate?: string;
+  priorDisplayValue?: string;
+  tradingDays?: number;
+  source?: string;
 }
+
+export interface HorizonThresholdSpec {
+  horizon: RegimeHorizon;
+  label: string;
+  shortLabel: string;
+  tradingDaysTarget: number;
+  deadbands: Record<RegimeAssetKey, number>;
+  spRiskBandPct: number;
+  deadbandLabels: Record<RegimeAssetKey, string>;
+}
+
+export const REGIME_HORIZON_CONFIG: Record<RegimeHorizon, HorizonThresholdSpec> = {
+  '1D': {
+    horizon: '1D',
+    label: '1-Day Session',
+    shortLabel: '1D',
+    tradingDaysTarget: 1,
+    deadbands: { ust10y: 2.0, gold: 0.25, oil: 0.5, dxy: 0.15, sp500: 0.25 },
+    spRiskBandPct: 0.4,
+    deadbandLabels: {
+      ust10y: '±2.0 bps',
+      sp500: '±0.25%',
+      oil: '±0.50%',
+      dxy: '±0.15%',
+      gold: '±0.25%',
+    },
+  },
+  '5D': {
+    horizon: '5D',
+    label: '5-Day (1 Week)',
+    shortLabel: '5D',
+    tradingDaysTarget: 5,
+    deadbands: { ust10y: 5.0, gold: 0.7, oil: 1.2, dxy: 0.35, sp500: 0.6 },
+    spRiskBandPct: 1.0,
+    deadbandLabels: {
+      ust10y: '±5.0 bps',
+      sp500: '±0.60%',
+      oil: '±1.20%',
+      dxy: '±0.35%',
+      gold: '±0.70%',
+    },
+  },
+  '1M': {
+    horizon: '1M',
+    label: '1-Month (~21 TD)',
+    shortLabel: '1M',
+    tradingDaysTarget: 21,
+    deadbands: { ust10y: 10.0, gold: 1.5, oil: 2.5, dxy: 0.75, sp500: 1.5 },
+    spRiskBandPct: 2.25,
+    deadbandLabels: {
+      ust10y: '±10.0 bps',
+      sp500: '±1.50%',
+      oil: '±2.50%',
+      dxy: '±0.75%',
+      gold: '±1.50%',
+    },
+  },
+  '3M': {
+    horizon: '3M',
+    label: '3-Month (~63 TD)',
+    shortLabel: '3M',
+    tradingDaysTarget: 63,
+    deadbands: { ust10y: 18.0, gold: 2.5, oil: 4.5, dxy: 1.25, sp500: 2.75 },
+    spRiskBandPct: 4.0,
+    deadbandLabels: {
+      ust10y: '±18.0 bps',
+      sp500: '±2.75%',
+      oil: '±4.50%',
+      dxy: '±1.25%',
+      gold: '±2.50%',
+    },
+  },
+};
 
 export interface RegimeScoreBreakdown {
   momentumPoints: number;
@@ -129,6 +210,10 @@ export const REGIME_ASSET_WEIGHTS: Array<{
 ];
 
 export interface LiveMacroRegimeAssessment {
+  horizon: RegimeHorizon;
+  horizonLabel: string;
+  hasHistoricalData: boolean;
+  anchorDateSummary: string;
   primary: RegimeScoreResult;
   secondary: RegimeScoreResult;
   ranked: RegimeScoreResult[];
@@ -137,6 +222,62 @@ export interface LiveMacroRegimeAssessment {
   twoTenSpreadBps: number;
   convictionLabel: 'High Alignment' | 'Moderate Alignment' | 'Transitional / Mixed';
   transitionWatch: string;
+}
+
+export interface RegimeTrajectoryStep {
+  horizon: RegimeHorizon;
+  horizonLabel: string;
+  regime: MacroRegimeDefinition;
+  matchPct: number;
+  alignedCount: number;
+  runnerUpShortName: string;
+  runnerUpMatchPct: number;
+  changedFromPrior: boolean;
+  priorRegimeShortName: string | null;
+  hasData: boolean;
+  anchorDate: string;
+}
+
+export interface RegimeShiftSummary {
+  status:
+    | 'Entrenched Regime'
+    | 'Regime Inflection'
+    | 'Short-Term Rotation'
+    | 'Tactical Counter-Trend'
+    | '1D Snapshot Only';
+  tone: 'emerald' | 'amber' | 'sky' | 'rose' | 'slate';
+  headline: string;
+  detail: string;
+}
+
+export interface AssetMultiHorizonRow {
+  key: RegimeAssetKey;
+  label: string;
+  ticker: string;
+  spotDisplay: string;
+  unit: 'bps' | '%';
+  source: string;
+  byHorizon: Record<
+    RegimeHorizon,
+    {
+      hasData: boolean;
+      displayDelta: string;
+      rawDelta: number;
+      direction: AssetDirection;
+      anchorDate: string;
+      priorDisplay: string;
+    }
+  >;
+}
+
+export interface MultiHorizonRegimeAssessment {
+  hasMultiHorizonData: boolean;
+  historyAsOfSGT: string;
+  historySources: string;
+  byHorizon: Record<RegimeHorizon, LiveMacroRegimeAssessment>;
+  trajectory: RegimeTrajectoryStep[];
+  shiftSummary: RegimeShiftSummary;
+  assetMatrixRows: AssetMultiHorizonRow[];
 }
 
 export const MACRO_REGIMES: MacroRegimeDefinition[] = [
@@ -396,11 +537,25 @@ function getDirection(value: number, flatThreshold: number): AssetDirection {
   return 'FLAT';
 }
 
-export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegimeAssessment {
+function formatPriorAssetValue(key: RegimeAssetKey, val: number): string {
+  if (key === 'ust10y') return `${val.toFixed(2)}%`;
+  if (key === 'gold') return `$${val.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`;
+  if (key === 'oil') return `$${val.toFixed(2)}`;
+  if (key === 'dxy') return val.toFixed(2);
+  return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+export function assessLiveMacroRegime(
+  data: DailyMacroSnapshot,
+  horizon: RegimeHorizon = '1D'
+): LiveMacroRegimeAssessment {
+  const cfg = REGIME_HORIZON_CONFIG[horizon];
+  const histAssets = data.globalMacro.regimeHistory?.assets;
+
   const tenors = data.globalMacro.yieldCurve.tenors || [];
   const ust10yObj = tenors.find((t) => t.label === '10Y');
   const ust10yYield = ust10yObj?.yield ?? 4.50;
-  const ust10yChgBps = ust10yObj?.changeBps ?? 0;
+  const ust10yChgBps1D = ust10yObj?.changeBps ?? 0;
   const twoTenSpreadBps = data.globalMacro.yieldCurve.spreads?.twoTenSpread ?? 0;
 
   const spFuture =
@@ -442,11 +597,28 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
       changePct: 0,
     };
 
-  const ustDir = getDirection(ust10yChgBps, 2.0);
-  const goldDir = getDirection(goldComm.changePct, 0.25);
-  const oilDir = getDirection(oilComm.changePct, 0.5);
-  const dxyDir = getDirection(dxyFuture.changePct, 0.15);
-  const spDir = getDirection(spFuture.changePct, 0.25);
+  const getHorizonPoint = (key: RegimeAssetKey) => histAssets?.[key]?.horizons?.[horizon];
+
+  const ustPt = getHorizonPoint('ust10y');
+  const goldPt = getHorizonPoint('gold');
+  const oilPt = getHorizonPoint('oil');
+  const dxyPt = getHorizonPoint('dxy');
+  const spPt = getHorizonPoint('sp500');
+
+  const availablePointsCount = [ustPt, goldPt, oilPt, dxyPt, spPt].filter(Boolean).length;
+  const hasHistoricalData = horizon === '1D' ? true : availablePointsCount >= 4;
+
+  const ust10yDelta = horizon === '1D' ? ust10yChgBps1D : (ustPt?.change ?? 0);
+  const goldDelta = horizon === '1D' ? goldComm.changePct : (goldPt?.change ?? 0);
+  const oilDelta = horizon === '1D' ? oilComm.changePct : (oilPt?.change ?? 0);
+  const dxyDelta = horizon === '1D' ? dxyFuture.changePct : (dxyPt?.change ?? 0);
+  const spDelta = horizon === '1D' ? spFuture.changePct : (spPt?.change ?? 0);
+
+  const ustDir = getDirection(ust10yDelta, cfg.deadbands.ust10y);
+  const goldDir = getDirection(goldDelta, cfg.deadbands.gold);
+  const oilDir = getDirection(oilDelta, cfg.deadbands.oil);
+  const dxyDir = getDirection(dxyDelta, cfg.deadbands.dxy);
+  const spDir = getDirection(spDelta, cfg.deadbands.sp500);
 
   const ustLevelScore = ust10yYield >= 4.55 ? 1 : ust10yYield <= 3.75 ? -1 : 0;
   const ustLevelTag =
@@ -464,9 +636,13 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
   const dxyLevelTag =
     dxyFuture.price >= 103 ? 'Strong USD (>103)' : dxyFuture.price <= 99 ? 'Soft USD (<99)' : 'Mid-Range (99–103)';
 
-  const spLevelScore = spFuture.changePct >= 0.4 ? 1 : spFuture.changePct <= -0.4 ? -1 : 0;
+  const spLevelScore = spDelta >= cfg.spRiskBandPct ? 1 : spDelta <= -cfg.spRiskBandPct ? -1 : 0;
   const spLevelTag =
-    spFuture.changePct >= 0.4 ? 'Risk-On Bid' : spFuture.changePct <= -0.4 ? 'Risk-Off Pressure' : 'Consolidating';
+    spDelta >= cfg.spRiskBandPct
+      ? `Risk-On (${horizon})`
+      : spDelta <= -cfg.spRiskBandPct
+        ? `Risk-Off (${horizon})`
+        : 'Consolidating';
 
   const signals: LiveAssetSignal[] = [
     {
@@ -474,60 +650,95 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
       label: '10Y US Treasury',
       ticker: 'US10Y',
       displayValue: `${ust10yYield.toFixed(2)}%`,
-      displayDelta: `${ust10yChgBps >= 0 ? '+' : ''}${ust10yChgBps.toFixed(1)} bps`,
+      displayDelta:
+        !hasHistoricalData && !ustPt
+          ? '—'
+          : `${ust10yDelta >= 0 ? '+' : ''}${ust10yDelta.toFixed(1)} bps`,
       rawValue: ust10yYield,
-      rawDelta: ust10yChgBps,
+      rawDelta: ust10yDelta,
       direction: ustDir,
       levelTag: ustLevelTag,
       levelScore: ustLevelScore,
+      anchorDate: ustPt?.anchorDate,
+      priorDisplayValue: ustPt ? formatPriorAssetValue('ust10y', ustPt.priorValue) : undefined,
+      tradingDays: ustPt?.tradingDays,
+      source: histAssets?.ust10y?.source || data.globalMacro.yieldCurve.source || 'US Treasury CSV + CNBC',
     },
     {
       key: 'gold',
       label: 'Gold Futures',
       ticker: goldComm.symbol,
       displayValue: `$${goldComm.price.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`,
-      displayDelta: `${goldComm.changePct >= 0 ? '+' : ''}${goldComm.changePct.toFixed(2)}%`,
+      displayDelta:
+        !hasHistoricalData && !goldPt
+          ? '—'
+          : `${goldDelta >= 0 ? '+' : ''}${goldDelta.toFixed(2)}%`,
       rawValue: goldComm.price,
-      rawDelta: goldComm.changePct,
+      rawDelta: goldDelta,
       direction: goldDir,
       levelTag: goldLevelTag,
       levelScore: goldLevelScore,
+      anchorDate: goldPt?.anchorDate,
+      priorDisplayValue: goldPt ? formatPriorAssetValue('gold', goldPt.priorValue) : undefined,
+      tradingDays: goldPt?.tradingDays,
+      source: histAssets?.gold?.source || 'Yahoo Finance v8 (GC=F)',
     },
     {
       key: 'oil',
       label: 'WTI Crude Oil',
       ticker: oilComm.symbol,
       displayValue: `$${oilComm.price.toFixed(2)}`,
-      displayDelta: `${oilComm.changePct >= 0 ? '+' : ''}${oilComm.changePct.toFixed(2)}%`,
+      displayDelta:
+        !hasHistoricalData && !oilPt
+          ? '—'
+          : `${oilDelta >= 0 ? '+' : ''}${oilDelta.toFixed(2)}%`,
       rawValue: oilComm.price,
-      rawDelta: oilComm.changePct,
+      rawDelta: oilDelta,
       direction: oilDir,
       levelTag: oilLevelTag,
       levelScore: oilLevelScore,
+      anchorDate: oilPt?.anchorDate,
+      priorDisplayValue: oilPt ? formatPriorAssetValue('oil', oilPt.priorValue) : undefined,
+      tradingDays: oilPt?.tradingDays,
+      source: histAssets?.oil?.source || 'Yahoo Finance v8 (CL=F)',
     },
     {
       key: 'dxy',
       label: 'US Dollar Index',
       ticker: dxyFuture.symbol,
       displayValue: dxyFuture.price.toFixed(2),
-      displayDelta: `${dxyFuture.changePct >= 0 ? '+' : ''}${dxyFuture.changePct.toFixed(2)}%`,
+      displayDelta:
+        !hasHistoricalData && !dxyPt
+          ? '—'
+          : `${dxyDelta >= 0 ? '+' : ''}${dxyDelta.toFixed(2)}%`,
       rawValue: dxyFuture.price,
-      rawDelta: dxyFuture.changePct,
+      rawDelta: dxyDelta,
       direction: dxyDir,
       levelTag: dxyLevelTag,
       levelScore: dxyLevelScore,
+      anchorDate: dxyPt?.anchorDate,
+      priorDisplayValue: dxyPt ? formatPriorAssetValue('dxy', dxyPt.priorValue) : undefined,
+      tradingDays: dxyPt?.tradingDays,
+      source: histAssets?.dxy?.source || 'Yahoo Finance v8 (DX-Y.NYB)',
     },
     {
       key: 'sp500',
       label: 'S&P 500 Futures',
       ticker: spFuture.symbol,
       displayValue: spFuture.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-      displayDelta: `${spFuture.changePct >= 0 ? '+' : ''}${spFuture.changePct.toFixed(2)}%`,
+      displayDelta:
+        !hasHistoricalData && !spPt
+          ? '—'
+          : `${spDelta >= 0 ? '+' : ''}${spDelta.toFixed(2)}%`,
       rawValue: spFuture.price,
-      rawDelta: spFuture.changePct,
+      rawDelta: spDelta,
       direction: spDir,
       levelTag: spLevelTag,
       levelScore: spLevelScore,
+      anchorDate: spPt?.anchorDate,
+      priorDisplayValue: spPt ? formatPriorAssetValue('sp500', spPt.priorValue) : undefined,
+      tradingDays: spPt?.tradingDays,
+      source: histAssets?.sp500?.source || 'Yahoo Finance v8 (ES=F)',
     },
   ];
 
@@ -539,7 +750,7 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
     sp500: signals[4],
   };
 
-  // Structural-level alignment weights per regime (captures macro backdrop alongside 1D session tape)
+  // Structural-level alignment weights per regime (captures macro backdrop alongside horizon momentum)
   const structuralExpectation: Record<MacroRegimeId, Partial<Record<RegimeAssetKey, number>>> = {
     goldilocks: { ust10y: -1, oil: -1, dxy: -1, gold: 1 },
     reflation: { ust10y: 1, oil: 1, dxy: -1 },
@@ -580,7 +791,7 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
       const exp = regime.signature[k].direction;
       maxPossible += w * 1.35;
 
-      // 1D Momentum alignment (0 to 1.0 * w)
+      // Horizon Momentum alignment (0 to 1.0 * w)
       let momPoints = 0;
       if (exp === 'MIXED') {
         momPoints = 0.55 * w;
@@ -593,7 +804,6 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
         assetAlignment[k] = 'aligned';
         alignedCount += 1;
       } else if (live.direction === 'FLAT') {
-        // When 1D move is flat, check structural level
         const structExp = structuralExpectation[regime.id][k];
         if (structExp !== undefined && live.levelScore === structExp) {
           momPoints = 0.78 * w;
@@ -604,7 +814,6 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
           assetAlignment[k] = 'partial';
         }
       } else {
-        // Opposite 1D move — check if structural level strongly supports regime (e.g. Oil at $81 even on a -0.8% pullback)
         const structExp = structuralExpectation[regime.id][k];
         if (structExp !== undefined && live.levelScore === structExp) {
           momPoints = 0.35 * w;
@@ -635,35 +844,35 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
     let synergyRule: string | null = null;
     if (regime.id === 'growth_scare' && ustDir === 'DOWN' && spDir === 'DOWN' && oilDir === 'DOWN') {
       synergyBonus = 0.95;
-      synergyRule = 'UST ↓ + S&P ↓ + Oil ↓ flight-to-safety triad (+0.95)';
+      synergyRule = `UST ↓ + S&P ↓ + Oil ↓ (${horizon}) flight-to-safety triad (+0.95)`;
     }
     if (regime.id === 'stagflation' && oilLevelScore === 1 && ustLevelScore === 1 && spDir === 'DOWN') {
       synergyBonus = 0.65;
-      synergyRule = 'Elevated Oil + Elevated UST + S&P ↓ supply-shock squeeze (+0.65)';
+      synergyRule = `Elevated Oil + Elevated UST + S&P ↓ (${horizon}) supply-shock squeeze (+0.65)`;
     }
     if (regime.id === 'overheating' && ustDir === 'UP' && dxyDir === 'UP' && spDir === 'DOWN') {
       synergyBonus = 0.85;
-      synergyRule = 'UST ↑ + DXY ↑ + S&P ↓ hawkish tightening squeeze (+0.85)';
+      synergyRule = `UST ↑ + DXY ↑ + S&P ↓ (${horizon}) hawkish tightening squeeze (+0.85)`;
     }
     if (regime.id === 'goldilocks' && spDir === 'UP' && ustDir !== 'UP' && oilDir !== 'UP') {
       synergyBonus = 0.85;
-      synergyRule = 'S&P ↑ with contained UST & Oil disinflationary rally (+0.85)';
+      synergyRule = `S&P ↑ with contained UST & Oil (${horizon}) disinflationary rally (+0.85)`;
     }
     if (regime.id === 'reflation' && spDir === 'UP' && ustDir === 'UP' && oilDir === 'UP') {
       synergyBonus = 0.85;
-      synergyRule = 'S&P ↑ + UST ↑ + Oil ↑ pro-cyclical boom triad (+0.85)';
+      synergyRule = `S&P ↑ + UST ↑ + Oil ↑ (${horizon}) pro-cyclical boom triad (+0.85)`;
     }
     if (regime.id === 'liquidity_crunch' && dxyDir === 'UP' && spDir === 'DOWN' && goldDir === 'DOWN' && oilDir === 'DOWN') {
       synergyBonus = 1.05;
-      synergyRule = 'DXY ↑ while S&P, Gold & Oil all sell off (margin liquidation +1.05)';
+      synergyRule = `DXY ↑ while S&P, Gold & Oil drop (${horizon}) margin liquidation (+1.05)`;
     }
     if (regime.id === 'policy_pivot' && ustDir === 'DOWN' && dxyDir === 'DOWN' && spDir === 'UP') {
       synergyBonus = 0.9;
-      synergyRule = 'UST ↓ + DXY ↓ + S&P ↑ liquidity easing triad (+0.90)';
+      synergyRule = `UST ↓ + DXY ↓ + S&P ↑ (${horizon}) liquidity easing triad (+0.90)`;
     }
     if (regime.id === 'fiscal_dominance' && ustLevelScore === 1 && goldLevelScore === 1 && twoTenSpreadBps >= 20 && dxyDir !== 'UP') {
       synergyBonus = 0.7;
-      synergyRule = 'High UST + Steep 2s10s + Structural Gold Bid + Soft DXY (+0.70)';
+      synergyRule = `High UST + Steep 2s10s + Structural Gold Bid + Soft DXY (${horizon}) (+0.70)`;
     }
 
     const score = momentumPoints + structuralPoints + synergyBonus;
@@ -697,14 +906,25 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
         ? 'Moderate Alignment'
         : 'Transitional / Mixed';
 
-  // Generate concrete transition trigger between primary and secondary
+  const anchorSample = spPt?.anchorDate || ustPt?.anchorDate || oilPt?.anchorDate || '';
+  const anchorDateSummary = anchorSample
+    ? `vs ${anchorSample} close`
+    : horizon === '1D'
+      ? 'vs prior session close'
+      : 'Historical lookback pending refresh';
+
   const divergingSignals = signals.filter((s) => primary.assetAlignment[s.key] === 'diverging');
-  const transitionWatch =
-    divergingSignals.length > 0
-      ? `${divergingSignals.map((s) => `${s.label} (${s.displayDelta})`).join(' & ')} currently diverge from textbook ${primary.regime.shortName}; watch if this widens into ${secondary.regime.shortName}.`
-      : `Core 5-asset tape confirms ${primary.regime.shortName}; monitor ${secondary.regime.shortName} transition risk if 10Y UST (${signalMap.ust10y.displayValue}) or Oil (${signalMap.oil.displayValue}) reverses direction.`;
+  const transitionWatch = !hasHistoricalData
+    ? `Historical ${horizon} closes are not yet embedded in this snapshot; refresh live market data to score the ${cfg.label} window.`
+    : divergingSignals.length > 0
+      ? `Over ${horizon}, ${divergingSignals.map((s) => `${s.label} (${s.displayDelta})`).join(' & ')} diverge from textbook ${primary.regime.shortName}; watch if this widens into ${secondary.regime.shortName}.`
+      : `Core 5-asset ${horizon} move confirms ${primary.regime.shortName}; monitor ${secondary.regime.shortName} transition risk if 10Y UST (${signalMap.ust10y.displayValue}) or Oil (${signalMap.oil.displayValue}) reverses direction.`;
 
   return {
+    horizon,
+    horizonLabel: cfg.label,
+    hasHistoricalData,
+    anchorDateSummary,
     primary,
     secondary,
     ranked: scored,
@@ -715,3 +935,170 @@ export function assessLiveMacroRegime(data: DailyMacroSnapshot): LiveMacroRegime
     transitionWatch,
   };
 }
+
+export function assessMultiHorizonMacroRegime(data: DailyMacroSnapshot): MultiHorizonRegimeAssessment {
+  const byHorizon: Record<RegimeHorizon, LiveMacroRegimeAssessment> = {
+    '1D': assessLiveMacroRegime(data, '1D'),
+    '5D': assessLiveMacroRegime(data, '5D'),
+    '1M': assessLiveMacroRegime(data, '1M'),
+    '3M': assessLiveMacroRegime(data, '3M'),
+  };
+
+  const hasMultiHorizonData = byHorizon['5D'].hasHistoricalData && byHorizon['1M'].hasHistoricalData && byHorizon['3M'].hasHistoricalData;
+
+  const trajectory: RegimeTrajectoryStep[] = TRAJECTORY_ORDER.map((h, idx) => {
+    const curr = byHorizon[h];
+    const prev = idx > 0 ? byHorizon[TRAJECTORY_ORDER[idx - 1]] : null;
+    const changedFromPrior =
+      Boolean(prev && prev.hasHistoricalData && curr.hasHistoricalData && prev.primary.regime.id !== curr.primary.regime.id);
+    const anchorDate =
+      curr.signalMap.sp500.anchorDate ||
+      curr.signalMap.ust10y.anchorDate ||
+      curr.signalMap.oil.anchorDate ||
+      (h === '1D' ? 'Prior Close' : 'Pending');
+
+    return {
+      horizon: h,
+      horizonLabel: REGIME_HORIZON_CONFIG[h].label,
+      regime: curr.primary.regime,
+      matchPct: curr.primary.matchPct,
+      alignedCount: curr.primary.alignedCount,
+      runnerUpShortName: curr.secondary.regime.shortName,
+      runnerUpMatchPct: curr.secondary.matchPct,
+      changedFromPrior,
+      priorRegimeShortName: prev ? prev.primary.regime.shortName : null,
+      hasData: curr.hasHistoricalData,
+      anchorDate,
+    };
+  });
+
+  // Compute plain-English shift summary comparing 3M -> 1M -> 5D -> 1D
+  let shiftSummary: RegimeShiftSummary;
+  if (!hasMultiHorizonData) {
+    shiftSummary = {
+      status: '1D Snapshot Only',
+      tone: 'slate',
+      headline: `1D Active: ${byHorizon['1D'].primary.regime.shortName} (${byHorizon['1D'].primary.matchPct}% Fit) · Multi-horizon history pending refresh`,
+      detail: 'Run a live market data refresh to populate verified 5D, 1M, and 3M historical closes for cross-horizon regime comparison.',
+    };
+  } else {
+    const r3m = byHorizon['3M'].primary.regime;
+    const r1m = byHorizon['1M'].primary.regime;
+    const r5d = byHorizon['5D'].primary.regime;
+    const r1d = byHorizon['1D'].primary.regime;
+
+    // Identify biggest asset direction reversals between 3M/1M and 1D/5D
+    const flips: string[] = [];
+    const assetOrder: RegimeAssetKey[] = ['ust10y', 'sp500', 'oil', 'dxy', 'gold'];
+    for (const k of assetOrder) {
+      const d3m = byHorizon['3M'].signalMap[k];
+      const d1d = byHorizon['1D'].signalMap[k];
+      if (d3m.direction !== 'FLAT' && d1d.direction !== 'FLAT' && d3m.direction !== d1d.direction) {
+        flips.push(`${d1d.label} (3M ${d3m.displayDelta} vs 1D ${d1d.displayDelta})`);
+      }
+    }
+    const driverNote =
+      flips.length > 0
+        ? `Key divergence: ${flips.slice(0, 2).join('; ')}.`
+        : `All core assets remain broadly aligned across 3M (${r3m.shortName}) and 1D (${r1d.shortName}).`;
+
+    if (r3m.id === r1m.id && r1m.id === r5d.id && r5d.id === r1d.id) {
+      shiftSummary = {
+        status: 'Entrenched Regime',
+        tone: 'emerald',
+        headline: `${r1d.shortName} persists across every horizon (3M → 1M → 5D → 1D)`,
+        detail: `No regime break detected from 3-month structural trend into today's 1D tape (${byHorizon['3M'].primary.matchPct}% 3M fit vs ${byHorizon['1D'].primary.matchPct}% 1D fit). ${driverNote}`,
+      };
+    } else if (r3m.id === r1m.id && r5d.id === r1d.id && r1m.id !== r5d.id) {
+      shiftSummary = {
+        status: 'Regime Inflection',
+        tone: 'amber',
+        headline: `Shifted from ${r3m.shortName} (3M/1M) into ${r1d.shortName} (5D/1D)`,
+        detail: `Multi-day 5D and 1D price action have both rotated out of the 1M–3M backdrop, signaling an emerging regime inflection rather than a single-session anomaly. ${driverNote}`,
+      };
+    } else if (r3m.id === r1m.id && r1m.id === r5d.id && r1d.id !== r5d.id) {
+      shiftSummary = {
+        status: 'Tactical Counter-Trend',
+        tone: 'sky',
+        headline: `1D ${r1d.shortName} diverges from entrenched 5D–3M ${r3m.shortName}`,
+        detail: `Today's 1-day move breaks from the 5D, 1M, and 3M regime (${r3m.shortName}); watch whether 5D momentum confirms before treating as a structural shift. ${driverNote}`,
+      };
+    } else if (r1m.id === r5d.id && r5d.id === r1d.id && r3m.id !== r1m.id) {
+      shiftSummary = {
+        status: 'Regime Inflection',
+        tone: 'amber',
+        headline: `Confirmed transition from 3M ${r3m.shortName} to ${r1d.shortName} (1M–1D)`,
+        detail: `The regime shift has now persisted across 1M, 5D, and 1D windows, establishing ${r1d.shortName} as the active medium-term backdrop. ${driverNote}`,
+      };
+    } else {
+      shiftSummary = {
+        status: 'Short-Term Rotation',
+        tone: 'rose',
+        headline: `Active rotation across horizons: 3M ${r3m.shortName} → 1M ${r1m.shortName} → 5D ${r5d.shortName} → 1D ${r1d.shortName}`,
+        detail: `Cross-asset leadership is actively churning between lookback windows, indicating a transitional macro tape with elevated inflection risk. ${driverNote}`,
+      };
+    }
+  }
+
+  const orderedAssetKeys: RegimeAssetKey[] = ['ust10y', 'sp500', 'oil', 'dxy', 'gold'];
+  const assetMatrixRows: AssetMultiHorizonRow[] = orderedAssetKeys.map((k) => {
+    const sig1D = byHorizon['1D'].signalMap[k];
+    const unit: 'bps' | '%' = k === 'ust10y' ? 'bps' : '%';
+    return {
+      key: k,
+      label: sig1D.label,
+      ticker: sig1D.ticker,
+      spotDisplay: sig1D.displayValue,
+      unit,
+      source: sig1D.source || 'Live Feed',
+      byHorizon: {
+        '1D': {
+          hasData: true,
+          displayDelta: byHorizon['1D'].signalMap[k].displayDelta,
+          rawDelta: byHorizon['1D'].signalMap[k].rawDelta,
+          direction: byHorizon['1D'].signalMap[k].direction,
+          anchorDate: byHorizon['1D'].signalMap[k].anchorDate || 'Prior Close',
+          priorDisplay: byHorizon['1D'].signalMap[k].priorDisplayValue || '—',
+        },
+        '5D': {
+          hasData: byHorizon['5D'].hasHistoricalData && Boolean(byHorizon['5D'].signalMap[k].anchorDate),
+          displayDelta: byHorizon['5D'].signalMap[k].displayDelta,
+          rawDelta: byHorizon['5D'].signalMap[k].rawDelta,
+          direction: byHorizon['5D'].signalMap[k].direction,
+          anchorDate: byHorizon['5D'].signalMap[k].anchorDate || 'Pending',
+          priorDisplay: byHorizon['5D'].signalMap[k].priorDisplayValue || '—',
+        },
+        '1M': {
+          hasData: byHorizon['1M'].hasHistoricalData && Boolean(byHorizon['1M'].signalMap[k].anchorDate),
+          displayDelta: byHorizon['1M'].signalMap[k].displayDelta,
+          rawDelta: byHorizon['1M'].signalMap[k].rawDelta,
+          direction: byHorizon['1M'].signalMap[k].direction,
+          anchorDate: byHorizon['1M'].signalMap[k].anchorDate || 'Pending',
+          priorDisplay: byHorizon['1M'].signalMap[k].priorDisplayValue || '—',
+        },
+        '3M': {
+          hasData: byHorizon['3M'].hasHistoricalData && Boolean(byHorizon['3M'].signalMap[k].anchorDate),
+          displayDelta: byHorizon['3M'].signalMap[k].displayDelta,
+          rawDelta: byHorizon['3M'].signalMap[k].rawDelta,
+          direction: byHorizon['3M'].signalMap[k].direction,
+          anchorDate: byHorizon['3M'].signalMap[k].anchorDate || 'Pending',
+          priorDisplay: byHorizon['3M'].signalMap[k].priorDisplayValue || '—',
+        },
+      },
+    };
+  });
+
+  return {
+    hasMultiHorizonData,
+    historyAsOfSGT: data.globalMacro.regimeHistory?.asOfSGT || data.metadata.lastUpdatedSGT,
+    historySources:
+      data.globalMacro.regimeHistory?.sources ||
+      data.dataProvenance?.macroRegime?.source ||
+      'US Treasury Par Curve CSV + Yahoo Finance v8 (6M Daily)',
+    byHorizon,
+    trajectory,
+    shiftSummary,
+    assetMatrixRows,
+  };
+}
+

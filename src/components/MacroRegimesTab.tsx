@@ -1,18 +1,36 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Compass, ArrowUpRight, ArrowDownRight, Minus, AlertTriangle, TrendingUp, ShieldAlert, Scale } from 'lucide-react';
-import { DailyMacroSnapshot } from '../types/market';
 import {
-  assessLiveMacroRegime,
+  ArrowLeft,
+  Compass,
+  ArrowUpRight,
+  ArrowDownRight,
+  Minus,
+  AlertTriangle,
+  TrendingUp,
+  ShieldAlert,
+  Scale,
+  ChevronRight,
+  History,
+} from 'lucide-react';
+import { DailyMacroSnapshot, RegimeHorizon } from '../types/market';
+import {
+  assessMultiHorizonMacroRegime,
   REGIME_ASSET_WEIGHTS,
+  REGIME_HORIZONS,
+  REGIME_HORIZON_CONFIG,
   MacroRegimeDefinition,
   MacroRegimeId,
   RegimeAssetKey,
   ExpectedSignal,
+  AssetDirection,
+  RegimeShiftSummary,
 } from '../utils/macroRegimeEngine';
 import { SourceStamp } from './SourceStamp';
 
 interface MacroRegimesTabProps {
   data: DailyMacroSnapshot;
+  selectedHorizon?: RegimeHorizon;
+  onHorizonChange?: (horizon: RegimeHorizon) => void;
   onBackToGlobal: () => void;
 }
 
@@ -25,6 +43,14 @@ const TONE_TEXT: Record<MacroRegimeDefinition['tone'], string> = {
   rose: 'text-rose-400',
   violet: 'text-violet-400',
   cyan: 'text-cyan-400',
+};
+
+const SHIFT_TONE_TEXT: Record<RegimeShiftSummary['tone'], string> = {
+  emerald: 'text-emerald-400',
+  amber: 'text-amber-300',
+  sky: 'text-sky-300',
+  rose: 'text-rose-400',
+  slate: 'text-slate-400',
 };
 
 function ExpectedSignalCell({ signal }: { signal: ExpectedSignal }) {
@@ -52,6 +78,12 @@ function ExpectedSignalCell({ signal }: { signal: ExpectedSignal }) {
   );
 }
 
+function DirectionArrow({ dir }: { dir: AssetDirection }) {
+  if (dir === 'UP') return <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />;
+  if (dir === 'DOWN') return <ArrowDownRight className="w-3.5 h-3.5 text-rose-400 shrink-0" />;
+  return <Minus className="w-3.5 h-3.5 text-slate-400 shrink-0" />;
+}
+
 const ASSET_COLUMNS: Array<{ key: RegimeAssetKey; label: string }> = [
   { key: 'ust10y', label: '10Y UST' },
   { key: 'gold', label: 'Gold' },
@@ -62,11 +94,31 @@ const ASSET_COLUMNS: Array<{ key: RegimeAssetKey; label: string }> = [
 
 export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
   data,
+  selectedHorizon,
+  onHorizonChange,
   onBackToGlobal,
 }) => {
-  const assessment = assessLiveMacroRegime(data);
-  const { primary, secondary, ranked, signals, signalMap, convictionLabel, transitionWatch, twoTenSpreadBps } =
-    assessment;
+  const [localHorizon, setLocalHorizon] = useState<RegimeHorizon>('1D');
+  const activeHorizon = selectedHorizon ?? localHorizon;
+  const setHorizon = (h: RegimeHorizon) => {
+    setLocalHorizon(h);
+    onHorizonChange?.(h);
+  };
+
+  const multi = assessMultiHorizonMacroRegime(data);
+  const assessment = multi.byHorizon[activeHorizon];
+  const {
+    primary,
+    secondary,
+    ranked,
+    signals,
+    signalMap,
+    convictionLabel,
+    transitionWatch,
+    twoTenSpreadBps,
+    hasHistoricalData,
+    anchorDateSummary,
+  } = assessment;
 
   const [filter, setFilter] = useState<RegimeFilter>('all');
   const [focusedRegimeId, setFocusedRegimeId] = useState<MacroRegimeId | null>(null);
@@ -82,7 +134,6 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
     }, 40);
   };
 
-  // Display cards in canonical 01-08 order when viewing 'all', or ranked order when viewing 'top'
   const orderedForGrid =
     filter === 'top'
       ? ranked.slice(0, 3)
@@ -95,40 +146,76 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* 1. Header & Live 5-Asset Diagnostic Banner */}
+      {/* 1. Header & Live 5-Asset Diagnostic Banner with 1D/5D/1M/3M Horizon Switcher */}
       <section className="bg-[#131b27] border border-slate-700/80 rounded-xs overflow-hidden">
-        <div className="px-4 py-3.5 border-b border-slate-700/80 bg-[#152030] flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
+        <div className="px-4 py-3.5 border-b border-slate-700/80 bg-[#152030] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 text-xs font-mono text-slate-400">
               <span className="inline-flex items-center gap-1.5 text-sky-300 font-semibold">
                 <Compass className="w-4 h-4 shrink-0" />
                 Institutional Cross-Asset Macro Regimes Playbook
               </span>
               <span aria-hidden="true">·</span>
-              <span>8 Regimes Mapped Across 10Y UST, Gold, Oil, DXY & S&P 500</span>
+              <span className="text-slate-200 font-semibold">{activeHorizon} Lookback ({assessment.horizonLabel})</span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">{anchorDateSummary}</span>
             </div>
             <h1 className="mt-1 text-lg sm:text-xl font-bold text-slate-100 tracking-tight">
-              Current Live Regime:{' '}
+              {activeHorizon} Active Regime:{' '}
               <span className={TONE_TEXT[primary.regime.tone]}>
                 {primary.regime.number}. {primary.regime.name}
               </span>
             </h1>
-            <p className="mt-0.5 text-xs text-slate-400 font-mono">
-              {primary.regime.quadrant} · {primary.matchPct}% Fit ({primary.alignedCount}/5 Signals Aligned · {convictionLabel}) · Runner-Up: {secondary.regime.shortName} ({secondary.matchPct}%) · 2s10s Slope: {twoTenSpreadBps >= 0 ? `+${twoTenSpreadBps.toFixed(0)}` : twoTenSpreadBps.toFixed(0)} bps
+            <p className="mt-0.5 text-xs text-slate-400 font-mono tabular-nums">
+              {primary.regime.quadrant} · {primary.matchPct}% Fit ({primary.alignedCount}/5 Signals · {convictionLabel}) · Runner-Up: {secondary.regime.shortName} ({secondary.matchPct}%) · 2s10s Slope: {twoTenSpreadBps >= 0 ? `+${twoTenSpreadBps.toFixed(0)}` : twoTenSpreadBps.toFixed(0)} bps
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onBackToGlobal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold font-mono text-slate-200 bg-[#1c293d] hover:bg-[#24344d] border border-slate-600/80 rounded-xs transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start md:self-center"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-            <span>Back to Global Macro</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div
+              role="group"
+              aria-label="Macro regime lookback horizon"
+              className="inline-flex items-center gap-0.5 p-0.5 bg-[#0e141d] border border-slate-700/80 rounded-xs"
+            >
+              {REGIME_HORIZONS.map((h) => {
+                const isSelected = activeHorizon === h;
+                return (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => setHorizon(h)}
+                    aria-pressed={isSelected}
+                    className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-xs transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sky-400 ${
+                      isSelected
+                        ? 'bg-blue-600/35 text-sky-200 border border-blue-500/60'
+                        : 'text-slate-400 hover:text-slate-100 border border-transparent'
+                    }`}
+                  >
+                    {h}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={onBackToGlobal}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold font-mono text-slate-200 bg-[#1c293d] hover:bg-[#24344d] border border-slate-600/80 rounded-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+              <span>Back to Global Macro</span>
+            </button>
+          </div>
         </div>
 
-        {/* Live 5-Asset Reference Strip */}
+        {/* Missing history alert if older snapshot */}
+        {!hasHistoricalData && (
+          <div className="px-4 py-2 bg-amber-950/25 border-b border-slate-800 text-xs font-mono text-amber-200">
+            Historical {activeHorizon} closes are pending next live market refresh. Switch to 1D for today&apos;s verified session scoring.
+          </div>
+        )}
+
+        {/* Active-Horizon 5-Asset Reference Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 border-b border-slate-800">
           {signals.map((sig) => (
             <div key={sig.key} className="px-4 py-2.5">
@@ -139,7 +226,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
               <div className="mt-1 flex items-baseline justify-between font-mono">
                 <span className="text-sm font-bold text-slate-100 tabular-nums">{sig.displayValue}</span>
                 <span
-                  className={`text-xs font-semibold tabular-nums ${
+                  className={`inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums ${
                     sig.direction === 'UP'
                       ? 'text-emerald-400'
                       : sig.direction === 'DOWN'
@@ -147,38 +234,214 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                         : 'text-slate-400'
                   }`}
                 >
+                  <DirectionArrow dir={sig.direction} />
                   {sig.displayDelta}
                 </span>
               </div>
-              <div className="mt-0.5 text-[10px] font-mono text-slate-400">{sig.levelTag}</div>
+              <div className="mt-0.5 text-[10px] font-mono text-slate-400 flex items-center justify-between gap-2">
+                <span className="truncate">{sig.levelTag}</span>
+                {sig.priorDisplayValue && (
+                  <span className="text-slate-500 tabular-nums shrink-0">
+                    {activeHorizon}: {sig.priorDisplayValue}
+                  </span>
+                )}
+              </div>
             </div>
           ))}
         </div>
 
         <div className="px-4 py-2.5 bg-[#111824]/80 text-xs text-slate-300 flex flex-col gap-1.5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="font-mono font-semibold text-amber-300 mr-2">Live Transition Watch:</span>
-              <span>{transitionWatch}</span>
-            </div>
+          <div>
+            <span className="font-mono font-semibold text-amber-300 mr-2">
+              {activeHorizon} Transition Watch:
+            </span>
+            <span>{transitionWatch}</span>
           </div>
           <SourceStamp
             entry={data.dataProvenance?.macroRegime}
-            source="Live 5-Asset Vector (US Treasury CSV + CNBC US10Y; Yahoo Finance v8 Gold, WTI, DXY, S&P 500)"
-            asOf={data.metadata.lastUpdatedSGT}
+            source={multi.historySources}
+            asOf={multi.historyAsOfSGT}
           />
         </div>
       </section>
 
-      {/* 2. Side-by-Side 8-Regime Cross-Asset Signature Matrix */}
+      {/* 2. Multi-Horizon Regime Evolution (3M → 1M → 5D → 1D) & 5-Asset Delta Matrix */}
+      <section className="bg-[#131b27] border border-slate-700/80 rounded-xs overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-700/80 bg-[#152030] flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
+              <History className="w-4 h-4 text-sky-400 shrink-0" />
+              <span>Multi-Horizon Regime Evolution (3M → 1M → 5D → 1D)</span>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Compare how the active macro regime and each of the 5 cross-asset inputs have shifted across 3-month, 1-month, 5-day, and 1-day trading windows.
+            </p>
+          </div>
+          <div className="text-[11px] font-mono text-slate-300 whitespace-nowrap shrink-0">
+            <span className={`font-semibold ${SHIFT_TONE_TEXT[multi.shiftSummary.tone]}`}>
+              {multi.shiftSummary.status}
+            </span>
+          </div>
+        </div>
+
+        {/* 4-Step Interactive Regime Trajectory Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-800 border-b border-slate-800 bg-[#101722]">
+          {multi.trajectory.map((step, idx) => {
+            const isSelected = activeHorizon === step.horizon;
+            return (
+              <button
+                key={step.horizon}
+                type="button"
+                onClick={() => setHorizon(step.horizon)}
+                className={`relative text-left px-4 py-3 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-sky-400 ${
+                  isSelected ? 'bg-blue-950/40' : 'hover:bg-[#172131]/80'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-[2px] ${
+                    isSelected ? 'bg-sky-400' : 'bg-transparent'
+                  }`}
+                />
+                <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                  <div className="flex items-center gap-1.5">
+                    <span className={isSelected ? 'text-sky-300 font-bold' : 'text-slate-200 font-semibold'}>
+                      {step.horizon}
+                    </span>
+                    <span className="text-slate-600" aria-hidden="true">·</span>
+                    <span className="text-slate-400">{step.horizonLabel}</span>
+                  </div>
+                  {idx > 0 && step.hasData && (
+                    <span
+                      className={`text-[10px] font-semibold ${
+                        step.changedFromPrior ? 'text-amber-300' : 'text-slate-500'
+                      }`}
+                    >
+                      {step.changedFromPrior ? 'Shifted' : 'Held'}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-1.5 flex items-baseline justify-between gap-2 font-mono">
+                  <span className={`text-sm font-bold ${step.hasData ? TONE_TEXT[step.regime.tone] : 'text-slate-500'}`}>
+                    {step.hasData ? `${step.regime.number}. ${step.regime.shortName}` : 'Pending Refresh'}
+                  </span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className="text-xs font-bold text-slate-100 tabular-nums">
+                      {step.hasData ? `${step.matchPct}% Fit` : '—'}
+                    </span>
+                    {idx < multi.trajectory.length - 1 && (
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-600 hidden lg:inline-block" aria-hidden="true" />
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-1 flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400 tabular-nums">
+                  <span>Anchor: {step.anchorDate}</span>
+                  {step.hasData && (
+                    <span className="truncate">2nd: {step.runnerUpShortName} ({step.runnerUpMatchPct}%)</span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Plain-English Regime Rotation Diagnosis */}
+        <div className="px-4 py-2.5 border-b border-slate-800 bg-[#111824]/70 text-xs">
+          <div className="font-mono text-slate-200 font-semibold">
+            {multi.shiftSummary.headline}
+          </div>
+          <p className="mt-0.5 text-slate-400 leading-relaxed">
+            {multi.shiftSummary.detail}
+          </p>
+        </div>
+
+        {/* 5-Asset Multi-Horizon Delta Table (1D, 5D, 1M, 3M) */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-slate-700/80 bg-[#101722] text-[11px] font-mono text-slate-400">
+                <th className="py-2.5 px-4 font-semibold">Macro Input</th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">Live Spot</th>
+                {REGIME_HORIZONS.map((h) => {
+                  const isSelected = activeHorizon === h;
+                  return (
+                    <th key={h} className="py-2 px-3 font-semibold text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => setHorizon(h)}
+                        className={`inline-flex items-center justify-end gap-1 px-1.5 py-0.5 rounded-xs cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'text-sky-300 bg-blue-950/60 underline underline-offset-4'
+                            : 'text-slate-400 hover:text-slate-100'
+                        }`}
+                      >
+                        <span>{h} Change</span>
+                      </button>
+                    </th>
+                  );
+                })}
+                <th className="py-2.5 px-4 font-semibold whitespace-nowrap">Verified Source</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/80 text-xs">
+              {multi.assetMatrixRows.map((row) => (
+                <tr key={row.key} className="hover:bg-[#192436]/55">
+                  <td className="py-2.5 px-4 whitespace-nowrap">
+                    <div className="font-semibold text-slate-200">{row.label}</div>
+                    <div className="text-[10px] font-mono text-slate-500">{row.ticker}</div>
+                  </td>
+                  <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-100 tabular-nums whitespace-nowrap">
+                    {row.spotDisplay}
+                  </td>
+                  {REGIME_HORIZONS.map((h) => {
+                    const cell = row.byHorizon[h];
+                    const isSelected = activeHorizon === h;
+                    const colorCls = !cell.hasData
+                      ? 'text-slate-500'
+                      : cell.direction === 'UP'
+                        ? 'text-emerald-400'
+                        : cell.direction === 'DOWN'
+                          ? 'text-rose-400'
+                          : 'text-slate-300';
+
+                    return (
+                      <td
+                        key={h}
+                        className={`py-2.5 px-3 text-right font-mono whitespace-nowrap ${
+                          isSelected ? 'bg-blue-950/25' : ''
+                        }`}
+                      >
+                        <div className={`inline-flex items-center justify-end gap-0.5 font-semibold tabular-nums ${colorCls}`}>
+                          {cell.hasData && <DirectionArrow dir={cell.direction} />}
+                          <span>{cell.hasData ? cell.displayDelta : '—'}</span>
+                        </div>
+                        <div className="text-[10px] text-slate-500 tabular-nums">
+                          {cell.hasData ? `${cell.priorDisplay} · ${cell.anchorDate}` : 'Pending'}
+                        </div>
+                      </td>
+                    );
+                  })}
+                  <td className="py-2.5 px-4 font-mono text-[11px] text-slate-400 whitespace-nowrap">
+                    {row.source}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 3. Side-by-Side 8-Regime Cross-Asset Signature Matrix */}
       <section className="bg-[#131b27] border border-slate-700/80 rounded-xs overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-bold text-slate-100 tracking-wide">
-              8-Regime Cross-Asset Fingerprint Matrix
+              8-Regime Cross-Asset Fingerprint Matrix ({activeHorizon} Ranking)
             </h2>
             <p className="text-xs text-slate-400">
-              Ranked by live alignment with today&apos;s 5-asset tape. Click any regime row to inspect its playbook and warning triggers below.
+              Ranked by alignment with the {activeHorizon} ({assessment.horizonLabel}) 5-asset move. Click any regime row to inspect its playbook below.
             </p>
           </div>
           <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap">
@@ -197,7 +460,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                     {col.label}
                   </th>
                 ))}
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">Live Fit</th>
+                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">{activeHorizon} Fit</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/80 text-xs">
@@ -224,7 +487,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                         </span>
                         {isPrimary && (
                           <span className="text-[10px] font-mono font-bold text-sky-300 uppercase">
-                            · Current Primary
+                            · {activeHorizon} Primary
                           </span>
                         )}
                         {isSecondary && (
@@ -272,16 +535,16 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
         </div>
       </section>
 
-      {/* 3. How Regime Weighting & Fit % Are Derived */}
+      {/* 4. How Regime Weighting & Fit % Are Derived */}
       <section className="bg-[#131b27] border border-slate-700/80 rounded-xs overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-700/80 bg-[#152030] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
               <Scale className="w-4 h-4 text-sky-400 shrink-0" />
-              <span>How Regime Weighting &amp; Fit % Are Derived</span>
+              <span>How Multi-Horizon Regime Weighting &amp; Fit % Are Derived</span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Deterministic 3-layer scoring model combining weighted 1D cross-asset momentum, structural macro levels, and multi-asset co-movement synergies.
+              Deterministic 3-layer scoring model applying volatility-scaled directional deadbands across 1D, 5D, 1M, and 3M horizons, structural macro levels, and cross-asset synergies.
             </p>
           </div>
           <span className="text-[11px] font-mono text-sky-300 tabular-nums whitespace-nowrap shrink-0">
@@ -293,13 +556,13 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-slate-800 border-b border-slate-800">
           <div className="p-4 space-y-2">
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="font-bold text-sky-300">01. 1D Momentum Layer</span>
+              <span className="font-bold text-sky-300">01. {activeHorizon} Momentum Layer</span>
               <span className="text-slate-400 tabular-nums">Up to +1.00 × weight</span>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
               Each of the 5 assets is classified as <span className="text-emerald-400 font-mono">UP</span>,{' '}
               <span className="text-slate-200 font-mono">FLAT</span>, or{' '}
-              <span className="text-rose-400 font-mono">DOWN</span> using a noise deadband so minor intraday ticks do not flip regimes.
+              <span className="text-rose-400 font-mono">DOWN</span> using horizon-calibrated deadbands (scaling by ~√T across 1D, 5D, 1M, and 3M) so normal noise does not flip regimes.
             </p>
             <ul className="space-y-1 text-[11px] font-mono text-slate-400 pt-1">
               <li className="flex justify-between gap-2">
@@ -315,11 +578,11 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                 <span className="text-amber-300 tabular-nums">+0.55 × w</span>
               </li>
               <li className="flex justify-between gap-2">
-                <span>Opposite 1D move, level confirms</span>
+                <span>Opposite move, level confirms</span>
                 <span className="text-amber-300 tabular-nums">+0.35 × w</span>
               </li>
               <li className="flex justify-between gap-2">
-                <span>Opposite 1D move &amp; level off</span>
+                <span>Opposite move &amp; level off</span>
                 <span className="text-rose-400 tabular-nums">-0.25 × w</span>
               </li>
             </ul>
@@ -331,7 +594,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
               <span className="text-slate-400 tabular-nums">-0.10 to +0.35 × weight</span>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Anchors the regime to absolute macro conditions so one quiet session does not misclassify high-yield or high-oil backdrops.
+              Anchors the regime to absolute macro conditions so one quiet session or counter-trend bounce does not misclassify high-yield or high-oil backdrops.
             </p>
             <ul className="space-y-1 text-[11px] font-mono text-slate-400 pt-1">
               <li className="flex justify-between gap-2">
@@ -348,7 +611,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
               </li>
             </ul>
             <p className="text-[11px] text-slate-400 leading-relaxed pt-1">
-              Example: WTI Oil at $81 on a -0.8% dip still carries an inflationary level score (+1), preventing Stagflation from collapsing on a single down day.
+              Example: WTI Oil above $80 on a 1D dip still carries an inflationary level score (+1), preserving Stagflation risk until crude structurally breaks lower.
             </p>
           </div>
 
@@ -358,7 +621,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
               <span className="text-slate-400 tabular-nums">+0.65 to +1.05 pts</span>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Bonus points trigger only when a regime&apos;s defining multi-asset triad moves in lockstep (e.g., <span className="font-mono text-slate-200">UST ↓ + S&amp;P ↓ + Oil ↓</span> adds <span className="font-mono text-emerald-400">+0.95</span> for Growth Scare; <span className="font-mono text-slate-200">DXY ↑</span> while Stocks, Gold &amp; Oil all drop adds <span className="font-mono text-emerald-400">+1.05</span> for Liquidity Crunch).
+              Bonus points trigger only when a regime&apos;s defining multi-asset triad moves in lockstep over the active horizon (e.g., <span className="font-mono text-slate-200">UST ↓ + S&amp;P ↓ + Oil ↓</span> adds <span className="font-mono text-emerald-400">+0.95</span> for Growth Scare).
             </p>
             <div className="pt-1 space-y-1 text-[11px] font-mono text-slate-400">
               <div className="flex justify-between gap-2">
@@ -377,20 +640,28 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
           </div>
         </div>
 
-        {/* Asset Weights Table + Today's Live Score Audit */}
+        {/* Asset Weights + Horizon-Scaled Deadbands Table + Active Horizon Live Score Audit */}
         <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-slate-800">
           <div className="xl:col-span-7 overflow-x-auto">
             <div className="px-4 py-2.5 border-b border-slate-800/80 text-[11px] font-mono font-semibold text-slate-300 flex items-center justify-between">
-              <span>5-Factor Asset Weights &amp; Thresholds</span>
+              <span>5-Factor Weights &amp; Horizon Deadbands ({activeHorizon} Highlighted)</span>
               <span className="text-slate-400 tabular-nums">Total Base Weight: 5.65x</span>
             </div>
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-slate-800 bg-[#101722] text-[10px] font-mono text-slate-400">
                   <th className="py-2 px-3 font-semibold">Asset Input</th>
-                  <th className="py-2 px-2.5 font-semibold text-right">Weight</th>
-                  <th className="py-2 px-2.5 font-semibold whitespace-nowrap">1D Deadband</th>
-                  <th className="py-2 px-3 font-semibold">Structural Level Bands</th>
+                  <th className="py-2 px-2 font-semibold text-right">Weight</th>
+                  {REGIME_HORIZONS.map((h) => (
+                    <th
+                      key={h}
+                      className={`py-2 px-2 font-semibold text-right whitespace-nowrap ${
+                        activeHorizon === h ? 'text-sky-300 bg-blue-950/35' : ''
+                      }`}
+                    >
+                      {h} Band
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
@@ -398,18 +669,24 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                   <tr key={row.key} className="hover:bg-[#192436]/50">
                     <td className="py-2 px-3">
                       <div className="font-semibold text-slate-200">{row.label}</div>
-                      <div className="text-[11px] text-slate-400">{row.rationale}</div>
+                      <div className="text-[10px] text-slate-400">{row.structuralBands}</div>
                     </td>
-                    <td className="py-2 px-2.5 text-right font-mono whitespace-nowrap">
+                    <td className="py-2 px-2 text-right font-mono whitespace-nowrap">
                       <div className="font-bold text-sky-300 tabular-nums">{row.weight.toFixed(2)}x</div>
                       <div className="text-[10px] text-slate-500 tabular-nums">{row.sharePct.toFixed(1)}%</div>
                     </td>
-                    <td className="py-2 px-2.5 font-mono text-[11px] text-slate-300 whitespace-nowrap tabular-nums">
-                      {row.deadband}
-                    </td>
-                    <td className="py-2 px-3 font-mono text-[11px] text-slate-300">
-                      {row.structuralBands}
-                    </td>
+                    {REGIME_HORIZONS.map((h) => (
+                      <td
+                        key={h}
+                        className={`py-2 px-2 text-right font-mono text-[11px] whitespace-nowrap tabular-nums ${
+                          activeHorizon === h
+                            ? 'text-sky-200 font-semibold bg-blue-950/25'
+                            : 'text-slate-400'
+                        }`}
+                      >
+                        {REGIME_HORIZON_CONFIG[h].deadbandLabels[row.key]}
+                      </td>
+                    ))}
                   </tr>
                 ))}
               </tbody>
@@ -418,7 +695,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
 
           <div className="xl:col-span-5 flex flex-col">
             <div className="px-4 py-2.5 border-b border-slate-800/80 text-[11px] font-mono font-semibold text-slate-300 flex items-center justify-between">
-              <span>Live Score Audit (Today&apos;s Top 4 Regimes)</span>
+              <span>Live Score Audit ({activeHorizon} Top 4 Regimes)</span>
               <span className="text-slate-400 tabular-nums">Mom + Level + Synergy = Total</span>
             </div>
             <div className="divide-y divide-slate-800/70 flex-1">
@@ -453,19 +730,19 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
             <div className="px-4 py-2 border-t border-slate-800/80 bg-[#0e141d]/70">
               <SourceStamp
                 entry={data.dataProvenance?.macroRegime}
-                source="Live 5-Asset Vector (US10Y, Gold, WTI, DXY, S&P 500)"
-                asOf={data.metadata.lastUpdatedSGT}
+                source={multi.historySources}
+                asOf={multi.historyAsOfSGT}
               />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Filter Toolbar + Detailed 8-Regime Playbooks & What to Look Out For */}
+      {/* 5. Filter Toolbar + Detailed 8-Regime Playbooks & What to Look Out For */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
           <h2 className="text-base font-bold text-slate-100">
-            Detailed Regime Guides & Early-Warning Signals
+            Detailed Regime Guides &amp; Early-Warning Signals ({activeHorizon} Alignment)
           </h2>
           <p className="text-xs text-slate-400">
             Textbook cross-asset mechanics, inflection triggers to monitor, and Asia / EM spillover for each regime.
@@ -476,7 +753,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
           {(
             [
               { id: 'all', label: 'All 8 Regimes' },
-              { id: 'top', label: 'Top 3 Live Matches' },
+              { id: 'top', label: `Top 3 (${activeHorizon})` },
               { id: 'expansion', label: 'Expansion & Pivot' },
               { id: 'inflation', label: 'Inflation & Fiscal' },
               { id: 'stress', label: 'Stress & Risk-Off' },
@@ -526,10 +803,10 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                     <span aria-hidden="true">·</span>
                     <span>
                       {isPrimary
-                        ? 'Active Live Regime (#1 Match)'
+                        ? `${activeHorizon} Active Regime (#1 Match)`
                         : isSecondary
-                          ? 'Runner-Up Transition Risk (#2 Match)'
-                          : `Rank #${ranked.findIndex((r) => r.regime.id === regime.id) + 1} Today`}
+                          ? `${activeHorizon} Runner-Up (#2 Match)`
+                          : `Rank #${ranked.findIndex((r) => r.regime.id === regime.id) + 1} (${activeHorizon})`}
                     </span>
                   </div>
                   <h3 className={`mt-0.5 text-base font-bold ${TONE_TEXT[regime.tone]}`}>
@@ -548,10 +825,10 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
                 <p className="text-xs text-slate-300 leading-relaxed">{regime.overview}</p>
               </div>
 
-              {/* 5-Asset Fingerprint vs Live Tape */}
+              {/* 5-Asset Fingerprint vs Selected Horizon Tape */}
               <div className="px-4 py-3 border-b border-slate-800/80">
                 <div className="text-[11px] font-mono font-semibold text-slate-300 mb-2">
-                  Cross-Asset Signature vs Today&apos;s Tape
+                  Cross-Asset Signature vs {activeHorizon} Move ({anchorDateSummary})
                 </div>
                 <div className="divide-y divide-slate-800/70">
                   {ASSET_COLUMNS.map((col) => {
@@ -600,7 +877,7 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
               <div className="px-4 py-3 border-b border-slate-800/80 bg-[#101722]/60">
                 <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-amber-300 mb-2">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span>What to Look Out For (Inflection Triggers & Red Flags)</span>
+                  <span>What to Look Out For (Inflection Triggers &amp; Red Flags)</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-slate-300">
                   {regime.whatToLookOutFor.map((watch, i) => (
@@ -639,11 +916,11 @@ export const MacroRegimesTab: React.FC<MacroRegimesTabProps> = ({
 
                 <div className="pt-2 border-t border-slate-800/80 space-y-1 text-[11px] text-slate-300 leading-relaxed">
                   <div>
-                    <span className="font-mono font-semibold text-sky-300">Rates & FX: </span>
+                    <span className="font-mono font-semibold text-sky-300">Rates &amp; FX: </span>
                     {regime.assetPlaybook.ratesAndFx}
                   </div>
                   <div>
-                    <span className="font-mono font-semibold text-sky-300">Asia & EM Impact: </span>
+                    <span className="font-mono font-semibold text-sky-300">Asia &amp; EM Impact: </span>
                     {regime.assetPlaybook.asiaEmImpact}
                   </div>
                   <div className="text-slate-400 font-mono pt-0.5">
